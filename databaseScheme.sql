@@ -1,0 +1,131 @@
+-- Users table
+CREATE TABLE users (
+                       id SERIAL PRIMARY KEY NOT NULL,
+                       name VARCHAR(100) NOT NULL,
+                       email VARCHAR(255) UNIQUE NOT NULL,
+                       password VARCHAR(255) NOT NULL,
+                       profile_picture TEXT
+);
+
+-- Images table
+CREATE TABLE images (
+                        id SERIAL PRIMARY KEY NOT NULL,
+                        image TEXT NOT NULL
+);
+
+-- Followers table
+CREATE TABLE followers (
+                           id SERIAL PRIMARY KEY NOT NULL,
+                           user_id INTEGER NOT NULL,
+                           following_user_id INTEGER NOT NULL,
+                           FOREIGN KEY (user_id) REFERENCES users(id),
+                           FOREIGN KEY (following_user_id) REFERENCES users(id)
+);
+
+-- Projects table
+CREATE TABLE projects (
+                          id SERIAL PRIMARY KEY NOT NULL,
+                          title VARCHAR(255) NOT NULL,
+                          content TEXT NOT NULL,
+                          currency VARCHAR(3) NOT NULL,
+                          min_amount DECIMAL(10,2) NOT NULL,
+                          max_amount DECIMAL(10,2) NOT NULL,
+                          title_image TEXT,
+                          creator_id INTEGER NOT NULL,
+                          FOREIGN KEY (creator_id) REFERENCES users(id)
+);
+
+-- Project members table
+CREATE TABLE project_members (
+                                 id SERIAL PRIMARY KEY NOT NULL,
+                                 project_id INTEGER NOT NULL,
+                                 user_id INTEGER NOT NULL,
+                                 role VARCHAR(50) NOT NULL,
+                                 FOREIGN KEY (project_id) REFERENCES projects(id),
+                                 FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Project images table
+CREATE TABLE project_images (
+                                id SERIAL PRIMARY KEY NOT NULL,
+                                project_id INTEGER NOT NULL,
+                                image_id INTEGER NOT NULL,
+                                FOREIGN KEY (project_id) REFERENCES projects(id),
+                                FOREIGN KEY (image_id) REFERENCES images(id)
+);
+
+-- Project followers table
+CREATE TABLE project_followers (
+                                   id SERIAL PRIMARY KEY NOT NULL,
+                                   project_id INTEGER NOT NULL,
+                                   user_id INTEGER NOT NULL,
+                                   FOREIGN KEY (project_id) REFERENCES projects(id),
+                                   FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Project payments table
+CREATE TABLE project_payments (
+                                  id SERIAL PRIMARY KEY NOT NULL,
+                                  project_id INTEGER NOT NULL,
+                                  user_id INTEGER NOT NULL,
+                                  amount DECIMAL(10,2) NOT NULL,
+                                  state VARCHAR(20) NOT NULL,
+                                  FOREIGN KEY (project_id) REFERENCES projects(id),
+                                  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Posts table
+CREATE TABLE posts (
+                       id SERIAL PRIMARY KEY NOT NULL,
+                       user_id INTEGER NOT NULL,
+                       project_id INTEGER NOT NULL,
+                       content TEXT NOT NULL,
+                       FOREIGN KEY (user_id) REFERENCES users(id),
+                       FOREIGN KEY (project_id) REFERENCES projects(id)
+);
+
+-- Posts images table
+CREATE TABLE posts_images (
+                              id SERIAL PRIMARY KEY NOT NULL,
+                              post_id INTEGER NOT NULL,
+                              image_id INTEGER NOT NULL,
+                              FOREIGN KEY (post_id) REFERENCES posts(id),
+                              FOREIGN KEY (image_id) REFERENCES images(id)
+);
+
+-- Posts comments table
+CREATE TABLE posts_comments (
+                                id SERIAL PRIMARY KEY NOT NULL,
+                                post_id INTEGER NOT NULL,
+                                user_id INTEGER NOT NULL,
+                                content TEXT NOT NULL,
+                                FOREIGN KEY (post_id) REFERENCES posts(id),
+                                FOREIGN KEY (user_id) REFERENCES users(id)
+);
+CREATE TABLE posts_likes (
+                                id SERIAL PRIMARY KEY NOT NULL,
+                                post_id INTEGER NOT NULL,
+                                user_id INTEGER NOT NULL,
+                                FOREIGN KEY (post_id) REFERENCES posts(id),
+                                FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Messages table
+CREATE TABLE messages (
+                          id SERIAL PRIMARY KEY NOT NULL,
+                          sender_id INTEGER NOT NULL,
+                          receiver_id INTEGER NOT NULL,
+                          content TEXT NOT NULL,
+                          time_stamp TIMESTAMP NOT NULL ,
+                          FOREIGN KEY (sender_id) REFERENCES users(id),
+                          FOREIGN KEY (receiver_id) REFERENCES users(id)
+);
+
+-- Saved posts table
+CREATE TABLE saved_posts (
+                             id SERIAL PRIMARY KEY NOT NULL,
+                             user_id INTEGER NOT NULL,
+                             post_id INTEGER NOT NULL,
+                             FOREIGN KEY (user_id) REFERENCES users(id),
+                             FOREIGN KEY (post_id) REFERENCES posts(id)
+);
