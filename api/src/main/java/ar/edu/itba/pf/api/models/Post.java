@@ -1,14 +1,24 @@
 package ar.edu.itba.pf.api.models;
 
-import java.util.List;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+@Entity
+@Table(name = "posts")
+@Getter
+@Setter
 public class Post {
-    Long id;
-    Project project;
-    User creator;
-    String title;
-    String content;
-    List<Image> images;
-    List<Comment> comments;
-    Long likes;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "user_id")
+    private Long userId;
+
+    @Column(name = "project_id")
+    private Long projectId;
+
+    private String content;
+
 }

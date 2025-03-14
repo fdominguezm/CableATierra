@@ -1,16 +1,30 @@
 package ar.edu.itba.pf.api.models;
 
-import java.util.List;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+
+@Entity
+@Table(name = "users")
+@Getter
+@Setter
 public class User {
-    Long id;
-    String name;
-    String email;
-    String password;
-    Image profileImage;
-    List<User> following;
-    List<User> followers;
-    List<Post> savedPosts;
-    List<Project> myProjects;
-    List<Project> myCollaborations;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column (name = "name", nullable = false)
+    private String name;
+
+    @Column (name = "email", nullable = false)
+    private String email;
+
+    @Column (name = "password", nullable = false)
+    private String password;
+
+    @Lob
+    @Column(name = "profile_picture")
+    private byte[] profilePicture;  // Storing image as BLOB
+
 }
