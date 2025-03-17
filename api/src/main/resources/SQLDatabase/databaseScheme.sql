@@ -4,13 +4,13 @@ CREATE TABLE users (
                        name VARCHAR(100) NOT NULL,
                        email VARCHAR(255) UNIQUE NOT NULL,
                        password VARCHAR(255) NOT NULL,
-                       profile_picture TEXT
+                       profile_picture BYTEA
 );
 
 -- Images table
 CREATE TABLE images (
                         id SERIAL PRIMARY KEY NOT NULL,
-                        image TEXT NOT NULL
+                        image BYTEA NOT NULL
 );
 
 -- Followers table
@@ -30,7 +30,7 @@ CREATE TABLE projects (
                           currency VARCHAR(3) NOT NULL,
                           min_amount DECIMAL(10,2) NOT NULL,
                           max_amount DECIMAL(10,2) NOT NULL,
-                          title_image TEXT,
+                          title_image BYTEA,
                           creator_id INTEGER NOT NULL,
                           FOREIGN KEY (creator_id) REFERENCES users(id)
 );

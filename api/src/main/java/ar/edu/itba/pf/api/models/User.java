@@ -23,7 +23,6 @@ public class User {
     @Column (name = "password", nullable = false)
     private String password;
 
-    @Lob
     @Column(name = "profile_picture")
     private byte[] profilePicture;  // Storing image as BLOB
 

@@ -18,9 +18,8 @@ public class Project {
     private Double minAmount;
     private Double maxAmount;
 
-    @Lob
     @Column(name = "title_image")
-    private String titleImage;
+    private byte[] titleImage;
 
     @Column(name = "creator_id")
     private Long creatorId;
