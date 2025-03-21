@@ -20,8 +20,11 @@ public class User {
     @Column (name = "email", nullable = false)
     private String email;
 
-    @Column (name = "password", nullable = false)
+    @Column (name = "password")
     private String password;
+
+    @Column (name = "provider", nullable = false)
+    private String provider;
 
     @Column(name = "profile_picture")
     private byte[] profilePicture;  // Storing image as BLOB

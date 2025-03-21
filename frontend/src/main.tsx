@@ -6,6 +6,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { RouterProvider } from "react-router-dom";
 import router from "./Router.tsx";
 import "./i18n";
+import {AuthProvider} from "./contexts/AuthContext.tsx";
 
 const queryClient = new QueryClient();
 
@@ -90,7 +91,9 @@ const AppWithTheme = () => {
 ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
         <QueryClientProvider client={queryClient}>
-            <AppWithTheme />
+            <AuthProvider>
+                <AppWithTheme />
+            </AuthProvider>
         </QueryClientProvider>
     </React.StrictMode>,
 );

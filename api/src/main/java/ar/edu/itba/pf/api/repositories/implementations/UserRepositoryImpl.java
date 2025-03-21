@@ -6,16 +6,23 @@ import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.repositories.interfaces.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@Transactional
 public class UserRepositoryImpl implements UserRepository {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    @Override
+    public User save(User user) {
+        return entityManager.merge(user);
+    }
 
     @Override
     public Optional<User> findByEmail(String email) {
