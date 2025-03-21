@@ -1,0 +1,6 @@
+{
+  "hello": "Hola",
+  "error": {
+    "message": "Lo sentimos, sucedio un error no esperado."
+  }
+}
