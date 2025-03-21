@@ -1,6 +1,7 @@
 package ar.edu.itba.pf.api.controllers;
 
 
+import ar.edu.itba.pf.api.config.AuthUser;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.models.Post;
 import ar.edu.itba.pf.api.models.Project;

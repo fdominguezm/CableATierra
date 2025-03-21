@@ -1,5 +1,7 @@
 package ar.edu.itba.pf.api.controllers;
 
+import ar.edu.itba.pf.api.forms.UserLoginForm;
+import ar.edu.itba.pf.api.forms.UserRegisterForm;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,8 +26,15 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+    public ResponseEntity<?> register(@RequestBody UserRegisterForm registerForm) {
+        if (userService.getUserByEmail(registerForm.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body("User with this email already exists");
+        }
+        User user = new User();
+        user.setEmail(registerForm.getEmail());
+        user.setPassword(passwordEncoder.encode(registerForm.getPassword()));
+        user.setName(registerForm.getName());
+        user.setProvider("local");
         userService.save(user);
 
         // Auto-login after registration
@@ -38,9 +47,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody User user) {
+    public ResponseEntity<?> login(@RequestBody UserLoginForm loginForm) {
         Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword())
+                new UsernamePasswordAuthenticationToken(loginForm.getEmail(), loginForm.getPassword())
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
         return ResponseEntity.ok("Login successful");
