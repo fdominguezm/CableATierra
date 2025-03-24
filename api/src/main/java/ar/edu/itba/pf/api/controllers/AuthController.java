@@ -1,5 +1,6 @@
 package ar.edu.itba.pf.api.controllers;
 
+import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.UserLoginForm;
 import ar.edu.itba.pf.api.forms.UserRegisterForm;
@@ -50,7 +51,7 @@ public class AuthController {
         HttpSession session = request.getSession(true); // Create session if it doesn't exist
         session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
     @PostMapping("/login")
@@ -69,6 +70,6 @@ public class AuthController {
         HttpSession session = request.getSession(true); // Create session if it doesn't exist
         session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 }

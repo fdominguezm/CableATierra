@@ -2,5 +2,44 @@
   "hello": "Hello",
   "error": {
     "message": "Sorry, an unexpected error has occurred."
+  },
+
+  "login": {
+    "title": "Log In",
+    "text": "Log In to your account",
+    "email": "E-mail",
+    "password": "Password",
+    "error": "User not registered",
+    "remember-me": "Remember me",
+    "invalid-credentials": "Invalid credentials",
+    "google": "Sign In with your Google account"
+  },
+  "register": {
+    "title": "Register",
+    "text": "Create your account",
+    "username": "Username",
+    "email": "E-mail",
+    "password": "Password",
+    "repeat-password": "Repeat your password",
+    "errors": {
+      "username": {
+        "required": "Username is required",
+        "minimum": "Username must be at least 6 characters long"
+      },
+      "email": {
+        "required": "E-mail is required",
+        "format": "Enter a valid E-mail",
+        "exists": "E-mail is already registered"
+      },
+      "password": {
+        "required": "Password is required",
+        "minimum": "Password must be at least 8 characters long"
+      },
+      "repeat-password": {
+        "required": "Repeating the password is required",
+        "match": "Password must match"
+      },
+      "unknown": "An error has ocurred"
+    }
   }
 }

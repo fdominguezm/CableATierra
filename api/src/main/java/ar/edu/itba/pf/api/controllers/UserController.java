@@ -2,6 +2,7 @@ package ar.edu.itba.pf.api.controllers;
 
 
 import ar.edu.itba.pf.api.config.AuthUser;
+import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.models.Post;
 import ar.edu.itba.pf.api.models.Project;
@@ -36,7 +37,7 @@ public class UserController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if(authentication.isAuthenticated()) {
             User user = (User) authentication.getPrincipal();
-            return ResponseEntity.ok(user);
+            return ResponseEntity.ok(UserDTO.fromUser(user));
         }
         else {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not authenticated");

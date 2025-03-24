@@ -2,5 +2,43 @@
   "hello": "Hola",
   "error": {
     "message": "Lo sentimos, sucedio un error no esperado."
+  },
+  "login": {
+    "title": "Inicia sesion",
+    "text": "Inicia sesion con tu cuenta",
+    "email": "E-mail",
+    "password": "Contraseña",
+    "error": "Usuario no registrado",
+    "remember-me": "Recuerdame",
+    "invalid-credentials": "Credenciales incorrectas",
+    "google": "Inicia sesion con tu cuenta de Google"
+  },
+  "register": {
+    "title": "Registrate",
+    "text": "Crea tu cuenta",
+    "username": "Nombre de usuario",
+    "email": "E-mail",
+    "password": "Contraseña",
+    "repeat-password": "Repita su contraseña",
+    "errors": {
+      "username": {
+        "required": "El nombre de usuario es obligatorio",
+        "minimum": "El nombre de usuario debe tener al menos 6 caracteres"
+      },
+      "email": {
+        "required": "El E-mail es obligatorio",
+        "format": "Ingrese un E-mail valido",
+        "exists": "E-mail ya registrado"
+      },
+      "password": {
+        "required": "La contraseña es obligatoria",
+        "minimum": "La contraseña debe tener al menos 8 caracteres"
+      },
+      "repeat-password": {
+        "required": "Repetir la contraseña es obligatorio",
+        "match": "Las contraseñas deben ser iguales"
+      },
+      "unknown": "Ha sucedido un error"
+    }
   }
 }

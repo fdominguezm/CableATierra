@@ -5,8 +5,6 @@ interface User {
     id: string;
     name: string;
     email: string;
-    password: string | null;
-    provider: string;
     profilePicture: null;
 }
 
