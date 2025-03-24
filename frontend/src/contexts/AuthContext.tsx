@@ -1,69 +1,88 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios, { AxiosResponse } from 'axios';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import api from './api';
 
 interface User {
     id: string;
     name: string;
     email: string;
-    password: string|null;
+    password: string | null;
     provider: string;
     profilePicture: null;
 }
 
 interface AuthContextType {
     user: User | null;
-    isLoggedIn: boolean;
     setUser: React.Dispatch<React.SetStateAction<User | null>>;
-    setIsLoggedIn: React.Dispatch<React.SetStateAction<boolean>>;
     loading: boolean;
-    logout: () => Promise<void>;
+    handleLogout: () => Promise<void>;
+    handleEmailPasswordLogin: (email: string, password: string) => Promise<void>;
+    handleRegister: (email: string, name: string, password: string, repeatPassword: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const checkSession = async () => {
-            try {
-                const response: AxiosResponse<User> = await axios.get('/users/me', {
-                    withCredentials: true,
-                });
-                setUser(response.data);
-            } catch (error) {
-                setUser(null);
-            } finally {
-                setLoading(false);
-            }
+            await api.get('/users/me')
+                .then((response) => {
+                    setUser(response.data)
+                    setLoading(false)
+                })
+                .catch(() => setLoading(false))
         };
 
         checkSession();
     }, []);
 
-    const logout = async (): Promise<void> => {
-        try {
-            await axios.post('/api/auth/logout', {}, { withCredentials: true });
-            setUser(null);
-        } catch (error) {
-            console.error('Logout failed:', error);
-        }
+    const handleLogout = async (): Promise<void> => {
+        await api.post('/api/auth/logout')
+            .then(() => {
+                setUser(null)
+            }).catch(() => {
+                console.log("Error In Logout")
+            })
+    };
+
+    const handleEmailPasswordLogin = async (email: string, password: string): Promise<void> => {
+        await api.post('/api/auth/login', {
+            email,
+            password
+        })
+            .then((response) => {
+                setUser(response.data)
+            })
+            .catch(() => setUser(null))
+    };
+
+    const handleRegister = async (email: string, name: string, password: string, repeatPassword: string): Promise<void> => {
+        await api.post('/api/auth/register', {
+            email,
+            name,
+            password,
+            repeatPassword
+        })
+            .then((response) => {
+                setUser(response.data)
+            })
+            .catch(() => setUser(null))
     };
 
     const value: AuthContextType = {
         user,
         setUser,
         loading,
-        logout,
-        isLoggedIn,
-        setIsLoggedIn
+        handleLogout,
+        handleEmailPasswordLogin,
+        handleRegister
     };
 
     return (
         <AuthContext.Provider value={value}>
-            {children}
+            {!loading && children}
         </AuthContext.Provider>
     );
 }

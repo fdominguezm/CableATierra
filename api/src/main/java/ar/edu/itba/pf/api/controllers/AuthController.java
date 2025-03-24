@@ -50,7 +50,7 @@ public class AuthController {
         HttpSession session = request.getSession(true); // Create session if it doesn't exist
         session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
-        return ResponseEntity.ok("User registered and logged in successfully");
+        return ResponseEntity.ok(user);
     }
 
     @PostMapping("/login")
@@ -69,6 +69,6 @@ public class AuthController {
         HttpSession session = request.getSession(true); // Create session if it doesn't exist
         session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
-        return ResponseEntity.ok("Login successful");
+        return ResponseEntity.ok(user);
     }
 }

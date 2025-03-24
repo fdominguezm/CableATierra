@@ -17,7 +17,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
         response.setContentType("application/json");
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.getWriter().write("{\"status\": 403, " +
+        response.getWriter().write("{\"status\": 401, " +
                 "\"message\": \"Authentication is required to access this resource.\"," +
                 "\"details\": \"" +request.getRequestURI() +"\"," +
                 "\"timestamp\": \"" + LocalDateTime.now() +"\"," +
