@@ -6,7 +6,10 @@ import UserProfile from "./pages/UserProfile.tsx";
 import Register from "./pages/Register.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import MainLayout from "./pages/MainLayout.tsx";
-
+import Project from "./components/Project.tsx";
+import ThreeColumnLayout from "./pages/ThreeColumnLayout.tsx";
+import RightColumn from "./components/RightColumn.tsx";
+import LeftColumn from "./components/LeftColumn.tsx";
 
 const router = createBrowserRouter([
     {
@@ -15,7 +18,38 @@ const router = createBrowserRouter([
         children: [
             {
                 path: "/",
-                element: <ProtectedRoute><App/></ProtectedRoute>
+                element:
+                    <ProtectedRoute>
+                        <ThreeColumnLayout
+                            leftContent={<LeftColumn />}
+                            centerContent={<App />}
+                            rightContent={<RightColumn />}
+                        />
+                    </ProtectedRoute>
+
+            },
+            {
+                path: "/project",
+                element:
+                    <ProtectedRoute>
+                        <ThreeColumnLayout
+                            leftContent={<LeftColumn />}
+                            centerContent={<Project />}
+                            rightContent={<RightColumn />}
+                        />
+                    </ProtectedRoute>
+
+            },
+            {
+                path: "/profile",
+                element:
+                    <ProtectedRoute>
+                        <ThreeColumnLayout
+                            leftContent={<LeftColumn />}
+                            centerContent={<UserProfile />}
+                            rightContent={<RightColumn />}
+                        />
+                    </ProtectedRoute>
             },
             {
                 path: "/login",
@@ -24,10 +58,6 @@ const router = createBrowserRouter([
             {
                 path: "/register",
                 Component: Register
-            },
-            {
-                path: "/profile",
-                element: <ProtectedRoute><UserProfile/></ProtectedRoute>
             },
             {
                 path: "*",
