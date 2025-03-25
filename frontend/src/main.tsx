@@ -48,34 +48,34 @@ const AppWithTheme = () => {
                     mode: themeMode,
                     ...(themeMode === 'dark'
                         ? {
-                            primary: { main: '#90caf9' },
-                            secondary: { main: '#f48fb1' },
+                            primary: { main: '#FFA07A', contrastText: '#000000' },
+                            secondary: { main: '#ffffff' },
                             background: { default: '#121212', paper: '#1d1d1d' },
-                            text: { primary: '#ffffff', secondary: '#b0b0b0' },
+                            text: { primary: '#ffffff', secondary: '#FFA07A' },
                         }
                         : {
-                            primary: { main: '#1976d2' },
-                            secondary: { main: '#d81b60' },
+                            primary: { main: '#FFA07A', contrastText: "ffffff" },
+                            secondary: { main: '#121212' },
                             background: { default: '#f5f5f5', paper: '#ffffff' },
-                            text: { primary: '#000000', secondary: '#666666' },
+                            text: { primary: '#000000', secondary: '#FFA07A' },
                         }),
                 },
-                components: {
-                    MuiButton: {
-                        styleOverrides: {
-                            root: {
-                                borderRadius: 8,
-                                textTransform: 'none',
-                            },
-                        },
-                    },
-                },
-                typography: {
-                    fontFamily: 'Roboto, Arial, sans-serif',
-                    h1: {
-                        fontSize: '2rem',
-                    },
-                },
+                // components: {
+                //     MuiButton: {
+                //         styleOverrides: {
+                //             root: {
+                //                 borderRadius: 8,
+                //                 textTransform: 'none',
+                //             },
+                //         },
+                //     },
+                // },
+                // typography: {
+                //     fontFamily: 'Roboto, Arial, sans-serif',
+                //     h1: {
+                //         fontSize: '2rem',
+                //     },
+                // },
             }),
         [themeMode]
     );

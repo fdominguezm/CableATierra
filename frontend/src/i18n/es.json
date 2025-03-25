@@ -1,4 +1,10 @@
 {
+  "title": "Cable A Tierra",
+  "navbar": {
+    "search": "Buscar...",
+    "login": "Iniciar Sesion",
+    "logout": "Cerrar Sesion"
+  },
   "hello": "Hola",
   "error": {
     "message": "Lo sentimos, sucedio un error no esperado."

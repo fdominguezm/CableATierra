@@ -1,4 +1,10 @@
 {
+  "title": "Cable A Tierra",
+  "navbar": {
+    "search": "Search...",
+    "login": "Login",
+    "logout": "Logout"
+  },
   "hello": "Hello",
   "error": {
     "message": "Sorry, an unexpected error has occurred."
