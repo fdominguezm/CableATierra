@@ -1,24 +1,22 @@
 package ar.edu.itba.pf.api.services.implementations;
 
+import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
+import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.models.Post;
-import ar.edu.itba.pf.api.models.Project;
 import ar.edu.itba.pf.api.repositories.interfaces.UserRepository;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.List;
+
 import java.util.Optional;
 
 @Service
+@Transactional
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-
-    @Autowired
-    public UserServiceImpl(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
 
     @Override
     public User save(User user) {
@@ -27,42 +25,59 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> getUserByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.getUserByEmail(email);
     }
 
     @Override
-    public List<User> searchUsersByName(String name) {
-        return userRepository.findByNameContaining(name);
+    public Optional<User> getUserById(Long userId) {
+        return userRepository.getUserById(userId);
+    }
+
+    @Override
+    public PagedContent<User> searchUsersByName(String name, int page, int pageSize) {
+        return userRepository.searchUsersByName(name, page, pageSize);
     }
 
     @Override
     public boolean emailExists(String email) {
-        return userRepository.existsByEmail(email);
+        return userRepository.emailExists(email);
     }
 
     @Override
-    public List<User> getFollowers(Long userId) {
-        return userRepository.findFollowers(userId);
+    public PagedContent<User> getFollowers(Long userId, int page, int pageSize) {
+        return userRepository.getFollowers(userId, page, pageSize);
     }
 
     @Override
-    public List<User> getFollowing(Long userId) {
-        return userRepository.findFollowing(userId);
+    public PagedContent<User> searchFollowers(Long userId, String name, int page, int pageSize) {
+        return userRepository.searchFollowers(userId, name, page, pageSize);
     }
 
     @Override
-    public List<Post> getSavedPosts(Long userId) {
-        return userRepository.findSavedPosts(userId);
+    public PagedContent<User> getFollowing(Long userId, int page, int pageSize) {
+        return userRepository.getFollowing(userId, page, pageSize);
     }
 
     @Override
-    public List<Project> getProjects(Long userId) {
-        return userRepository.findProjects(userId);
+    public PagedContent<User> searchFollowing(Long userId, String name, int page, int pageSize) {
+        return userRepository.searchFollowing(userId, name, page, pageSize);
     }
 
     @Override
-    public List<Project> getCollaborations(Long userId) {
-        return userRepository.findCollaborations(userId);
+    public PagedContent<User> getFriends(Long userId, int page, int pageSize) {
+        return userRepository.getFriends(userId, page, pageSize);
+    }
+
+    @Override
+    public PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize) {
+        return userRepository.searchFriends(userId, name, page, pageSize);
+    }
+
+    @Override
+    public void followUser(Long userId, Long followerId) {
+        User user = userRepository.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        User follower = userRepository.getUserById(followerId).orElseThrow(() -> new UserNotFoundException(followerId.toString()));
+        userRepository.followUser(user, follower);
     }
 }
 

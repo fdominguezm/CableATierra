@@ -1,20 +1,21 @@
 package ar.edu.itba.pf.api.services.interfaces;
 
+import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.models.Post;
-import ar.edu.itba.pf.api.models.Project;
-import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
     User save(User user);
     Optional<User> getUserByEmail(String email);
-    List<User> searchUsersByName(String name);
+    Optional<User> getUserById(Long userId);
+    PagedContent<User> searchUsersByName(String name, int page, int pageSize);
     boolean emailExists(String email);
-    List<User> getFollowers(Long userId);
-    List<User> getFollowing(Long userId);
-    List<Post> getSavedPosts(Long userId);
-    List<Project> getProjects(Long userId);
-    List<Project> getCollaborations(Long userId);
+    PagedContent<User> getFollowers(Long userId, int page, int pageSize);
+    PagedContent<User> searchFollowers(Long userId, String name, int page, int pageSize);
+    PagedContent<User> getFollowing(Long userId, int page, int pageSize);
+    PagedContent<User> searchFollowing(Long userId, String name, int page, int pageSize);
+    PagedContent<User> getFriends(Long userId, int page, int pageSize);
+    PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize);
+    void followUser(Long userId, Long followerId);
 }
 
