@@ -18,6 +18,6 @@ public class UserFollower {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "following_user_id", nullable = false)
-    private User followingUser;
+    @JoinColumn(name = "follower_user_id", nullable = false)
+    private User follower;
 }

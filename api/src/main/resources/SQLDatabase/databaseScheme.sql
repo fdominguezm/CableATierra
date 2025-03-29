@@ -18,9 +18,9 @@ CREATE TABLE images (
 CREATE TABLE followers (
                            id SERIAL PRIMARY KEY NOT NULL,
                            user_id INTEGER NOT NULL,
-                           following_user_id INTEGER NOT NULL,
+                           follower_user_id INTEGER NOT NULL,
                            FOREIGN KEY (user_id) REFERENCES users(id),
-                           FOREIGN KEY (following_user_id) REFERENCES users(id)
+                           FOREIGN KEY (follower_user_id) REFERENCES users(id)
 );
 
 -- Projects table

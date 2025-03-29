@@ -1,12 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import api from './api';
-
-interface User {
-    id: string;
-    name: string;
-    email: string;
-    profilePicture: null;
-}
+import User from '../models/User';
+import api from '../contexts/api'
 
 interface AuthContextType {
     user: User | null;
@@ -30,14 +24,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     setUser(response.data)
                     setLoading(false)
                 })
-                .catch(() => setLoading(false))
+                .catch(() => {
+                    setUser(null)
+                    setLoading(false)
+                })
         };
 
         checkSession();
     }, []);
 
     const handleLogout = async (): Promise<void> => {
-        await api.post('/api/auth/logout')
+        await api.post('/auth/logout')
             .then(() => {
                 setUser(null)
             }).catch(() => {
@@ -46,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleEmailPasswordLogin = async (email: string, password: string): Promise<void> => {
-        await api.post('/api/auth/login', {
+        await api.post('/auth/login', {
             email,
             password
         })
@@ -57,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleRegister = async (email: string, name: string, password: string, repeatPassword: string): Promise<void> => {
-        await api.post('/api/auth/register', {
+        await api.post('/auth/register', {
             email,
             name,
             password,

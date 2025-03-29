@@ -10,6 +10,7 @@ import Project from "./components/Project.tsx";
 import ThreeColumnLayout from "./pages/ThreeColumnLayout.tsx";
 import RightColumn from "./components/RightColumn.tsx";
 import LeftColumn from "./components/LeftColumn.tsx";
+import Test from "./pages/Test.tsx";
 
 const router = createBrowserRouter([
     {
@@ -50,6 +51,14 @@ const router = createBrowserRouter([
                             rightContent={<RightColumn />}
                         />
                     </ProtectedRoute>
+            },
+            {
+                path: "/test",
+                element:
+                    <ProtectedRoute>
+                        <Test />
+                    </ProtectedRoute>
+
             },
             {
                 path: "/login",

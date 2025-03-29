@@ -40,15 +40,15 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public PagedContent<User> searchUsersByName(String name, int page, int pageSize) {
-        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM users WHERE name LIKE ?");
-        countQuery.setParameter(1, "'%" + name + "%'");
+        String str = "SELECT COUNT(*) FROM users WHERE name LIKE '%" + name + "%'";
+        Query countQuery = entityManager.createNativeQuery(str);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        Query nativeQuery = entityManager.createNativeQuery("SELECT id FROM users WHERE name LIKE ?");
-        nativeQuery.setParameter(1, "'%" + name + "%'");
+        str = "SELECT id FROM users WHERE name LIKE '%" + name + "%'";
+        Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -75,15 +75,15 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public PagedContent<User> getFollowers(Long userId, int page, int pageSize) {
-        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM followers WHERE user_id = ?");
-        countQuery.setParameter(1, userId);
+        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM followers WHERE user_id = :id");
+        countQuery.setParameter("id", userId);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        Query nativeQuery = entityManager.createNativeQuery("SELECT following_user_id FROM followers WHERE user_id = ?");
-        nativeQuery.setParameter(1, userId);
+        Query nativeQuery = entityManager.createNativeQuery("SELECT follower_user_id FROM followers WHERE user_id = :id");
+        nativeQuery.setParameter("id", userId);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -102,21 +102,19 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public PagedContent<User> searchFollowers(Long userId, String name, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM followers INNER JOIN users on followers.following_user_id = users.id " +
-                "WHERE user_id = ? AND users.name LIKE ?";
+        String str = "SELECT COUNT(*) FROM followers INNER JOIN users on followers.follower_user_id = users.id " +
+                "WHERE user_id = :id AND users.name LIKE '%" + name + "%'";
         Query countQuery = entityManager.createNativeQuery(str);
-        countQuery.setParameter(1, userId);
-        countQuery.setParameter(2, "'%"+ name + "%'");
+        countQuery.setParameter("id", userId);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT following_user_id FROM followers INNER JOIN users on followers.following_user_id = users.id " +
-                "WHERE user_id = ? AND NAME LIKE ?";
+        str = "SELECT follower_user_id FROM followers INNER JOIN users on followers.follower_user_id = users.id " +
+                "WHERE user_id = :id AND users.name LIKE '%" + name + "%'";
         Query nativeQuery = entityManager.createNativeQuery(str);
-        nativeQuery.setParameter(1, userId);
-        countQuery.setParameter(2, "'%"+ name + "%'");
+        nativeQuery.setParameter("id", userId);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -135,15 +133,15 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public PagedContent<User> getFollowing(Long userId, int page, int pageSize) {
-        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM followers WHERE following_user_id = ?");
-        countQuery.setParameter(1, userId);
+        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM followers WHERE follower_user_id = :id");
+        countQuery.setParameter("id", userId);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        Query nativeQuery = entityManager.createNativeQuery("SELECT user_id FROM followers WHERE following_user_id = ?");
-        nativeQuery.setParameter(1, userId);
+        Query nativeQuery = entityManager.createNativeQuery("SELECT user_id FROM followers WHERE follower_user_id = :id");
+        nativeQuery.setParameter("id", userId);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -163,20 +161,18 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public PagedContent<User> searchFollowing(Long userId, String name, int page, int pageSize) {
         String str = "SELECT COUNT(*) FROM followers INNER JOIN users on followers.user_id = users.id " +
-                "WHERE following_user_id = ? AND users.name LIKE ?";
+                "WHERE follower_user_id = :id AND users.name LIKE '%"+ name + "%'";
         Query countQuery = entityManager.createNativeQuery(str);
-        countQuery.setParameter(1, userId);
-        countQuery.setParameter(2, "'%"+ name + "%'");
+        countQuery.setParameter("id", userId);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
         str = "SELECT user_id FROM followers INNER JOIN users on followers.user_id = users.id " +
-                "WHERE following_user_id = ? AND NAME LIKE ?";
+                "WHERE follower_user_id = :id AND users.name LIKE '%"+ name + "%'";
         Query nativeQuery = entityManager.createNativeQuery(str);
-        nativeQuery.setParameter(1, userId);
-        countQuery.setParameter(2, "'%"+ name + "%'");
+        nativeQuery.setParameter("id", userId);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -195,19 +191,19 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public PagedContent<User> getFriends(Long userId, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM followers f1 INNER JOIN followers f2 ON f1.user_id = f2.following_user_id " +
-                "WHERE f1.user_id = ? AND f1.following_user_id = f2.user_id";
+        String str = "SELECT COUNT(*) FROM followers f1 INNER JOIN followers f2 ON f1.follower_user_id = f2.user_id " +
+                "WHERE f1.follower_user_id = :id AND f1.user_id = f2.follower_user_id";
         Query countQuery = entityManager.createNativeQuery(str);
-        countQuery.setParameter(1, userId);
+        countQuery.setParameter("id", userId);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT f1.following_user_id FROM followers f1 INNER JOIN followers f2 ON f1.user_id = f2.following_user_id " +
-                "WHERE f1.user_id = ? AND f1.following_user_id = f2.user_id";
+        str = "SELECT f1.user_id FROM followers f1 INNER JOIN followers f2 ON f1.follower_user_id = f2.user_id " +
+                "WHERE f1.follower_user_id = :id AND f1.user_id = f2.follower_user_id";
         Query nativeQuery = entityManager.createNativeQuery(str);
-        nativeQuery.setParameter(1, userId);
+        nativeQuery.setParameter("id", userId);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -226,23 +222,21 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM followers f1 INNER JOIN followers f2 ON f1.user_id = f2.following_user_id " +
-                "INNER JOIN users u on f1.following_user_id = u.id " +
-                "WHERE f1.user_id = ? AND f1.following_user_id = f2.user_id AND name LIKE ?";
+        String str = "SELECT COUNT(*) FROM followers f1 INNER JOIN followers f2 ON f1.follower_user_id = f2.user_id " +
+                "INNER JOIN users u on f1.user_id = u.id " +
+                "WHERE f1.follower_user_id = :id AND f1.user_id = f2.follower_user_id AND name LIKE '%"+ name + "%'";
         Query countQuery = entityManager.createNativeQuery(str);
-        countQuery.setParameter(1, userId);
-        countQuery.setParameter(2, "'%"+ name + "%'");
+        countQuery.setParameter("id", userId);
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT u.id FROM followers f1 INNER JOIN followers f2 ON f1.user_id = f2.following_user_id " +
-                "INNER JOIN users u on f1.following_user_id = u.id " +
-                "WHERE f1.user_id = ? AND f1.following_user_id = f2.user_id AND name LIKE ?";
+        str = "SELECT u.id FROM followers f1 INNER JOIN followers f2 ON f1.follower_user_id = f2.user_id " +
+                "INNER JOIN users u on f1.user_id = u.id " +
+                "WHERE f1.follower_user_id = :id AND f1.user_id = f2.follower_user_id AND name LIKE '%"+ name + "%'";
         Query nativeQuery = entityManager.createNativeQuery(str);
-        nativeQuery.setParameter(1, userId);
-        countQuery.setParameter(2, "'%"+ name + "%'");
+        nativeQuery.setParameter("id", userId);
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 
@@ -261,9 +255,17 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public void followUser(User user, User follower) {
-        UserFollower userFollower = new UserFollower();
-        userFollower.setUser(user);
-        userFollower.setFollowingUser(follower);
-        entityManager.merge(userFollower);
+        Optional<UserFollower> maybeUserFollower = entityManager.createQuery(
+                "FROM UserFollower WHERE user.id = :userId AND follower.id = :followerId", UserFollower.class)
+                .setParameter("userId", user.getId())
+                .setParameter("followerId", follower.getId())
+                .getResultStream().findFirst();
+
+        if (!maybeUserFollower.isPresent()) {
+            UserFollower userFollower = new UserFollower();
+            userFollower.setUser(user);
+            userFollower.setFollower(follower);
+            entityManager.merge(userFollower);
+        }
     }
 }

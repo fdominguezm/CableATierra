@@ -7,12 +7,17 @@ import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -34,31 +39,31 @@ public class UserController {
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
-    @GetMapping("/")
+    @RequestMapping(value = "/email", method = RequestMethod.GET)
     public ResponseEntity<?> getUserByEmail(@RequestParam(name = "email") String email) {
         User user = userService.getUserByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
-    @GetMapping("/search")
+    @RequestMapping(value = "/search", method = RequestMethod.GET)
     public ResponseEntity<?> searchUsersByName(@RequestParam(name = "name") String name,
-                                               @RequestParam PageForm pageForm) {
+                                               @Valid @ModelAttribute PageForm pageForm) {
         PagedContent<User> users = userService.searchUsersByName(name, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
-        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getTotalPages(), users.getTotalCount());
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<?> getUserById(@PathVariable Long userId) {
+    public ResponseEntity<?> getUserById(@PathVariable @Min(1) Long userId) {
         User user = userService.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
     @GetMapping("/{userId}/followers")
-    public ResponseEntity<?> getFollowers(@PathVariable Long userId,
-                                   @RequestParam(name = "name") String name,
-                                   @RequestParam PageForm pageForm) {
+    public ResponseEntity<?> getFollowers(@PathVariable @Min(1) Long userId,
+                                   @RequestParam(name = "name", required = false) String name,
+                                   @Valid @ModelAttribute PageForm pageForm) {
         PagedContent<User> users;
         if (name!=null && !name.isBlank()) {
             users = userService.searchFollowers(userId, name, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
@@ -66,14 +71,14 @@ public class UserController {
             users = userService.getFollowers(userId, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
         }
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
-        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getTotalPages(), users.getTotalCount());
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
     }
 
     @GetMapping("/{userId}/following")
-    public ResponseEntity<?> getFollowing(@PathVariable Long userId,
-                                   @RequestParam(name = "name") String name,
-                                   @RequestParam PageForm pageForm) {
+    public ResponseEntity<?> getFollowing(@PathVariable @Min(1) Long userId,
+                                   @RequestParam(name = "name", required = false) String name,
+                                   @Valid @ModelAttribute PageForm pageForm) {
         PagedContent<User> users;
         if (name!=null && !name.isBlank()) {
             users = userService.searchFollowing(userId, name, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
@@ -81,14 +86,14 @@ public class UserController {
             users = userService.getFollowing(userId, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
         }
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
-        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getTotalPages(), users.getTotalCount());
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
     }
 
     @GetMapping("/{userId}/friends")
-    public ResponseEntity<?> getFriends(@PathVariable Long userId,
-                                 @RequestParam(name = "name") String name,
-                                 @RequestParam PageForm pageForm) {
+    public ResponseEntity<?> getFriends(@PathVariable @Min(1) Long userId,
+                                 @RequestParam(name = "name", required = false) String name,
+                                 @Valid @ModelAttribute PageForm pageForm) {
         PagedContent<User> users;
         if (name!=null && !name.isBlank()) {
             users = userService.searchFriends(userId, name, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
@@ -96,7 +101,7 @@ public class UserController {
             users = userService.getFriends(userId, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
         }
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
-        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getTotalPages(), users.getTotalCount());
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
     }
 
@@ -105,9 +110,9 @@ public class UserController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = (User) authentication.getPrincipal();
         if (user.getId().equals(userId)){
-            ResponseEntity.badRequest();
+            return ResponseEntity.badRequest().build();
         }
-        userService.followUser(user.getId(), userId);
+        userService.followUser(userId, user.getId());
         return ResponseEntity.ok().build();
     }
 
