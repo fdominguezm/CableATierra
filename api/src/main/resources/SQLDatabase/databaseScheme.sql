@@ -29,8 +29,8 @@ CREATE TABLE projects (
                           title VARCHAR(255) NOT NULL,
                           content TEXT NOT NULL,
                           currency VARCHAR(3) NOT NULL,
-                          min_amount DECIMAL(10,2) NOT NULL,
-                          max_amount DECIMAL(10,2) NOT NULL,
+                          min_amount INTEGER NOT NULL,
+                          max_amount INTEGER NOT NULL,
                           title_image BYTEA,
                           creator_id INTEGER NOT NULL,
                           FOREIGN KEY (creator_id) REFERENCES users(id)

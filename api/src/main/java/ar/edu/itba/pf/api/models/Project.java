@@ -15,8 +15,10 @@ public class Project {
     private String title;
     private String content;
     private String currency;
-    private Double minAmount;
-    private Double maxAmount;
+    @Column(name = "min_amount")
+    private Long minAmount;
+    @Column(name = "max_amount")
+    private Long maxAmount;
 
     @Column(name = "title_image")
     private byte[] titleImage;
