@@ -1,17 +1,19 @@
 package ar.edu.itba.pf.api.repositories.implementations;
 
-import ar.edu.itba.pf.api.models.Payment;
-import ar.edu.itba.pf.api.models.Project;
-import ar.edu.itba.pf.api.models.User;
+import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.repositories.interfaces.ProjectRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@SuppressWarnings({"unchecked", "all"})
 public class ProjectRepositoryImpl implements ProjectRepository {
 
     @PersistenceContext
@@ -30,30 +32,78 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     }
 
     @Override
-    public List<User> findProjectMembers(Long projectId) {
-        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pm.user_id FROM project_members pm WHERE pm.project_id = :projectId)", User.class)
-                .setParameter("projectId", projectId)
-                .getResultList();
+    public void addMemberToProject(Project project, User member) {
+        Optional<ProjectMember> aux = entityManager.createQuery(
+                "FROM ProjectMember WHERE project.id = :projectId AND user.id = :userId", ProjectMember.class)
+                .setParameter("projectId", project.getId())
+                .setParameter("userId", member.getId())
+                .getResultStream().findFirst();
+
+        if (aux.isEmpty()) {
+            ProjectMember projectMember = new ProjectMember();
+            projectMember.setProject(project);
+            projectMember.setUser(member);
+            projectMember.setRole(ProjectMemberRole.PENDING);
+            entityManager.merge(projectMember);
+        }
     }
 
     @Override
-    public List<User> findProjectFollowers(Long projectId) {
-        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pf.user_id FROM project_followers pf WHERE pf.project_id = :projectId)", User.class)
-                .setParameter("projectId", projectId)
-                .getResultList();
+    public PagedContent<User> getProjectMembers(Project project, ProjectMemberRole role, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM project_members WHERE project_id = :projectId AND role = :role";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("projectId", project.getId());
+        countQuery.setParameter("role", role.toString());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT user_id FROM project_members WHERE project_id = :projectId AND role = :role";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("projectId", project.getId());
+        nativeQuery.setParameter("role", role.toString());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<User> query = entityManager.createQuery("FROM User WHERE id IN :ids", User.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
-    @Override
-    public List<Payment> findProjectPayments(Long projectId) {
-        return entityManager.createQuery("SELECT py FROM Payment py WHERE py.projectId = :projectId", Payment.class)
-                .setParameter("projectId", projectId)
-                .getResultList();
-    }
-
-    @Override
-    public List<Long> findProjectImages(Long projectId) {
-        return entityManager.createQuery("SELECT pi.image_id FROM project_images pi WHERE pi.project_id = :projectId", Long.class)
-                .setParameter("projectId", projectId)
-                .getResultList();
-    }
+//    @Override
+//    public List<User> findProjectMembers(Long projectId) {
+//        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pm.user_id FROM project_members pm WHERE pm.project_id = :projectId)", User.class)
+//                .setParameter("projectId", projectId)
+//                .getResultList();
+//    }
+//
+//    @Override
+//    public List<User> findProjectFollowers(Long projectId) {
+//        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pf.user_id FROM project_followers pf WHERE pf.project_id = :projectId)", User.class)
+//                .setParameter("projectId", projectId)
+//                .getResultList();
+//    }
+//
+//    @Override
+//    public List<Payment> findProjectPayments(Long projectId) {
+//        return entityManager.createQuery("SELECT py FROM Payment py WHERE py.projectId = :projectId", Payment.class)
+//                .setParameter("projectId", projectId)
+//                .getResultList();
+//    }
+//
+//    @Override
+//    public List<Long> findProjectImages(Long projectId) {
+//        return entityManager.createQuery("SELECT pi.image_id FROM project_images pi WHERE pi.project_id = :projectId", Long.class)
+//                .setParameter("projectId", projectId)
+//                .getResultList();
+//    }
 }

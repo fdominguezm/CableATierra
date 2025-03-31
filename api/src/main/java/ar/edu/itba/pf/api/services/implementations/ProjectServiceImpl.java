@@ -1,11 +1,11 @@
 package ar.edu.itba.pf.api.services.implementations;
 
+import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.ProjectForm;
-import ar.edu.itba.pf.api.models.Project;
-import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.models.Payment;
+import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.repositories.interfaces.ProjectRepository;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
+import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +19,7 @@ import java.util.Optional;
 public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final UserService userService;
 
     @Override
     public Project createProject(ProjectForm projectForm, User creator) {
@@ -39,23 +40,43 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<User> getProjectMembers(Long projectId) {
-        return projectRepository.findProjectMembers(projectId);
+    public void addMembersToProject(Project project, List<Long> memberIds) {
+        for (Long memberId : memberIds) {
+            User user = userService.getUserById(memberId).orElseThrow(() -> new UserNotFoundException(memberId.toString()));
+            if (!project.getCreatorId().equals(user.getId())) {
+                projectRepository.addMemberToProject(project, user);
+            }
+        }
     }
 
     @Override
-    public List<User> getProjectFollowers(Long projectId) {
-        return projectRepository.findProjectFollowers(projectId);
+    public PagedContent<User> getProjectMembers(Project project, int page, int pageSize) {
+        return projectRepository.getProjectMembers(project, ProjectMemberRole.MEMBER, page, pageSize);
     }
 
     @Override
-    public List<Payment> getProjectPayments(Long projectId) {
-        return projectRepository.findProjectPayments(projectId);
+    public PagedContent<User> getProjectPendingMembers(Project project, int page, int pageSize) {
+        return projectRepository.getProjectMembers(project, ProjectMemberRole.PENDING, page, pageSize);
     }
 
     @Override
-    public List<Long> getProjectImages(Long projectId) {
-        return projectRepository.findProjectImages(projectId);
+    public PagedContent<User> getProjectRejectedMembers(Project project, int page, int pageSize) {
+        return projectRepository.getProjectMembers(project, ProjectMemberRole.REJECTED, page, pageSize);
     }
+
+//    @Override
+//    public List<User> getProjectFollowers(Long projectId) {
+//        return projectRepository.findProjectFollowers(projectId);
+//    }
+//
+//    @Override
+//    public List<Payment> getProjectPayments(Long projectId) {
+//        return projectRepository.findProjectPayments(projectId);
+//    }
+//
+//    @Override
+//    public List<Long> getProjectImages(Long projectId) {
+//        return projectRepository.findProjectImages(projectId);
+//    }
 }
 

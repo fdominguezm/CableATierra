@@ -1,7 +1,12 @@
 package ar.edu.itba.pf.api.controllers;
 
+import ar.edu.itba.pf.api.dtos.UserDTO;
+import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
+import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.forms.ProjectForm;
+import ar.edu.itba.pf.api.forms.ProjectMembersForm;
+import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.Project;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.models.Payment;
@@ -36,24 +41,78 @@ public class ProjectController {
         return ResponseEntity.ok(project);
     }
 
+    @PostMapping("/{projectId}/members")
+    public ResponseEntity<?> addProjectMembers(@PathVariable @Min(1) Long projectId,
+                                               @RequestBody @Valid ProjectMembersForm membersForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!project.getCreatorId().equals(user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+
+        projectService.addMembersToProject(project, membersForm.getMemberIds());
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/{projectId}/members")
-    public List<User> getProjectMembers(@PathVariable Long projectId) {
-        return projectService.getProjectMembers(projectId);
+    public ResponseEntity<?> getProjectMembers(@PathVariable Long projectId,
+                                               @Valid @ModelAttribute PageForm pageForm) {
+
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        PagedContent<User> users = projectService.getProjectMembers(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
+        return ResponseEntity.ok(toReturn);
     }
 
-    @GetMapping("/{projectId}/followers")
-    public List<User> getProjectFollowers(@PathVariable Long projectId) {
-        return projectService.getProjectFollowers(projectId);
+    @GetMapping("/{projectId}/pending")
+    public ResponseEntity<?> getProjectPendingMembers(@PathVariable Long projectId,
+                                               @Valid @ModelAttribute PageForm pageForm) {
+
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!project.getCreatorId().equals(user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+
+        PagedContent<User> users = projectService.getProjectPendingMembers(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
+        return ResponseEntity.ok(toReturn);
     }
 
-    @GetMapping("/{projectId}/payments")
-    public List<Payment> getProjectPayments(@PathVariable Long projectId) {
-        return projectService.getProjectPayments(projectId);
+    @GetMapping("/{projectId}/rejected")
+    public ResponseEntity<?> getProjectRejectedMembers(@PathVariable Long projectId,
+                                               @Valid @ModelAttribute PageForm pageForm) {
+
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!project.getCreatorId().equals(user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+
+        PagedContent<User> users = projectService.getProjectRejectedMembers(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
+        return ResponseEntity.ok(toReturn);
     }
 
-    @GetMapping("/{projectId}/images")
-    public List<Long> getProjectImages(@PathVariable Long projectId) {
-        return projectService.getProjectImages(projectId);
-    }
+//    @GetMapping("/{projectId}/followers")
+//    public List<User> getProjectFollowers(@PathVariable Long projectId) {
+//        return projectService.getProjectFollowers(projectId);
+//    }
+//
+//    @GetMapping("/{projectId}/payments")
+//    public List<Payment> getProjectPayments(@PathVariable Long projectId) {
+//        return projectService.getProjectPayments(projectId);
+//    }
+//
+//    @GetMapping("/{projectId}/images")
+//    public List<Long> getProjectImages(@PathVariable Long projectId) {
+//        return projectService.getProjectImages(projectId);
+//    }
 }
 

@@ -1,9 +1,8 @@
 package ar.edu.itba.pf.api.services.interfaces;
 
 import ar.edu.itba.pf.api.forms.ProjectForm;
-import ar.edu.itba.pf.api.models.Project;
-import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.models.Payment;
+import ar.edu.itba.pf.api.models.*;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -11,10 +10,15 @@ public interface ProjectService {
 
     Project createProject(ProjectForm projectForm, User creator);
     Optional<Project> getProjectById(Long projectId);
+    void addMembersToProject(Project project, List<Long> memberIds);
+    PagedContent<User> getProjectMembers(Project project, int page, int pageSize);
+    PagedContent<User> getProjectPendingMembers(Project project, int page, int pageSize);
+    PagedContent<User> getProjectRejectedMembers(Project project, int page, int pageSize);
 
-    List<User> getProjectMembers(Long projectId);
-    List<User> getProjectFollowers(Long projectId);
-    List<Payment> getProjectPayments(Long projectId);
-    List<Long> getProjectImages(Long projectId);
+
+
+//    List<User> getProjectFollowers(Long projectId);
+//    List<Payment> getProjectPayments(Long projectId);
+//    List<Long> getProjectImages(Long projectId);
 }
 

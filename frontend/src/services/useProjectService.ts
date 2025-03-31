@@ -1,4 +1,5 @@
 import { useApi } from "./useApi";
+import getPaging from "./utils";
 
 export interface ProjectForm {
     title: string;
@@ -23,11 +24,33 @@ export function useProjectService() {
     }
 
     const getProject = async (id: number): Promise<void> => {
-        await api.get("/projects/"+id)
+        await api.get("/projects/" + id)
+    }
+
+    const addProjectMembers = async (id: number, members: number[]): Promise<void> => {
+        await api.post("/projects/" + id + "/members", {
+            memberIds: members
+        })
+    }
+
+    const getProjectMembers = async (id: number, page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/" + id + "/members" + getPaging(true, page, pageSize))
+    }
+
+    const getProjectPendingMembers = async (id: number, page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/" + id + "/pending" + getPaging(true, page, pageSize))
+    }
+
+    const getProjectRejectedMembers = async (id: number, page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/" + id + "/rejected" + getPaging(true, page, pageSize))
     }
 
     return {
         createProject,
-        getProject
+        getProject,
+        addProjectMembers,
+        getProjectMembers,
+        getProjectPendingMembers,
+        getProjectRejectedMembers
     }
 }
