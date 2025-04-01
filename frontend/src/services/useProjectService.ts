@@ -23,6 +23,22 @@ export function useProjectService() {
         })
     }
 
+    const getProjects = async (page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects" + getPaging(true, page, pageSize))
+    }
+
+    const getPendingProjects = async (page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/pending" + getPaging(true, page, pageSize))
+    }
+
+    const getMemberProjects = async (page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/member" + getPaging(true, page, pageSize))
+    }
+
+    const getFollowingProjects = async (page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/following" + getPaging(true, page, pageSize))
+    }
+
     const getProject = async (id: number): Promise<void> => {
         await api.get("/projects/" + id)
     }
@@ -57,13 +73,17 @@ export function useProjectService() {
         await api.post("/projects/" + id + "/followers")
     }
 
-    const getProjectFollowers = async (id: number): Promise<void> => {
-        await api.get("/projects/" + id + "/followers")
+    const getProjectFollowers = async (id: number, page?: number, pageSize?: number): Promise<void> => {
+        await api.get("/projects/" + id + "/followers" + getPaging(true, page, pageSize))
     }
 
     return {
         createProject,
         getProject,
+        getProjects,
+        getPendingProjects,
+        getMemberProjects,
+        getFollowingProjects,
         addProjectMembers,
         getProjectMembers,
         getProjectPendingMembers,

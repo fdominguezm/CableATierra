@@ -32,6 +32,33 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     }
 
     @Override
+    public PagedContent<Project> getProjects(int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM projects";
+        Query countQuery = entityManager.createNativeQuery(str);
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM projects";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Project> query = entityManager.createQuery("FROM Project WHERE id IN :ids", Project.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
     public void addMemberToProject(Project project, User member) {
         Optional<ProjectMember> aux = entityManager.createQuery(
                 "FROM ProjectMember WHERE project.id = :projectId AND user.id = :userId", ProjectMember.class)
@@ -136,6 +163,66 @@ public class ProjectRepositoryImpl implements ProjectRepository {
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
         final TypedQuery<User> query = entityManager.createQuery("FROM User WHERE id IN :ids", User.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
+    public PagedContent<Project> getUserMemberProjects(User user, ProjectMemberRole role, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM project_members WHERE user_id = :userId AND role = :role";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
+        countQuery.setParameter("role", role.toString());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT project_id FROM project_members WHERE user_id = :userId AND role = :role";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setParameter("role", role.toString());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Project> query = entityManager.createQuery("FROM Project WHERE id IN :ids", Project.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
+    public PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM project_followers WHERE user_id = :userId";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT project_id FROM project_followers WHERE user_id = :userId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Project> query = entityManager.createQuery("FROM Project WHERE id IN :ids", Project.class)
                 .setParameter("ids", idList);
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);

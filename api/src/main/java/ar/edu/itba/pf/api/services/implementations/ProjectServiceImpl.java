@@ -40,6 +40,11 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public PagedContent<Project> getProjects(int page, int pageSize) {
+        return projectRepository.getProjects(page, pageSize);
+    }
+
+    @Override
     public void addMembersToProject(Project project, List<Long> memberIds) {
         for (Long memberId : memberIds) {
             User user = userService.getUserById(memberId).orElseThrow(() -> new UserNotFoundException(memberId.toString()));
@@ -82,6 +87,21 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public PagedContent<User> getFollowers(Project project, int page, int pageSize) {
         return projectRepository.getFollowers(project, page, pageSize);
+    }
+
+    @Override
+    public PagedContent<Project> getUserMemberProjects(User user, int page, int pageSize) {
+        return projectRepository.getUserMemberProjects(user, ProjectMemberRole.MEMBER, page, pageSize);
+    }
+
+    @Override
+    public PagedContent<Project> getUserPendingProjects(User user, int page, int pageSize) {
+        return projectRepository.getUserMemberProjects(user, ProjectMemberRole.PENDING, page, pageSize);
+    }
+
+    @Override
+    public PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize) {
+        return projectRepository.getUserFollowerProjects(user, page, pageSize);
     }
 
 //    @Override

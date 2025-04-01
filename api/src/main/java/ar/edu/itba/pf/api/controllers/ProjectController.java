@@ -33,6 +33,36 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.createProject(projectForm, user));
     }
 
+    @GetMapping
+    public ResponseEntity<?> getProjects(@Valid @ModelAttribute PageForm pageForm) {
+        PagedContent<Project> projects = projectService.getProjects(pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(projects);
+    }
+
+    @GetMapping("/pending")
+    public ResponseEntity<?> getPendingProjects(@Valid @ModelAttribute PageForm pageForm) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        PagedContent<Project> projects = projectService.getUserPendingProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(projects);
+    }
+
+    @GetMapping("/member")
+    public ResponseEntity<?> getMemberProjects(@Valid @ModelAttribute PageForm pageForm) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        PagedContent<Project> projects = projectService.getUserMemberProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(projects);
+    }
+
+    @GetMapping("/following")
+    public ResponseEntity<?> getFollowingProjects(@Valid @ModelAttribute PageForm pageForm) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        PagedContent<Project> projects = projectService.getUserFollowerProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(projects);
+    }
+
     @GetMapping("/{projectId}")
     public ResponseEntity<?> getProject(@PathVariable @Min(1) Long projectId) {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
