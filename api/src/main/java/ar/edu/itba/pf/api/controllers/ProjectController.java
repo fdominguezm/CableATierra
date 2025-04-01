@@ -6,10 +6,7 @@ import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.forms.ProjectForm;
 import ar.edu.itba.pf.api.forms.ProjectMembersForm;
-import ar.edu.itba.pf.api.models.PagedContent;
-import ar.edu.itba.pf.api.models.Project;
-import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.models.Payment;
+import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -20,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -98,6 +96,26 @@ public class ProjectController {
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
         PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
+    }
+
+    @GetMapping("/{projectId}/accept")
+    public ResponseEntity<?> acceptProject(@PathVariable Long projectId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!projectService.acceptProjectMember(projectId, user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{projectId}/reject")
+    public ResponseEntity<?> rejectProject(@PathVariable Long projectId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!projectService.rejectProjectMember(projectId, user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+        return ResponseEntity.ok().build();
     }
 
 //    @GetMapping("/{projectId}/followers")

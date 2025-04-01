@@ -11,6 +11,7 @@ public interface ProjectRepository {
     Optional<Project> getProjectById(Long projectId);
     void addMemberToProject(Project project, User member);
     PagedContent<User> getProjectMembers(Project project, ProjectMemberRole role, int page, int pageSize);
+    boolean updateProjectMember(Long projectId, Long userId, ProjectMemberRole role);
 
 //    List<User> findProjectMembers(Long projectId);
 //    List<User> findProjectFollowers(Long projectId);

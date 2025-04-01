@@ -79,6 +79,23 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
+    @Override
+    public boolean updateProjectMember(Long projectId, Long userId, ProjectMemberRole role) {
+        Optional<ProjectMember> projectMember = entityManager.createQuery(
+                "FROM ProjectMember WHERE project.id = :projectId AND user.id = :userId", ProjectMember.class)
+                .setParameter("projectId", projectId)
+                .setParameter("userId", userId)
+                .getResultStream().findFirst();
+
+        if (projectMember.isEmpty() || projectMember.get().getRole() != ProjectMemberRole.PENDING) {
+            return false;
+        }
+
+        projectMember.get().setRole(role);
+        entityManager.merge(projectMember.get());
+        return true;
+    }
+
 //    @Override
 //    public List<User> findProjectMembers(Long projectId) {
 //        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pm.user_id FROM project_members pm WHERE pm.project_id = :projectId)", User.class)

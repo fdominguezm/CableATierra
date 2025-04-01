@@ -45,12 +45,22 @@ export function useProjectService() {
         await api.get("/projects/" + id + "/rejected" + getPaging(true, page, pageSize))
     }
 
+    const acceptProjectMember = async (id: number): Promise<void> => {
+        await api.get("/projects/" + id + "/accept")
+    }
+
+    const rejectProjectMember = async (id: number): Promise<void> => {
+        await api.get("/projects/" + id + "/reject")
+    }
+
     return {
         createProject,
         getProject,
         addProjectMembers,
         getProjectMembers,
         getProjectPendingMembers,
-        getProjectRejectedMembers
+        getProjectRejectedMembers,
+        acceptProjectMember,
+        rejectProjectMember
     }
 }
