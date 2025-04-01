@@ -11,55 +11,63 @@ import {AuthProvider} from "./contexts/AuthContext.tsx";
 const queryClient = new QueryClient();
 
 const AppWithTheme = () => {
-    const initialMode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    const [themeMode, setThemeMode] = React.useState<'dark' | 'light'>(initialMode);
+    // const initialMode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    // const [themeMode, setThemeMode] = React.useState<'dark' | 'light'>(initialMode);
 
-    React.useEffect(() => {
-        // Update the <html> class and styles dynamically
-        const updateTheme = () => {
-            const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const newMode = isDarkMode ? 'dark' : 'light';
-            setThemeMode(newMode);
+    // React.useEffect(() => {
+    //     // Update the <html> class and styles dynamically
+    //     const updateTheme = () => {
+    //         const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    //         const newMode = isDarkMode ? 'dark' : 'light';
+    //         setThemeMode(newMode);
 
-            // Update <html> classes
-            document.documentElement.classList.remove('dark', 'light');
-            document.documentElement.classList.add(newMode);
+    //         // Update <html> classes
+    //         document.documentElement.classList.remove('dark', 'light');
+    //         document.documentElement.classList.add(newMode);
 
-            // Update inline styles for immediate visual effect
-            document.documentElement.style.backgroundColor = isDarkMode ? '#121212' : '#f5f5f5';
-            document.documentElement.style.color = isDarkMode ? '#ffffff' : '#000000';
-        };
+    //         // Update inline styles for immediate visual effect
+    //         document.documentElement.style.backgroundColor = isDarkMode ? '#121212' : '#f5f5f5';
+    //         document.documentElement.style.color = isDarkMode ? '#ffffff' : '#000000';
+    //     };
 
-        // Listen to system theme changes
-        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        mediaQuery.addEventListener('change', updateTheme);
+    //     // Listen to system theme changes
+    //     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    //     mediaQuery.addEventListener('change', updateTheme);
 
-        // Initial theme application
-        updateTheme();
+    //     // Initial theme application
+    //     updateTheme();
 
-        // Cleanup event listener on unmount
-        return () => mediaQuery.removeEventListener('change', updateTheme);
-    }, []);
+    //     // Cleanup event listener on unmount
+    //     return () => mediaQuery.removeEventListener('change', updateTheme);
+    // }, []);
 
+    const themeMode = 'light'
     const theme = React.useMemo(
         () =>
             createTheme({
                 palette: {
                     mode: themeMode,
-                    ...(themeMode === 'dark'
-                        ? {
-                            primary: { main: '#FFA07A', contrastText: '#000000' },
-                            secondary: { main: '#ffffff' },
-                            background: { default: '#121212', paper: '#1d1d1d' },
-                            text: { primary: '#ffffff', secondary: '#FFA07A' },
-                        }
-                        : {
-                            primary: { main: '#FFA07A', contrastText: "ffffff" },
-                            secondary: { main: '#121212' },
-                            background: { default: '#f5f5f5', paper: '#ffffff' },
-                            text: { primary: '#000000', secondary: '#FFA07A' },
-                        }),
-                },
+                    primary: { main: '#FFA07A', contrastText: "ffffff" },
+                    secondary: { main: '#121212' },
+                    background: { default: '#f5f5f5', paper: '#ffffff' },
+                    text: { primary: '#000000', secondary: '#FFA07A' }
+                }
+                // palette: {
+                //     mode: themeMode,
+                //     ...(themeMode === 'dark'
+                //         ? {
+                //             primary: { main: '#FFA07A', contrastText: '#000000' },
+                //             secondary: { main: '#ffffff' },
+                //             background: { default: '#121212', paper: '#1d1d1d' },
+                //             text: { primary: '#ffffff', secondary: '#FFA07A' },
+                //         }
+                //         : {
+                //             primary: { main: '#FFA07A', contrastText: "ffffff" },
+                //             secondary: { main: '#121212' },
+                //             background: { default: '#f5f5f5', paper: '#ffffff' },
+                //             text: { primary: '#000000', secondary: '#FFA07A' },
+                //         }),
+                // },
                 // components: {
                 //     MuiButton: {
                 //         styleOverrides: {
