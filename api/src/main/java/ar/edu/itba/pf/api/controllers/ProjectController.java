@@ -118,6 +118,25 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{projectId}/followers")
+    public ResponseEntity<?> followProject(@PathVariable Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        projectService.followProject(project, user);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{projectId}/followers")
+    public ResponseEntity<?> getFollowers(@PathVariable Long projectId,
+                                          @Valid @ModelAttribute PageForm pageForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        PagedContent<User> users = projectService.getFollowers(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
+        PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
+        return ResponseEntity.ok(toReturn);
+    }
+
 //    @GetMapping("/{projectId}/followers")
 //    public List<User> getProjectFollowers(@PathVariable Long projectId) {
 //        return projectService.getProjectFollowers(projectId);

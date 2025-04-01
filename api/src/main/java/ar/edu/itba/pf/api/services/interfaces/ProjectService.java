@@ -16,6 +16,8 @@ public interface ProjectService {
     PagedContent<User> getProjectRejectedMembers(Project project, int page, int pageSize);
     boolean acceptProjectMember(Long projectId, Long userId);
     boolean rejectProjectMember(Long projectId, Long userId);
+    void followProject(Project project, User user);
+    PagedContent<User> getFollowers(Project project, int page, int pageSize);
 
 
 //    List<User> getProjectFollowers(Long projectId);

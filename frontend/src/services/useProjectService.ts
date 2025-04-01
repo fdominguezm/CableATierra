@@ -53,6 +53,14 @@ export function useProjectService() {
         await api.get("/projects/" + id + "/reject")
     }
 
+    const followProject = async (id: number): Promise<void> => {
+        await api.post("/projects/" + id + "/followers")
+    }
+
+    const getProjectFollowers = async (id: number): Promise<void> => {
+        await api.get("/projects/" + id + "/followers")
+    }
+
     return {
         createProject,
         getProject,
@@ -61,6 +69,8 @@ export function useProjectService() {
         getProjectPendingMembers,
         getProjectRejectedMembers,
         acceptProjectMember,
-        rejectProjectMember
+        rejectProjectMember,
+        followProject,
+        getProjectFollowers
     }
 }

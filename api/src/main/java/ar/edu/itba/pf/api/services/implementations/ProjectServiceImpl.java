@@ -74,6 +74,16 @@ public class ProjectServiceImpl implements ProjectService {
         return projectRepository.updateProjectMember(projectId, userId, ProjectMemberRole.REJECTED);
     }
 
+    @Override
+    public void followProject(Project project, User user) {
+        projectRepository.followProject(project, user);
+    }
+
+    @Override
+    public PagedContent<User> getFollowers(Project project, int page, int pageSize) {
+        return projectRepository.getFollowers(project, page, pageSize);
+    }
+
 //    @Override
 //    public List<User> getProjectFollowers(Long projectId) {
 //        return projectRepository.findProjectFollowers(projectId);

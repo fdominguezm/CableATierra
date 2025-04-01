@@ -21,6 +21,8 @@ export default function Project() {
   const handleGetProjectRejected = () => { projectService.getProjectRejectedMembers(1) }
   const handleAcceptMember = () => { projectService.acceptProjectMember(1) }
   const handleRejectMember = () => { projectService.rejectProjectMember(1) }
+  const handleFollowProject = () => { projectService.followProject(1) }
+  const handleGetProjectFollowers = () => { projectService.getProjectFollowers(1) }
 
 
   return (
@@ -34,6 +36,8 @@ export default function Project() {
       <Button onClick={handleGetProjectRejected}>Get Rejected</Button>
       <Button onClick={handleAcceptMember}>Accept</Button>
       <Button onClick={handleRejectMember}>Reject</Button>
+      <Button onClick={handleFollowProject}>Follow</Button>
+      <Button onClick={handleGetProjectFollowers}>Get Followers</Button>
     </div>
   )
 }

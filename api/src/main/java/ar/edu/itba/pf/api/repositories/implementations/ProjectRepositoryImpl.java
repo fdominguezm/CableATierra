@@ -96,6 +96,51 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return true;
     }
 
+    @Override
+    public void followProject(Project project, User user) {
+        Optional<ProjectFollower> aux = entityManager.createQuery(
+                        "FROM ProjectFollower WHERE project.id = :projectId AND user.id = :userId", ProjectFollower.class)
+                .setParameter("projectId", project.getId())
+                .setParameter("userId", user.getId())
+                .getResultStream().findFirst();
+
+        if (aux.isEmpty()) {
+            ProjectFollower projectFollower = new ProjectFollower();
+            projectFollower.setProject(project);
+            projectFollower.setUser(user);
+            entityManager.merge(projectFollower);
+        }
+    }
+
+    @Override
+    public PagedContent<User> getFollowers(Project project, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM project_followers WHERE project_id = :projectId";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("projectId", project.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT user_id FROM project_followers WHERE project_id = :projectId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("projectId", project.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<User> query = entityManager.createQuery("FROM User WHERE id IN :ids", User.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
 //    @Override
 //    public List<User> findProjectMembers(Long projectId) {
 //        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pm.user_id FROM project_members pm WHERE pm.project_id = :projectId)", User.class)
