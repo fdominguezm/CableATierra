@@ -19,21 +19,21 @@ const ThreeColumnLayout: React.FC<ThreeColumnLayoutProps> = ({
         >
             {/* Left Fixed Column */}
             <Box
-                sx={{ width: "20%", p: 2 }}
+                sx={{ width: "25%", p: 2 }}
             >
                 {leftContent}
             </Box>
 
             {/* Scrollable Center Column */}
             <Box
-                sx={{ width: "60%", overflowY: "auto", p: 2 }}
+                sx={{ width: "50%", overflowY: "auto", p: 2 }}
             >
                 {centerContent}
             </Box>
 
             {/* Right Fixed Column */}
             <Box
-                sx={{ width: "20%", p: 2 }}
+                sx={{ width: "25%", p: 2 }}
             >
                 {rightContent}
             </Box>

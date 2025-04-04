@@ -6,11 +6,12 @@ import UserProfile from "./pages/UserProfile.tsx";
 import Register from "./pages/Register.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import MainLayout from "./pages/MainLayout.tsx";
-import Project from "./components/Project.tsx";
 import ThreeColumnLayout from "./pages/ThreeColumnLayout.tsx";
 import RightColumn from "./components/RightColumn.tsx";
 import LeftColumn from "./components/LeftColumn.tsx";
 import Test from "./pages/Test.tsx";
+import ProjectForm from "./components/projects/ProjectForm.tsx";
+import ProjectView from "./components/projects/ProjectView.tsx";
 
 const router = createBrowserRouter([
     {
@@ -31,15 +32,30 @@ const router = createBrowserRouter([
             },
             {
                 path: "/project",
-                element:
-                    <ProtectedRoute>
-                        <ThreeColumnLayout
-                            leftContent={<LeftColumn />}
-                            centerContent={<Project />}
-                            rightContent={<RightColumn />}
-                        />
-                    </ProtectedRoute>
-
+                children: [
+                    {
+                        path: "/project",
+                        element:
+                            <ProtectedRoute>
+                                <ThreeColumnLayout
+                                    leftContent={<LeftColumn />}
+                                    centerContent={<ProjectForm />}
+                                    rightContent={<RightColumn />}
+                                />
+                            </ProtectedRoute>
+                    },
+                    {
+                        path: "/project/:projectId",
+                        element:
+                            <ProtectedRoute>
+                                <ThreeColumnLayout
+                                    leftContent={<LeftColumn />}
+                                    centerContent={<ProjectView />}
+                                    rightContent={<RightColumn />}
+                                />
+                            </ProtectedRoute>
+                    }
+                ]
             },
             {
                 path: "/profile",

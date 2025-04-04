@@ -49,7 +49,7 @@ const AppWithTheme = () => {
                     mode: themeMode,
                     primary: { main: '#FFA07A', contrastText: "#ffffff" },
                     secondary: { main: '#121212' },
-                    background: { default: '#f5f5f5', paper: '#ffffff' },
+                    background: { default: '#ffffff', paper: '#ffffff' },
                     text: { primary: '#000000', secondary: '#FFA07A' }
                 }
                 // palette: {
