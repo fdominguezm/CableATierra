@@ -1,6 +1,9 @@
+import ChatComponent from "./ChatComponent";
 
 export default function RightColumn() {
   return (
-    <div>TO DELETE: RightColumn</div>
+    <div>TO DELETE: RightColumn
+      <ChatComponent/>
+    </div>
   )
 }
