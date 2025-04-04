@@ -69,7 +69,7 @@ CREATE TABLE project_payments (
                                   id SERIAL PRIMARY KEY NOT NULL,
                                   project_id INTEGER NOT NULL,
                                   user_id INTEGER NOT NULL,
-                                  amount DECIMAL(10,2) NOT NULL,
+                                  amount INTEGER NOT NULL,
                                   state VARCHAR(20) NOT NULL,
                                   FOREIGN KEY (project_id) REFERENCES projects(id),
                                   FOREIGN KEY (user_id) REFERENCES users(id)

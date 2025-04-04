@@ -15,8 +15,6 @@ import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import * as yup from "yup";
-// import { useUserService } from "@/services/useUserService";
-// import { useApi } from "@/services/useApi";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
 
@@ -57,9 +55,7 @@ export default function Register() {
   });
 
   const navigate = useNavigate();
-  const { handleEmailPasswordLogin,handleRegister } = useAuth();
-  // const api = useApi();
-  // const userService = useUserService(api);
+  const { handleRegister } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
