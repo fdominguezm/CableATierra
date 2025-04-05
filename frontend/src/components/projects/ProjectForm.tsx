@@ -31,7 +31,7 @@ import {
   Euro,
   CurrencyPound,
 } from "@mui/icons-material"
-import { projectSchema } from "../../schemas/projectSchema"
+import { useProjectSchema } from "../../schemas/projectSchema"
 import { useProjectService } from "../../services/useProjectService"
 import { useUserService } from "../../services/useUserService"
 import User from "../../models/User"
@@ -59,6 +59,7 @@ export default function ProjectForm() {
   const projectService = useProjectService();
   const userService = useUserService();
   const { t } = useTranslation();
+  const projectSchema = useProjectSchema();
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
