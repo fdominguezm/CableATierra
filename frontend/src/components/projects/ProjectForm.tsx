@@ -37,6 +37,7 @@ import { useUserService } from "../../services/useUserService"
 import User from "../../models/User"
 import { useAuth } from "../../contexts/AuthContext"
 import { ProjectCreateForm } from "../../services/useProjectService"
+import { useTranslation } from "react-i18next"
 
 // Currency options
 const CURRENCIES = [
@@ -57,6 +58,7 @@ export default function ProjectForm() {
   const { user } = useAuth();
   const projectService = useProjectService();
   const userService = useUserService();
+  const { t } = useTranslation();
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
@@ -82,7 +84,6 @@ export default function ProjectForm() {
   const { data: dataMembers } = useQuery({
     queryFn: async () => {
       const response = await userService.getFriends(user!.id)
-      console.log(response.currentPage)
       return response.content
     },
     queryKey: ["friends", user?.id],
@@ -286,7 +287,7 @@ export default function ProjectForm() {
             fullWidth
             id="projectName"
             name="projectName"
-            placeholder="Nombre del proyecto"
+            placeholder={t('project.create.title')}
             variant="outlined"
             value={formik.values.projectName}
             onChange={formik.handleChange}
@@ -299,7 +300,7 @@ export default function ProjectForm() {
             fullWidth
             id="description"
             name="description"
-            placeholder="Texto de descripcion"
+            placeholder={t('project.create.description')}
             variant="outlined"
             multiline
             rows={2}
@@ -315,7 +316,7 @@ export default function ProjectForm() {
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", mb: 1 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 500, mr: 2 }}>
-                Miembros
+                {t('project.create.members')}
               </Typography>
               {formik.values.members.map((member) => (
                 <Chip
@@ -342,7 +343,7 @@ export default function ProjectForm() {
                     px: 2,
                   }}
                 >
-                  Agregar
+                  {t('project.create.add')}
                 </Button>
               }
             </Box>
@@ -352,12 +353,12 @@ export default function ProjectForm() {
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 500, mr: 2 }}>
-                Montos
+                {t('project.create.amounts')}
               </Typography>
               <TextField
                 id="minAmount"
                 name="minAmount"
-                placeholder="Mínimo"
+                placeholder={t('project.create.min')}
                 variant="outlined"
                 onChange={(e) => {
                   // Only allow integers
@@ -385,7 +386,7 @@ export default function ProjectForm() {
               <TextField
                 id="maxAmount"
                 name="maxAmount"
-                placeholder="Máximo"
+                placeholder={t('project.create.max')}
                 variant="outlined"
                 value={formik.values.maxAmount}
                 onChange={(e) => {
@@ -442,7 +443,7 @@ export default function ProjectForm() {
           {/* Additional images section */}
           <Box sx={{ mb: 3 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1 }}>
-              Imagenes
+              {t('project.create.images')}
             </Typography>
 
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
@@ -539,7 +540,7 @@ export default function ProjectForm() {
               py: 1.5,
             }}
           >
-            {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : "Crear Proyecto"}
+            {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>{t('project.create.submit')}</>}
           </Button>
 
         </Box>
@@ -563,7 +564,7 @@ export default function ProjectForm() {
         >
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
             <Typography id="member-modal-title" variant="h6" component="h2">
-              Seleccionar Miembros
+              {t('project.create.selectMembers')}
             </Typography>
             <IconButton onClick={() => setIsModalOpen(false)}>
               <Close />
