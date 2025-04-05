@@ -15,7 +15,7 @@ export default function ProgressBar({ currentAmount, minAmount, maxAmount }: Pro
             const floored = Math.floor(value * factor) / factor;
             return floored.toFixed(decimals).replace(/\.?0+$/, "");
         };
-    
+
         if (num >= 1_000_000) {
             return format(num / 1_000_000, 2) + "M";
         } else if (num >= 1_000) {
@@ -23,8 +23,8 @@ export default function ProgressBar({ currentAmount, minAmount, maxAmount }: Pro
         }
         return num.toString();
     };
-    
-    
+
+
 
     const minWidth = minAmount / maxAmount < 0.2
         ? 20
@@ -41,12 +41,9 @@ export default function ProgressBar({ currentAmount, minAmount, maxAmount }: Pro
                 : currentAmount / maxAmount < 0.2
                     ? 20
                     : currentAmount / maxAmount * 100
-        : (currentAmount/minAmount) * minWidth < 10
-            ? 1000/minWidth
-            : currentAmount/minAmount * 100
-
-    console.log(minWidth)
-    console.log(currentWidth)
+        : (currentAmount / minAmount) * minWidth < 10
+            ? 1000 / minWidth
+            : currentAmount / minAmount * 100
 
     return (
         <Box

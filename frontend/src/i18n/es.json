@@ -48,6 +48,11 @@
     }
   },
   "project": {
+    "view": {
+      "members":"Miembros",
+      "amounts":"Montos",
+      "images":"Imagenes"
+    },
     "create": {
       "title": "Nombre del Proyecto",
       "description": "Descripcion del Proyecto",

@@ -1,63 +1,73 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
+  Avatar,
   Box,
+  Chip,
   Paper,
   Typography
 } from "@mui/material"
-import Project from "../../models/Project"
 import ProgressBar from "./ProgressBar"
+import { useParams } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
+import { useProjectService } from "../../services/useProjectService"
+import LoadingComponent from "../LoadingComponent"
+import ErrorComponent from "../ErrorComponent"
+import { useUserService } from "../../services/useUserService"
+import { useTranslation } from "react-i18next"
 
-
-
-const projectData: Project = {
-  id: 1,
-  title: "Project Title",
-  content: "This is the content",
-  currency: "ARS",
-  minAmount: 10,
-  maxAmount: 20,
-  titleImage: null,
-  creatorId: 1,
-  // id: 1,
-  // title: "Diseño de Interiores Moderno",
-  // content:
-  //   "Proyecto de renovación de espacios interiores con un enfoque minimalista y funcional, utilizando materiales sostenibles y diseños ergonómicos.",
-  // titleImage: "/placeholder.svg?height=500&width=800",
-  // minAmount: 50000,
-  // maxAmount: 150000,
-  // currency: "ARS",
-  // members: [
-  //   { id: 1, name: "Ana García", avatar: "/placeholder.svg?height=40&width=40" },
-  //   { id: 3, name: "María Rodríguez", avatar: "/placeholder.svg?height=40&width=40" },
-  //   { id: 4, name: "Juan Pérez", avatar: "/placeholder.svg?height=40&width=40" },
-  // ],
-  // additionalImages: [
-  //   "/placeholder.svg?height=300&width=400",
-  //   "/placeholder.svg?height=300&width=400",
-  //   "/placeholder.svg?height=300&width=400",
-  //   "/placeholder.svg?height=300&width=400",
-  // ],
-  // createdAt: "2023-09-15T14:30:00Z",
-}
 
 export default function ProjectView() {
 
+  const projectService = useProjectService();
+  const userService = useUserService();
+
+  const { t } = useTranslation();
+
+  const { projectId } = useParams();
+
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(null)
 
+  const { data: projectData, isLoading, isError } = useQuery({
+    queryFn: async () => {
+      return await projectService.getProject(Number(projectId))
+    },
+    queryKey: ["project", projectId]
+  })
 
-  const handleMainImageChange = () => {
-    // Clear previous preview
-    if (mainImagePreview) {
-      URL.revokeObjectURL(mainImagePreview)
+  useEffect(() => {
+    if (!projectData?.titleImage) {
+      setMainImagePreview(null);
+      return;
     }
 
-    // Create new preview if file exists
-    if (projectData.titleImage) {
-      const objectUrl = URL.createObjectURL(projectData.titleImage)
-      setMainImagePreview(objectUrl)
-    } else {
-      setMainImagePreview(null)
-    }
+    const base64 = projectData.titleImage;
+    const mimeType = "image/jpeg"; // or "image/png", etc.
+    const dataUrl = `data:${mimeType};base64,${base64}`;
+    setMainImagePreview(dataUrl);
+  }, [projectData?.titleImage]);
+
+  const { data: creatorData } = useQuery({
+    queryFn: async () => {
+      return await userService.getUserById(projectData!.creatorId)
+    },
+    queryKey: ["user", projectData?.creatorId],
+    enabled: !!projectData
+  })
+
+  const { data: membersData } = useQuery({
+    queryFn: async () => {
+      const response = await projectService.getProjectMembers(Number(projectId))
+      return response.content
+    },
+    queryKey: ["project", "members", projectId]
+  })
+
+  if (isLoading) {
+    return <LoadingComponent />
+  }
+
+  if (isError) {
+    return <ErrorComponent />
   }
 
   return (
@@ -80,7 +90,6 @@ export default function ProjectView() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            cursor: "pointer",
           }}
         >
           {mainImagePreview &&
@@ -108,24 +117,117 @@ export default function ProjectView() {
           }}
         >
           <Typography sx={{ ml: 2 }}>
-            {projectData.title}
+            {projectData?.title}
           </Typography>
         </Box>
 
         {/* Progress Bar */}
         <ProgressBar
           currentAmount={100}
-          minAmount={200}
-          maxAmount={2000}
-
+          minAmount={projectData!.minAmount}
+          maxAmount={projectData!.maxAmount}
         />
 
       </Paper>
 
       <Typography sx={{ p: 2 }}>
-        {projectData.content}
+        {projectData?.content}
       </Typography>
 
+      <Box sx={{ ml: 2, mb: 2 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", mb: 1 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+            {t('project.view.members')}:
+          </Typography>
+          {!!creatorData &&
+            <Box sx={{ ml: 1 }}>
+              <Chip
+                key={creatorData.id}
+                avatar={
+                  <Avatar src={"/placeholder.svg?height=40&width=40"} alt={creatorData.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
+                    {creatorData.name.charAt(0)}
+                  </Avatar>
+                }
+                label={creatorData.name}
+                sx={{ borderRadius: 4, color: 'black' }}
+                color="primary"
+                variant="outlined"
+              />
+            </Box>
+          }
+          {membersData?.map((member) => (
+            <Box sx={{ ml: 1 }}>
+              <Chip
+                key={member.id}
+                avatar={
+                  <Avatar src={"/placeholder.svg?height=40&width=40"} alt={member.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
+                    {member.name.charAt(0)}
+                  </Avatar>
+                }
+                label={member.name}
+                sx={{ borderRadius: 4, color: 'black' }}
+                color="primary"
+                variant="outlined"
+              />
+            </Box>
+          ))}
+        </Box>
+      </Box>
+
+      <Box sx={{ ml: 2, mb: 2, display: "flex" }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+          {t('project.view.amounts')}:
+        </Typography>
+        <Box sx={{ ml: 2 }}>
+          <Chip
+            label={projectData?.minAmount}
+            color="primary"
+            variant="outlined"
+            sx={{ color: 'black' }}
+          />
+        </Box>
+        <Typography variant="subtitle1" sx={{ ml: 2, fontWeight: 500 }}>
+          -
+        </Typography>
+        <Box sx={{ ml: 2 }}>
+          <Chip
+            label={projectData?.maxAmount}
+            color="primary"
+            variant="outlined"
+            sx={{ color: 'black' }}
+          />
+        </Box>
+        <Box sx={{ ml: 2 }}>
+          <Chip
+            label={projectData?.currency}
+            color="primary"
+            variant="outlined"
+            sx={{ color: 'black' }}
+          />
+        </Box>
+      </Box>
+
+      <Box sx={{ ml: 2 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1 }}>
+          {t('project.view.images')}:
+        </Typography>
+
+        <Box sx={{ display: "flex" }}>
+
+          {[1, 2, 3, 4, 5].map((index) => (
+            <Box
+              key={index}
+              sx={{
+                width: 120,
+                height: 120,
+                bgcolor: "#e0e0e0",
+                borderRadius: 1,
+                mr: 2
+              }}
+            />
+          ))}
+        </Box>
+      </Box>
     </>
 
   )

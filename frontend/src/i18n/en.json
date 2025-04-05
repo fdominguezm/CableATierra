@@ -48,6 +48,11 @@
     }
   },
   "project": {
+    "view": {
+      "members":"Members",
+      "amounts":"Amounts",
+      "images":"Images"
+    },
     "create": {
       "title": "Project Name",
       "description": "Project Description",
