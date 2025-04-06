@@ -1,6 +1,7 @@
 package ar.edu.itba.pf.api.controllers;
 
 import ar.edu.itba.pf.api.dtos.UserDTO;
+import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
@@ -15,7 +16,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +35,23 @@ public class ProjectController {
         User user = (User) authentication.getPrincipal();
         return ResponseEntity.ok(projectService.createProject(projectForm, user));
     }
+
+    @PutMapping("/{projectId}/image")
+    public ResponseEntity<?> uploadProjectImage(@PathVariable Long projectId,
+                                                   @RequestParam("image") MultipartFile image) throws IOException {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!project.getCreatorId().equals(user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+        if (image.isEmpty()) {
+            throw new BadRequest("Image is empty");
+        }
+        projectService.saveImage(project, image.getBytes());
+        return ResponseEntity.ok().build();
+    }
+
 
     @GetMapping
     public ResponseEntity<?> getProjects(@Valid @ModelAttribute PageForm pageForm) {
@@ -128,7 +148,7 @@ public class ProjectController {
         return ResponseEntity.ok(toReturn);
     }
 
-    @GetMapping("/{projectId}/accept")
+    @PostMapping("/{projectId}/accept")
     public ResponseEntity<?> acceptProject(@PathVariable Long projectId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = (User) authentication.getPrincipal();
@@ -138,7 +158,7 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/{projectId}/reject")
+    @PostMapping("/{projectId}/reject")
     public ResponseEntity<?> rejectProject(@PathVariable Long projectId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = (User) authentication.getPrincipal();
@@ -148,7 +168,7 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/{projectId}/followers")
+    @PostMapping("/{projectId}/follow")
     public ResponseEntity<?> followProject(@PathVariable Long projectId) {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

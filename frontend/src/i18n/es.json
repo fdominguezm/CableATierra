@@ -47,6 +47,49 @@
       "unknown": "Ha sucedido un error"
     }
   },
+  "project": {
+    "create": {
+      "title": "Nombre del Proyecto",
+      "description": "Descripcion del Proyecto",
+      "members": "Miembros",
+      "add": "Agregar",
+      "amounts": "Montos",
+      "min": "Monto Minimo",
+      "max": "Monto Maximo",
+      "images": "Imagenes",
+      "submit": "Crear Proyecto",
+      "selectMembers": "Seleccionar Miembros",
+      "errors": {
+        "mainImage": {
+          "required": "Imagen requerida",
+          "size": "Archivo muy grande (5MB limite)",
+          "unsupported": "Formato incorrecto (JPEG, JPG, PNG)"
+        },
+        "title": {
+          "required": "Nombre requerido",
+          "length": "Nombre muy largo"
+        },
+        "description": {
+          "required": "Descripcion requerida",
+          "length": "Descripcion muy larga"
+        },
+        "amount": {
+          "int": "Debe ser entero",
+          "positive": "Debe ser positivo",
+          "required": "monto requerido",
+          "greater": "Maximo debe ser mayor que minimo"
+        },
+        "members": {
+          "length": "Solo puede agregar hasta 25 miembros"
+        },
+        "images": {
+          "length": "Solo puede subir hasta 5 imagenes",
+          "size": "Archivo muy grande (5MB limite)",
+          "unsupported": "Formato incorrecto (JPEG, JPG, PNG)"
+        }
+      }
+    }
+  },
   "chats": {
     "title": "Chats",
     "new-chat": "Nuevo chat",

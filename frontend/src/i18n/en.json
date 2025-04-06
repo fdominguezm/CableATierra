@@ -9,7 +9,6 @@
   "error": {
     "message": "Sorry, an unexpected error has occurred."
   },
-
   "login": {
     "title": "Log In",
     "text": "Log In to your account",
@@ -46,6 +45,49 @@
         "match": "Password must match"
       },
       "unknown": "An error has ocurred"
+    }
+  },
+  "project": {
+    "create": {
+      "title": "Project Name",
+      "description": "Project Description",
+      "members": "Members",
+      "add": "Add",
+      "amounts": "Amounts",
+      "min": "Minimum Amount",
+      "max": "Maximum Amount",
+      "images": "Images",
+      "submit": "Create Project",
+      "selectMembers": "Select Members",
+      "errors": {
+        "mainImage": {
+          "required": "Project Image is required",
+          "size": "File size is too large (5MB limit)",
+          "unsupported": "Unsupported file format (JPEG, JPG, PNG)"
+        },
+        "title": {
+          "required": "Project Name is required",
+          "length": "Name length is too long"
+        },
+        "description": {
+          "required": "Project Description is required",
+          "length": "Description length is too long"
+        },
+        "amount": {
+          "int": "Must be an integer",
+          "positive": "Must be positive",
+          "required": "amount required",
+          "greater": "Maximum must be greater than minimum"
+        },
+        "members": {
+          "length": "You can add up to 25 members"
+        },
+        "images": {
+          "length": "You can upload up to 5 images",
+          "size": "File size is too large (5MB limit)",
+          "unsupported": "Unsupported file format (JPEG, JPG, PNG)"
+        }
+      }
     }
   },
   "chats": {

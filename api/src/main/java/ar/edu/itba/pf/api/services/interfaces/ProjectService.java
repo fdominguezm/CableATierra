@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ProjectService {
 
     Project createProject(ProjectForm projectForm, User creator);
+    void saveImage(Project project, byte[] image);
     Optional<Project> getProjectById(Long projectId);
     PagedContent<Project> getProjects(int page, int pageSize);
     void addMembersToProject(Project project, List<Long> memberIds);

@@ -35,6 +35,12 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public void saveImage(Project project, byte[] image) {
+        project.setTitleImage(image);
+        projectRepository.save(project);
+    }
+
+    @Override
     public Optional<Project> getProjectById(Long projectId) {
         return projectRepository.getProjectById(projectId);
     }

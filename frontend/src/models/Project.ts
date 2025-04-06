@@ -6,6 +6,6 @@ export default interface Project {
     currency: string;
     minAmount: number;
     maxAmount: number;
-    titleImage: null;
+    titleImage: File | null;
     creatorId: number;
 }
