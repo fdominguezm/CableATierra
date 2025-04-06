@@ -93,14 +93,22 @@
   "chats": {
     "title": "Chats",
     "new-chat": "Nuevo chat",
+    "new-message": "Enviar un mensaje",
+    "send-message": "Envie un mensaje...",
     "no-chats": "No hay chats",
     "no-messages": "No hay mensajes",
     "search-placeholder": "Busque un usuario para chatear",
     "loading-chats": "Cargando chats...",
     "loading-messages": "Cargando mensajes...",
+    "no-friends": "No tienes amigos para chatear",
+    "previous": "Anterior",
+    "next": "Proxima",
+    "page": "Pagina",
+    "of": "de",
     "error": {
       "loading-chats": "Error cargando chats",
-      "loading-messages": "Error cargando mensajes"
+      "loading-messages": "Error cargando mensajes",
+      "loading-users": "Error cargando usuarios"
     }
   }
 }
