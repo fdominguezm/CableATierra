@@ -46,5 +46,18 @@
       },
       "unknown": "Ha sucedido un error"
     }
+  },
+  "chats": {
+    "title": "Chats",
+    "new-chat": "Nuevo chat",
+    "no-chats": "No hay chats",
+    "no-messages": "No hay mensajes",
+    "search-placeholder": "Busque un usuario para chatear",
+    "loading-chats": "Cargando chats...",
+    "loading-messages": "Cargando mensajes...",
+    "error": {
+      "loading-chats": "Error cargando chats",
+      "loading-messages": "Error cargando mensajes"
+    }
   }
 }

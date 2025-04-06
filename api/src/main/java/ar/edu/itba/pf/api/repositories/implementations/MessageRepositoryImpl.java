@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Repository
 public class MessageRepositoryImpl implements MessageRepository {
@@ -70,26 +73,37 @@ public class MessageRepositoryImpl implements MessageRepository {
 
     @Override
     public PagedContent<User> getUsersThatChatted(Long userId, int page, int pageSize) {
-        int totalCount = ((Number)entityManager.createNativeQuery(
-                        "SELECT COUNT(DISTINCT userId) FROM (" +
-                                "SELECT m.sender_id AS userId FROM messages m WHERE m.receiver_id = :userId " +
-                                "UNION " +
-                                "SELECT m.receiver_id AS userId FROM messages m WHERE m.sender_id = :userId) AS combined")
+        int totalCount = ((Number) entityManager.createNativeQuery(
+                        "SELECT COUNT(*) FROM (" +
+                                "   SELECT CASE " +
+                                "       WHEN m.sender_id = :userId THEN m.receiver_id " +
+                                "       ELSE m.sender_id " +
+                                "   END AS userId " +
+                                "   FROM messages m " +
+                                "   WHERE m.sender_id = :userId OR m.receiver_id = :userId " +
+                                "   GROUP BY userId" +
+                                ") AS user_conversations")
                 .setParameter("userId", userId)
                 .getSingleResult()).intValue();
 
 
-        List<Long> messagesIds = entityManager.createNativeQuery(
-                        "SELECT DISTINCT userId FROM (" +
-                                "SELECT m.sender_id AS userId FROM messages m WHERE m.receiver_id = :userId " +
-                                "UNION " +
-                                "SELECT m.receiver_id AS userId FROM messages m WHERE m.sender_id = :userId) AS combined")
+
+        List<Long> userIds = entityManager.createNativeQuery(
+                        "SELECT CASE " +
+                                "           WHEN m.sender_id = :userId THEN m.receiver_id " +
+                                "           ELSE m.sender_id " +
+                                "       END AS userId " +
+                                "FROM messages m " +
+                                "WHERE m.sender_id = :userId OR m.receiver_id = :userId " +
+                                "GROUP BY userId " +
+                                "ORDER BY MAX(m.time_stamp) DESC")
                 .setParameter("userId", userId)
                 .setMaxResults(pageSize)
                 .setFirstResult((page - 1) * pageSize)
                 .getResultList();
 
-        if (messagesIds.isEmpty()){
+
+        if (userIds.isEmpty()){
             return new PagedContent<>(
                     Collections.emptyList(),
                     page,
@@ -99,9 +113,19 @@ public class MessageRepositoryImpl implements MessageRepository {
         }
 
 
-        List<User> content = entityManager.createQuery("FROM User WHERE id in :ids",User.class)
-                .setParameter("ids", messagesIds)
+        List<User> unorderedUsers = entityManager.createQuery("FROM User WHERE id IN :ids", User.class)
+                .setParameter("ids", userIds)
                 .getResultList();
+
+        // Creamos un Map de id -> User
+        Map<Long, User> userMap = unorderedUsers.stream()
+                .collect(Collectors.toMap(User::getId, u -> u));
+
+        // Reordenamos según userIds
+        List<User> content = userIds.stream()
+                .map(userMap::get)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
 
 
 
