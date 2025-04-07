@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { Chat, Close, ArrowBack, Send } from "@mui/icons-material";
-import { Card, CardContent, CardHeader, IconButton, Button, TextField, List, ListItem, ListItemText, ListItemButton, Avatar, Divider, InputAdornment, MenuItem, Menu } from "@mui/material";
+import { Card, CardContent, CardHeader, IconButton, Button, TextField, List, ListItem, ListItemText, ListItemButton, Avatar, Divider, InputAdornment, MenuItem, Menu, Pagination, Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import LoadingComponent from "./LoadingComponent";
-import ErrorComponent from "./ErrorComponent";
+import LoadingComponent from "../LoadingComponent";
+import ErrorComponent from "../ErrorComponent";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMessageService } from "../services/useMessageService";
+import { useMessageService } from "../../services/useMessageService";
 import { useTheme } from "@mui/material/styles";
-import { useAuth } from "../contexts/AuthContext";
-import { MessageForm } from "../services/useMessageService"; // Ajusta la ruta según sea necesario
-import { useUserService } from "../services/useUserService";
-import User from "../models/User";
+import { useAuth } from "../../contexts/AuthContext";
+import { MessageForm } from "../../services/useMessageService"; // Ajusta la ruta según sea necesario
+import { useUserService } from "../../services/useUserService";
+import User from "../../models/User";
 
 const ChatComponent = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -66,7 +66,7 @@ const ChatComponent = () => {
   useLayoutEffect(() => {
     if (activeChat && chatMessages?.content) {
       setMessages((prev) =>
-        messagesPage === 1 ? chatMessages.content : [...prev, ...chatMessages.content]
+        messagesPage === 1 ? chatMessages.content : [...chatMessages.content, ...prev]
       );
 
       if (chatRef.current && messagesPage === 1) {
@@ -78,21 +78,27 @@ const ChatComponent = () => {
   }, [chatMessages]);
 
 
-  useEffect(() => {
-    const fetchFriends = async () => {
-      if (!user?.id) return;
-      try {
-        const data = await userService.getFriends(user.id, friendsPage, 10); // o el pageSize que quieras
-        setFriends(data.content);
-        setFriendsTotalPages(data.totalPages);
-      } catch (error) {
-        return <ErrorComponent message={t("chats.error.loading-users")} goBackTo={"/"} />;
-      }
-    };
-    fetchFriends();
-  }, [user?.id, friendsPage]);
+  const {
+    data: friendsData,
+    isLoading: isFriendsLoading,
+    isError: isFriendsError,
+  } = useQuery({
+    queryKey: ['friends', user?.id, friendsPage],
+    queryFn: () => {
+      if (!user?.id) return Promise.resolve(null);
+      return userService.getFriends(user.id, friendsPage);
+    },
+    enabled: !!user?.id, // only fetch when user.id exists
+  });
 
-  
+  useEffect(() => {
+    if (friendsData) {
+      setFriends(friendsData.content);
+      setFriendsTotalPages(friendsData.totalPages);
+    }
+  }, [friendsData]);
+
+
 
   useEffect(() => {
     if (activeChat && chatRef.current) {
@@ -162,12 +168,12 @@ const ChatComponent = () => {
 
 
 
-  if (isUserLoading) {
-    return <LoadingComponent message={t("chats.loading-chats")} />;
+  if (isUserLoading || isFriendsLoading) {
+    return <LoadingComponent message={t("loading")} />;
   }
 
-  if (isUserError) {
-    return <ErrorComponent message={t("chats.error.loading-chats")} goBackTo={"/"} />;
+  if (isUserError || isFriendsError) {
+    return <ErrorComponent message={t("error")} goBackTo={"/"} />;
   }
 
   return (
@@ -187,7 +193,7 @@ const ChatComponent = () => {
                   </IconButton>
                   {
                     chats.find(c => c.id === activeChat)?.name ||
-                    friends.find(u => u.id === activeChat)?.name 
+                    friends.find(u => u.id === activeChat)?.name
                   }
 
                 </div>
@@ -203,12 +209,12 @@ const ChatComponent = () => {
               const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
 
               if (activeChat === null) {
-                
+
                 if (isAtBottom && chatsUsersData?.totalPages && chatPage < chatsUsersData.totalPages) {
                   setChatPage((prev) => prev + 1);
                 }
               } else {
-                
+
                 if (e.currentTarget.scrollTop === 0 && messagesPage < chatMessages?.totalPages!) {
                   setMessagesPage((prev) => prev + 1);
                 }
@@ -249,7 +255,7 @@ const ChatComponent = () => {
                             setIsOpen(true);
                           }}
                         >
-                          <Avatar style={{ marginRight: 8 }} />
+                          <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />
                           {user.name}
                         </MenuItem>
                       ))
@@ -257,23 +263,15 @@ const ChatComponent = () => {
                     {friends.length > 0 && (
                       <MenuItem divider>
                         <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                          <Button
-                            size="small"
-                            disabled={friendsPage <= 1}
-                            onClick={() => setFriendsPage((prev) => prev - 1)}
-                          >
-                            {t("chats.previous")}
-                          </Button>
-                          <span style={{ alignSelf: "center" }}>
-                            {t("chats.page")} {friendsPage} {t("chats.of")} {friendsTotalPages}
-                          </span>
-                          <Button
-                            size="small"
-                            disabled={friendsPage >= friendsTotalPages}
-                            onClick={() => setFriendsPage((prev) => prev + 1)}
-                          >
-                            {t("chats.next")}
-                          </Button>
+                          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                            <Pagination
+                              count={friendsTotalPages}
+                              page={friendsPage}
+                              onChange={(_, value) => setFriendsPage(value)}
+                              size="small"
+                              color="primary"
+                            />
+                          </Box>
                         </div>
                       </MenuItem>
                     )}
@@ -293,7 +291,7 @@ const ChatComponent = () => {
                             setMessagesPage(1);
                           }
                           }>
-                            <Avatar alt={chat.profilePicture} style={{ marginRight: 12, width: 40, height: 40 }} />
+                            <Avatar src={`data:image/jpeg;base64,${chat.profilePicture}`} style={{ marginRight: 12, width: 40, height: 40 }} />
                             <ListItemText primary={chat.name} />
                           </ListItemButton>
                         </ListItem>

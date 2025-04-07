@@ -89,11 +89,14 @@ export default function Navbar() {
 
                             <Box sx={{ flexGrow: 1 }} />
 
+                            <Typography variant="body1" sx={{ ml: 2, mr: 2 }}>
+                                {t('navbar.hello')}, {authContext.user.name}
+                            </Typography>
                             <IconButton color="inherit">
                                 <NotificationsIcon />
                             </IconButton>
 
-                            {/* Botón de menú del usuario */}
+
                             <IconButton
                                 color="inherit"
                                 onClick={handleMenuOpen}
@@ -114,7 +117,7 @@ export default function Navbar() {
                                 }}
                             >
                                 <MenuItem onClick={handleProfileClick}>{t('navbar.profile')}</MenuItem>
-                                <MenuItem onClick={handleLogoutClick}>{t('navbar.logout') }</MenuItem>
+                                <MenuItem onClick={handleLogoutClick}>{t('navbar.logout')}</MenuItem>
                             </Menu>
                         </>
                         :
