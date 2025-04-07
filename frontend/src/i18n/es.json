@@ -3,7 +3,8 @@
   "navbar": {
     "search": "Buscar...",
     "login": "Iniciar Sesion",
-    "logout": "Cerrar Sesion"
+    "logout": "Cerrar Sesion",
+    "profile": "Profile"
   },
   "hello": "Hola",
   "error": {
