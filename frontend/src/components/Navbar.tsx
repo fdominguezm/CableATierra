@@ -1,17 +1,39 @@
-import { AppBar, Box, Button, Container, IconButton, InputAdornment, TextField, Toolbar, Typography } from '@mui/material'
+import { AppBar, Box, Button, Container, IconButton, InputAdornment, Menu, MenuItem, TextField, Toolbar, Typography } from '@mui/material'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from 'react-i18next';
 import PublicIcon from '@mui/icons-material/Public';
 import SearchIcon from '@mui/icons-material/Search';
-import InboxIcon from '@mui/icons-material/Inbox';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 export default function Navbar() {
 
-    const authContext = useAuth()
+    const authContext = useAuth();
     const { t } = useTranslation();
+    const navigate = useNavigate();
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
+
+    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleProfileClick = () => {
+        navigate('/profile');
+        handleMenuClose();
+    };
+
+    const handleLogoutClick = () => {
+        authContext.handleLogout();
+        handleMenuClose();
+    };
 
     return (
         <AppBar position='fixed' sx={{ backgroundColor: "primary.main", color: "primary.contrastText" }}>
@@ -31,7 +53,6 @@ export default function Navbar() {
                                 </Typography>
                             </IconButton>
 
-
                             <Box sx={{ flexGrow: 1 }} />
 
                             <TextField
@@ -43,18 +64,18 @@ export default function Navbar() {
                                     borderRadius: 1,
                                     "& .MuiOutlinedInput-root": {
                                         "& fieldset": {
-                                            borderColor: "black", // Border color
+                                            borderColor: "black",
                                         },
                                         "&:hover fieldset": {
-                                            borderColor: "black", // Border color on hover
+                                            borderColor: "black",
                                         },
                                         "&.Mui-focused fieldset": {
-                                            borderColor: "black", // Border color when focused
+                                            borderColor: "black",
                                         },
-                                        color: "black", // Text color
+                                        color: "black",
                                     },
                                     "& .MuiInputBase-input": {
-                                        color: "black", // Text color inside the input
+                                        color: "black",
                                     },
                                 }}
                                 slotProps={{
@@ -68,25 +89,36 @@ export default function Navbar() {
 
                             <Box sx={{ flexGrow: 1 }} />
 
-                            <IconButton color="inherit">
-                                <InboxIcon />
-                            </IconButton>
+                            <Typography variant="body1" sx={{ ml: 2, mr: 2 }}>
+                                {t('navbar.hello')}, {authContext.user.name}
+                            </Typography>
                             <IconButton color="inherit">
                                 <NotificationsIcon />
                             </IconButton>
+
+
                             <IconButton
                                 color="inherit"
-                                component={Link}
-                                to="/profile"
+                                onClick={handleMenuOpen}
                             >
                                 <AccountCircleIcon />
                             </IconButton>
-                            <Button
-                                color="inherit"
-                                onClick={authContext.handleLogout}
+                            <Menu
+                                anchorEl={anchorEl}
+                                open={open}
+                                onClose={handleMenuClose}
+                                anchorOrigin={{
+                                    vertical: 'bottom',
+                                    horizontal: 'right',
+                                }}
+                                transformOrigin={{
+                                    vertical: 'top',
+                                    horizontal: 'right',
+                                }}
                             >
-                                {t('navbar.logout')}
-                            </Button>
+                                <MenuItem onClick={handleProfileClick}>{t('navbar.profile')}</MenuItem>
+                                <MenuItem onClick={handleLogoutClick}>{t('navbar.logout')}</MenuItem>
+                            </Menu>
                         </>
                         :
                         <>
@@ -107,11 +139,9 @@ export default function Navbar() {
                                 component={Link}
                                 to="/"
                             >
-
                                 <Typography
                                     variant="h4"
                                     noWrap
-
                                     sx={{
                                         textAlign: "center",
                                         flexGrow: 1,
@@ -129,5 +159,5 @@ export default function Navbar() {
                 </Toolbar>
             </Container>
         </AppBar>
-    )
+    );
 }

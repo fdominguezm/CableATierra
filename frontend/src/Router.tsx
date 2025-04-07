@@ -7,7 +7,7 @@ import Register from "./pages/Register.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import MainLayout from "./pages/MainLayout.tsx";
 import ThreeColumnLayout from "./pages/ThreeColumnLayout.tsx";
-import RightColumn from "./components/RightColumn.tsx";
+import RightColumn from "./components/rightColumn/RightColumn.tsx";
 import LeftColumn from "./components/LeftColumn.tsx";
 import Test from "./pages/Test.tsx";
 import ProjectForm from "./components/projects/ProjectForm.tsx";

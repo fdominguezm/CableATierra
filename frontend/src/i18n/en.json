@@ -1,9 +1,11 @@
 {
   "title": "Cable A Tierra",
   "navbar": {
+    "hello":"Hello",
     "search": "Search...",
     "login": "Login",
-    "logout": "Logout"
+    "logout": "Logout",
+    "profile": "Profile"
   },
   "hello": "Hello",
   "error": {
@@ -115,6 +117,9 @@
       "loading-messages": "Error loading messages",
       "loading-users": "Error loading users"
     }
+  },
+  "loading": "Loading...",
+  "contacts": {
+    "title": "Contacts"
   }
-
 }

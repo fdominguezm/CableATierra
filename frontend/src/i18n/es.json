@@ -1,9 +1,11 @@
 {
   "title": "Cable A Tierra",
   "navbar": {
+    "hello":"Hola",
     "search": "Buscar...",
     "login": "Iniciar Sesion",
-    "logout": "Cerrar Sesion"
+    "logout": "Cerrar Sesion",
+    "profile": "Profile"
   },
   "hello": "Hola",
   "error": {
@@ -115,5 +117,9 @@
       "loading-messages": "Error cargando mensajes",
       "loading-users": "Error cargando usuarios"
     }
+  },
+  "loading": "Cargando...",
+  "contacts": {
+    "title": "Contactos"
   }
 }
