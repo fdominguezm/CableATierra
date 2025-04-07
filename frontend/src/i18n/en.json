@@ -94,5 +94,27 @@
         }
       }
     }
+  },
+  "chats": {
+    "title": "Chats",
+    "new-chat": "New chat",
+    "new-message": "Send new message",
+    "send-message": "Send a message...",
+    "no-chats": "No chats yet",
+    "no-messages": "No messages yet",
+    "search-placeholder": "Search for a chat or user",
+    "no-friends": "No friends to chat with",
+    "loading-chats": "Loading chats...",
+    "loading-messages": "Loading messages...",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of",
+    "error": {
+      "loading-chats": "Error loading chats",
+      "loading-messages": "Error loading messages",
+      "loading-users": "Error loading users"
+    }
   }
+
 }
