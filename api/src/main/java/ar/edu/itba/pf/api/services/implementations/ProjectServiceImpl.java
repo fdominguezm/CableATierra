@@ -4,11 +4,11 @@ import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.ProjectForm;
 import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.repositories.interfaces.ProjectRepository;
+import ar.edu.itba.pf.api.services.interfaces.ImageService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +20,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
     private final UserService userService;
+    private final ImageService imageService;
 
     @Override
     public Project createProject(ProjectForm projectForm, User creator) {
@@ -35,9 +36,18 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void saveImage(Project project, byte[] image) {
+    public void saveTitleImage(Project project, byte[] image) {
         project.setTitleImage(image);
         projectRepository.save(project);
+    }
+
+    @Override
+    public void saveImage(Project project, byte[] image) {
+        Image aux = imageService.create(image);
+        ProjectImage projectImage = new ProjectImage();
+        projectImage.setImage(aux);
+        projectImage.setProject(project);
+        projectRepository.saveProjectImage(projectImage);
     }
 
     @Override
@@ -110,19 +120,9 @@ public class ProjectServiceImpl implements ProjectService {
         return projectRepository.getUserFollowerProjects(user, page, pageSize);
     }
 
-//    @Override
-//    public List<User> getProjectFollowers(Long projectId) {
-//        return projectRepository.findProjectFollowers(projectId);
-//    }
-//
-//    @Override
-//    public List<Payment> getProjectPayments(Long projectId) {
-//        return projectRepository.findProjectPayments(projectId);
-//    }
-//
-//    @Override
-//    public List<Long> getProjectImages(Long projectId) {
-//        return projectRepository.findProjectImages(projectId);
-//    }
+    @Override
+    public PagedContent<Long> getProjectImages(Project project, int page, int pageSize) {
+        return projectRepository.getProjectImages(project, page, pageSize);
+    }
 }
 

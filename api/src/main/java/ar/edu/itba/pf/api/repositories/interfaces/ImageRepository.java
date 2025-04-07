@@ -6,6 +6,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ImageRepository {
+    Image save(Image image);
     Optional<Image> getImage(Long imageId);
-    List<Image> getImageList(List<Long> imageId);
 }

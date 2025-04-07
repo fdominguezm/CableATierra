@@ -228,31 +228,31 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
-//    @Override
-//    public List<User> findProjectMembers(Long projectId) {
-//        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pm.user_id FROM project_members pm WHERE pm.project_id = :projectId)", User.class)
-//                .setParameter("projectId", projectId)
-//                .getResultList();
-//    }
-//
-//    @Override
-//    public List<User> findProjectFollowers(Long projectId) {
-//        return entityManager.createQuery("SELECT u FROM User u WHERE u.id IN (SELECT pf.user_id FROM project_followers pf WHERE pf.project_id = :projectId)", User.class)
-//                .setParameter("projectId", projectId)
-//                .getResultList();
-//    }
-//
-//    @Override
-//    public List<Payment> findProjectPayments(Long projectId) {
-//        return entityManager.createQuery("SELECT py FROM Payment py WHERE py.projectId = :projectId", Payment.class)
-//                .setParameter("projectId", projectId)
-//                .getResultList();
-//    }
-//
-//    @Override
-//    public List<Long> findProjectImages(Long projectId) {
-//        return entityManager.createQuery("SELECT pi.image_id FROM project_images pi WHERE pi.project_id = :projectId", Long.class)
-//                .setParameter("projectId", projectId)
-//                .getResultList();
-//    }
+    @Override
+    public void saveProjectImage(ProjectImage projectImage) {
+        entityManager.merge(projectImage);
+    }
+
+    @Override
+    public PagedContent<Long> getProjectImages(Project project, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM project_images WHERE project_id = :projectId";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("projectId", project.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT image_id FROM project_images WHERE project_id = :projectId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("projectId", project.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        return new PagedContent<>(idList, page, pageSize, count);
+    }
 }

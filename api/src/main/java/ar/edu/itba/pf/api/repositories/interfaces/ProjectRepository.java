@@ -17,9 +17,6 @@ public interface ProjectRepository {
     PagedContent<User> getFollowers(Project project, int page, int pageSize);
     PagedContent<Project> getUserMemberProjects(User user, ProjectMemberRole role, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
-
-//    List<User> findProjectMembers(Long projectId);
-//    List<User> findProjectFollowers(Long projectId);
-//    List<Payment> findProjectPayments(Long projectId);
-//    List<Long> findProjectImages(Long projectId);
+    void saveProjectImage(ProjectImage projectImage);
+    PagedContent<Long> getProjectImages(Project project, int page, int pageSize);
 }

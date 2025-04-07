@@ -27,11 +27,22 @@ export function useProjectService() {
         return response.data
     }
 
+    const uploadProjectTitleImage = async (projectId: number, image: File): Promise<void> => {
+        const formData = new FormData();
+        formData.append("image", image);
+
+        await api.put(`/projects/${projectId}/images/title`, formData, {
+            headers: {
+                "Content-Type": "multipart/form-data"
+            }
+        });
+    };
+
     const uploadProjectImage = async (projectId: number, image: File): Promise<void> => {
         const formData = new FormData();
         formData.append("image", image);
 
-        await api.put(`/projects/${projectId}/image`, formData, {
+        await api.put(`/projects/${projectId}/images`, formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
             }
@@ -92,8 +103,13 @@ export function useProjectService() {
         return (await api.get("/projects/" + id + "/followers" + getPaging(true, page, pageSize))).data
     }
 
+    const getProjectImages = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<number>> => {
+        return (await api.get("/projects/" + id + "/images" + getPaging(true, page, pageSize))).data
+    }
+
     return {
         createProject,
+        uploadProjectTitleImage,
         uploadProjectImage,
         getProject,
         getProjects,
@@ -107,6 +123,7 @@ export function useProjectService() {
         acceptProjectMember,
         rejectProjectMember,
         followProject,
-        getProjectFollowers
+        getProjectFollowers,
+        getProjectImages
     }
 }

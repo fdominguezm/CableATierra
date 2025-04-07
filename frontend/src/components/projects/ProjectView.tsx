@@ -14,6 +14,7 @@ import LoadingComponent from "../LoadingComponent"
 import ErrorComponent from "../ErrorComponent"
 import { useUserService } from "../../services/useUserService"
 import { useTranslation } from "react-i18next"
+import ImageBox from "../ImageBox"
 
 
 export default function ProjectView() {
@@ -56,10 +57,19 @@ export default function ProjectView() {
 
   const { data: membersData } = useQuery({
     queryFn: async () => {
-      const response = await projectService.getProjectMembers(Number(projectId))
+      const response = await projectService.getProjectMembers(projectData!.creatorId)
       return response.content
     },
-    queryKey: ["project", "members", projectId]
+    queryKey: ["project", "members", projectData?.id],
+    enabled: !!projectData
+  })
+
+  const { data: imagesData } = useQuery({
+    queryFn: async () => {
+      return (await projectService.getProjectImages(projectData!.id)).content
+    },
+    queryKey: ["project", "images", projectData?.id],
+    enabled: !!projectData
   })
 
   if (isLoading) {
@@ -156,7 +166,7 @@ export default function ProjectView() {
             </Box>
           }
           {membersData?.map((member) => (
-            <Box sx={{ ml: 1 }}>
+            <Box sx={{ ml: 1 }} key={member.id}>
               <Chip
                 key={member.id}
                 avatar={
@@ -212,20 +222,25 @@ export default function ProjectView() {
           {t('project.view.images')}:
         </Typography>
 
-        <Box sx={{ display: "flex" }}>
-
-          {[1, 2, 3, 4, 5].map((index) => (
-            <Box
-              key={index}
+        <Box display="flex">
+          {imagesData?.map((value) => (
+            <ImageBox
+              key={value}
+              imageId={value}
               sx={{
                 width: 120,
                 height: 120,
                 bgcolor: "#e0e0e0",
                 borderRadius: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
                 mr: 2
               }}
             />
-          ))}
+          ))
+          }
         </Box>
       </Box>
     </>

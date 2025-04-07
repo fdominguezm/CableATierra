@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ProjectService {
 
     Project createProject(ProjectForm projectForm, User creator);
+    void saveTitleImage(Project project, byte[] image);
     void saveImage(Project project, byte[] image);
     Optional<Project> getProjectById(Long projectId);
     PagedContent<Project> getProjects(int page, int pageSize);
@@ -23,10 +24,6 @@ public interface ProjectService {
     PagedContent<Project> getUserMemberProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserPendingProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
-
-
-//    List<User> getProjectFollowers(Long projectId);
-//    List<Payment> getProjectPayments(Long projectId);
-//    List<Long> getProjectImages(Long projectId);
+    PagedContent<Long> getProjectImages(Project project, int page, int pageSize);
 }
 

@@ -16,14 +16,14 @@ public class ImageRepositoryImpl implements ImageRepository {
     private EntityManager entityManager;
 
     @Override
-    public Optional<Image> getImage(Long imageId) {
-        return Optional.ofNullable(entityManager.find(Image.class, imageId));
+    public Image save(Image image) {
+        return entityManager.merge(image);
     }
 
     @Override
-    public List<Image> getImageList(List<Long> imageIds) {
-        return entityManager.createQuery("SELECT i FROM Image i WHERE i.id IN :imageIds", Image.class)
-                .setParameter("imageIds", imageIds)
-                .getResultList();
+    public Optional<Image> getImage(Long imageId) {
+        return entityManager.createQuery("FROM Image where id = :id", Image.class)
+                .setParameter("id", imageId)
+                .getResultStream().findFirst();
     }
 }

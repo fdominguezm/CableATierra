@@ -20,7 +20,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -36,9 +35,25 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.createProject(projectForm, user));
     }
 
-    @PutMapping("/{projectId}/image")
-    public ResponseEntity<?> uploadProjectImage(@PathVariable Long projectId,
+    @PutMapping("/{projectId}/images/title")
+    public ResponseEntity<?> uploadProjectTitleImage(@PathVariable Long projectId,
                                                    @RequestParam("image") MultipartFile image) throws IOException {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!project.getCreatorId().equals(user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+        if (image.isEmpty()) {
+            throw new BadRequest("Image is empty");
+        }
+        projectService.saveTitleImage(project, image.getBytes());
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{projectId}/images")
+    public ResponseEntity<?> uploadProjectImage(@PathVariable Long projectId,
+                                                @RequestParam("image") MultipartFile image) throws IOException {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = (User) authentication.getPrincipal();
@@ -187,19 +202,12 @@ public class ProjectController {
         return ResponseEntity.ok(toReturn);
     }
 
-//    @GetMapping("/{projectId}/followers")
-//    public List<User> getProjectFollowers(@PathVariable Long projectId) {
-//        return projectService.getProjectFollowers(projectId);
-//    }
-//
-//    @GetMapping("/{projectId}/payments")
-//    public List<Payment> getProjectPayments(@PathVariable Long projectId) {
-//        return projectService.getProjectPayments(projectId);
-//    }
-//
-//    @GetMapping("/{projectId}/images")
-//    public List<Long> getProjectImages(@PathVariable Long projectId) {
-//        return projectService.getProjectImages(projectId);
-//    }
+    @GetMapping("/{projectId}/images")
+    public ResponseEntity<?> getProjectImages(@PathVariable Long projectId,
+                                              @Valid @ModelAttribute PageForm pageForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        PagedContent<Long> images = projectService.getProjectImages(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(images);
+    }
 }
 

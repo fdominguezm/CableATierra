@@ -3,29 +3,28 @@ package ar.edu.itba.pf.api.services.implementations;
 import ar.edu.itba.pf.api.models.Image;
 import ar.edu.itba.pf.api.repositories.interfaces.ImageRepository;
 import ar.edu.itba.pf.api.services.interfaces.ImageService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
+@RequiredArgsConstructor
 public class ImageServiceImpl implements ImageService {
 
     private final ImageRepository imageRepository;
 
-    @Autowired
-    public ImageServiceImpl(ImageRepository imageRepository) {
-        this.imageRepository = imageRepository;
+    @Override
+    public Image create(byte[] bytes) {
+        Image image = new Image();
+        image.setImage(bytes);
+        return imageRepository.save(image);
     }
 
     @Override
     public Optional<Image> getImage(Long imageId) {
         return imageRepository.getImage(imageId);
-    }
-
-    @Override
-    public List<Image> getImages(List<Long> imageIds) {
-        return imageRepository.getImageList(imageIds);
     }
 }
 

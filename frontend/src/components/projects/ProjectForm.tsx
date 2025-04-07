@@ -73,12 +73,16 @@ export default function ProjectForm() {
       const response = await projectService.createProject(form)
 
       if (formik.values.mainImage)
-        await projectService.uploadProjectImage(response.id, formik.values.mainImage)
+        await projectService.uploadProjectTitleImage(response.id, formik.values.mainImage)
 
       const members: number[] = formik.values.members.map(user => user.id)
 
       if (members.length > 0)
         await projectService.addProjectMembers(response.id, members)
+
+      formik.values.additionalImages.forEach(async (value) => {
+        await projectService.uploadProjectImage(response.id, value)
+      })
     },
   })
 

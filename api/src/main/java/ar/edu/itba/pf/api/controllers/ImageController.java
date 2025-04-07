@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/images")
+@RequestMapping("/api/images")
 @Component
 @Slf4j
 public class ImageController {
@@ -24,11 +24,6 @@ public class ImageController {
     @GetMapping("/{imageId}")
     public Optional<Image> getImage(@PathVariable Long imageId) {
         return imageService.getImage(imageId);
-    }
-
-    @PostMapping("/list")
-    public List<Image> getImages(@RequestBody List<Long> imageIds) {
-        return imageService.getImages(imageIds);
     }
 }
 
