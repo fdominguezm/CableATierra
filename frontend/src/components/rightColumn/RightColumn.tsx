@@ -20,20 +20,6 @@ import LoadingComponent from '../LoadingComponent';
 import ErrorComponent from '../ErrorComponent';
 import User from '../../models/User';
 
-const sponsors = [
-  {
-    name: 'Mercado Pago',
-    link: 'https://www.mercadopago.com',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Mercado_Pago_logo.svg',
-    label: 'Crea tu cuenta!'
-  },
-  {
-    name: 'Easy',
-    link: 'https://www.easy.com.ar',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/6/65/Easy_logo.svg',
-    label: 'Compra los mejores productos'
-  }
-];
 
 export default function RightColumn() {
   const theme = useTheme();
