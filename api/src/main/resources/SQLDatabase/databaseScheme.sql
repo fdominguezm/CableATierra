@@ -80,13 +80,14 @@ CREATE TABLE posts (
                        id SERIAL PRIMARY KEY NOT NULL,
                        user_id INTEGER NOT NULL,
                        project_id INTEGER NOT NULL,
+                       title VARCHAR(255) NOT NULL,
                        content TEXT NOT NULL,
                        FOREIGN KEY (user_id) REFERENCES users(id),
                        FOREIGN KEY (project_id) REFERENCES projects(id)
 );
 
 -- Posts images table
-CREATE TABLE posts_images (
+CREATE TABLE post_images (
                               id SERIAL PRIMARY KEY NOT NULL,
                               post_id INTEGER NOT NULL,
                               image_id INTEGER NOT NULL,
@@ -95,7 +96,7 @@ CREATE TABLE posts_images (
 );
 
 -- Posts comments table
-CREATE TABLE posts_comments (
+CREATE TABLE post_comments (
                                 id SERIAL PRIMARY KEY NOT NULL,
                                 post_id INTEGER NOT NULL,
                                 user_id INTEGER NOT NULL,
@@ -103,7 +104,7 @@ CREATE TABLE posts_comments (
                                 FOREIGN KEY (post_id) REFERENCES posts(id),
                                 FOREIGN KEY (user_id) REFERENCES users(id)
 );
-CREATE TABLE posts_likes (
+CREATE TABLE post_likes (
                                 id SERIAL PRIMARY KEY NOT NULL,
                                 post_id INTEGER NOT NULL,
                                 user_id INTEGER NOT NULL,

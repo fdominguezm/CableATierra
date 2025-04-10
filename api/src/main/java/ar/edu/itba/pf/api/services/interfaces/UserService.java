@@ -5,17 +5,21 @@ import ar.edu.itba.pf.api.models.User;
 import java.util.Optional;
 
 public interface UserService {
+
+    // Modifiers
     User save(User user);
-    Optional<User> getUserByEmail(String email);
-    Optional<User> getUserById(Long userId);
-    PagedContent<User> searchUsersByName(String name, int page, int pageSize);
+    void followUser(Long userId, Long followerId);
+
+    // Getters
     boolean emailExists(String email);
+    Optional<User> getUserById(Long userId);
+    Optional<User> getUserByEmail(String email);
+    PagedContent<User> searchUsersByName(String name, int page, int pageSize);
     PagedContent<User> getFollowers(Long userId, int page, int pageSize);
     PagedContent<User> searchFollowers(Long userId, String name, int page, int pageSize);
     PagedContent<User> getFollowing(Long userId, int page, int pageSize);
     PagedContent<User> searchFollowing(Long userId, String name, int page, int pageSize);
     PagedContent<User> getFriends(Long userId, int page, int pageSize);
     PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize);
-    void followUser(Long userId, Long followerId);
 }
 

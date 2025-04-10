@@ -35,7 +35,7 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.createProject(projectForm, user));
     }
 
-    @PutMapping("/{projectId}/images/title")
+    @PostMapping("/{projectId}/images/title")
     public ResponseEntity<?> uploadProjectTitleImage(@PathVariable Long projectId,
                                                    @RequestParam("image") MultipartFile image) throws IOException {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
@@ -51,7 +51,7 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/{projectId}/images")
+    @PostMapping("/{projectId}/images")
     public ResponseEntity<?> uploadProjectImage(@PathVariable Long projectId,
                                                 @RequestParam("image") MultipartFile image) throws IOException {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
@@ -67,43 +67,6 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
-
-    @GetMapping
-    public ResponseEntity<?> getProjects(@Valid @ModelAttribute PageForm pageForm) {
-        PagedContent<Project> projects = projectService.getProjects(pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(projects);
-    }
-
-    @GetMapping("/pending")
-    public ResponseEntity<?> getPendingProjects(@Valid @ModelAttribute PageForm pageForm) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        PagedContent<Project> projects = projectService.getUserPendingProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(projects);
-    }
-
-    @GetMapping("/member")
-    public ResponseEntity<?> getMemberProjects(@Valid @ModelAttribute PageForm pageForm) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        PagedContent<Project> projects = projectService.getUserMemberProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(projects);
-    }
-
-    @GetMapping("/following")
-    public ResponseEntity<?> getFollowingProjects(@Valid @ModelAttribute PageForm pageForm) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        PagedContent<Project> projects = projectService.getUserFollowerProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(projects);
-    }
-
-    @GetMapping("/{projectId}")
-    public ResponseEntity<?> getProject(@PathVariable @Min(1) Long projectId) {
-        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
-        return ResponseEntity.ok(project);
-    }
-
     @PostMapping("/{projectId}/members")
     public ResponseEntity<?> addProjectMembers(@PathVariable @Min(1) Long projectId,
                                                @RequestBody @Valid ProjectMembersForm membersForm) {
@@ -116,6 +79,59 @@ public class ProjectController {
 
         projectService.addMembersToProject(project, membersForm.getMemberIds());
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/accept")
+    public ResponseEntity<?> acceptProject(@PathVariable Long projectId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!projectService.acceptProjectMember(projectId, user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/reject")
+    public ResponseEntity<?> rejectProject(@PathVariable Long projectId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!projectService.rejectProjectMember(projectId, user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/follow")
+    public ResponseEntity<?> followProject(@PathVariable Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        projectService.followProject(project, user);
+        return ResponseEntity.ok().build();
+    }
+
+
+
+
+
+    @GetMapping
+    public ResponseEntity<?> getProjects(@Valid @ModelAttribute PageForm pageForm) {
+        PagedContent<Project> projects = projectService.getProjects(pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(projects);
+    }
+
+    @GetMapping("/{projectId}")
+    public ResponseEntity<?> getProject(@PathVariable @Min(1) Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        return ResponseEntity.ok(project);
+    }
+
+    @GetMapping("/{projectId}/images")
+    public ResponseEntity<?> getProjectImages(@PathVariable Long projectId,
+                                              @Valid @ModelAttribute PageForm pageForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        PagedContent<Long> images = projectService.getProjectImages(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(images);
     }
 
     @GetMapping("/{projectId}/members")
@@ -163,35 +179,6 @@ public class ProjectController {
         return ResponseEntity.ok(toReturn);
     }
 
-    @PostMapping("/{projectId}/accept")
-    public ResponseEntity<?> acceptProject(@PathVariable Long projectId) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        if (!projectService.acceptProjectMember(projectId, user.getId())) {
-            throw new ForbiddenException(projectId.toString());
-        }
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/{projectId}/reject")
-    public ResponseEntity<?> rejectProject(@PathVariable Long projectId) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        if (!projectService.rejectProjectMember(projectId, user.getId())) {
-            throw new ForbiddenException(projectId.toString());
-        }
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/{projectId}/follow")
-    public ResponseEntity<?> followProject(@PathVariable Long projectId) {
-        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        projectService.followProject(project, user);
-        return ResponseEntity.ok().build();
-    }
-
     @GetMapping("/{projectId}/followers")
     public ResponseEntity<?> getFollowers(@PathVariable Long projectId,
                                           @Valid @ModelAttribute PageForm pageForm) {
@@ -202,12 +189,5 @@ public class ProjectController {
         return ResponseEntity.ok(toReturn);
     }
 
-    @GetMapping("/{projectId}/images")
-    public ResponseEntity<?> getProjectImages(@PathVariable Long projectId,
-                                              @Valid @ModelAttribute PageForm pageForm) {
-        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
-        PagedContent<Long> images = projectService.getProjectImages(project, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(images);
-    }
 }
 

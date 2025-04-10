@@ -9,33 +9,44 @@ import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
-@Component
-@Slf4j
+@RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
+    @PostMapping("/{userId}/follow")
+    public ResponseEntity<?> followUser(@PathVariable Long userId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (user.getId().equals(userId)){
+            return ResponseEntity.badRequest().build();
+        }
+        userService.followUser(userId, user.getId());
+        return ResponseEntity.ok().build();
     }
+
+
 
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = (User) authentication.getPrincipal();
+        return ResponseEntity.ok(UserDTO.fromUser(user));
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<?> getUserById(@PathVariable @Min(1) Long userId) {
+        User user = userService.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
@@ -52,12 +63,6 @@ public class UserController {
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
         PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
-    }
-
-    @GetMapping("/{userId}")
-    public ResponseEntity<?> getUserById(@PathVariable @Min(1) Long userId) {
-        User user = userService.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
-        return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
     @GetMapping("/{userId}/followers")
@@ -105,30 +110,5 @@ public class UserController {
         return ResponseEntity.ok(toReturn);
     }
 
-    @PostMapping("/{userId}/follow")
-    public ResponseEntity<?> followUser(@PathVariable Long userId) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-        if (user.getId().equals(userId)){
-            return ResponseEntity.badRequest().build();
-        }
-        userService.followUser(userId, user.getId());
-        return ResponseEntity.ok().build();
-    }
-
-//    @GetMapping("/{userId}/saved-posts")
-//    public List<Post> getSavedPosts(@PathVariable Long userId) {
-//        return userService.getSavedPosts(userId);
-//    }
-//
-//    @GetMapping("/{userId}/projects")
-//    public List<Project> getProjects(@PathVariable Long userId) {
-//        return userService.getProjects(userId);
-//    }
-//
-//    @GetMapping("/{userId}/collaborations")
-//    public List<Project> getCollaborations(@PathVariable Long userId) {
-//        return userService.getCollaborations(userId);
-//    }
 }
 
