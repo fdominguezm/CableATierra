@@ -2,7 +2,6 @@ package ar.edu.itba.pf.api.repositories.interfaces;
 
 import ar.edu.itba.pf.api.models.*;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface ProjectRepository {
