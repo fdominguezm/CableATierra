@@ -17,6 +17,10 @@ public interface ProjectService {
     boolean rejectProjectMember(Long projectId, Long userId);
     void followProject(Project project, User user);
 
+
+    boolean isProjectMember(Project project, User user);
+
+
     // Getters
     Optional<Project> getProjectById(Long projectId);
     PagedContent<Project> getProjects(int page, int pageSize);

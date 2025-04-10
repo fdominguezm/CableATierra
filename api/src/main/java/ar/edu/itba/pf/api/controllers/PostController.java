@@ -1,38 +1,118 @@
 package ar.edu.itba.pf.api.controllers;
 
-import ar.edu.itba.pf.api.models.Comment;
+import ar.edu.itba.pf.api.exceptions.BadRequest;
+import ar.edu.itba.pf.api.exceptions.ForbiddenException;
+import ar.edu.itba.pf.api.exceptions.specifics.PostNotFoundException;
+import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
+import ar.edu.itba.pf.api.forms.PageForm;
+import ar.edu.itba.pf.api.forms.PostCommentForm;
+import ar.edu.itba.pf.api.forms.PostForm;
+import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.PostService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
+import ar.edu.itba.pf.api.services.interfaces.ProjectService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
+import java.io.IOException;
 
 @RestController
-@RequestMapping("/posts")
-@Component
-@Slf4j
+@RequestMapping("/api/posts")
+@RequiredArgsConstructor
 public class PostController {
 
     private final PostService postService;
+    private final ProjectService projectService;
 
-    public PostController(PostService postService) {
-        this.postService = postService;
+    @PostMapping
+    public ResponseEntity<?> createPost(@RequestBody @Valid PostForm postForm) {
+        Project project = projectService.getProjectById(postForm.getProjectId()).orElseThrow(() -> new ProjectNotFoundException(postForm.getProjectId().toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (projectService.isProjectMember(project, user)) {
+            Post post = postService.createPost(project, user, postForm.getTitle(), postForm.getContent());
+            return ResponseEntity.ok(post);
+        }
+        throw new ForbiddenException(postForm.getProjectId().toString());
+    }
+
+    @PostMapping("/{postId}/images")
+    public ResponseEntity<?> createPostImage(@PathVariable("postId") Long postId,
+                                             @RequestParam("image") MultipartFile image) throws IOException {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!post.getUser().getId().equals(user.getId())) {
+            throw new ForbiddenException(postId.toString());
+        }
+        if (image.isEmpty()) {
+            throw new BadRequest("Image is empty");
+        }
+        postService.saveImage(post, image.getBytes());
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{postId}/comments")
+    public ResponseEntity<?> createPostComment(@PathVariable("postId") Long postId,
+                                               @RequestBody @Valid PostCommentForm commentForm) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(postService.addComment(post, user, commentForm.getContent()));
+    }
+
+    @PostMapping("/{postId}/likes")
+    public ResponseEntity<?> likePost(@PathVariable("postId") Long postId) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        postService.likePost(post, user);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{postId}/save")
+    public ResponseEntity<?> savePost(@PathVariable("postId") Long postId) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        postService.savePost(post, user);
+        return ResponseEntity.ok().build();
+    }
+
+
+    @GetMapping("/{postId}")
+    public ResponseEntity<?> getPost(@PathVariable("postId") Long postId) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        return ResponseEntity.ok(post);
     }
 
     @GetMapping("/{postId}/images")
-    public List<Long> getPostImages(@PathVariable Long postId) {
-        return postService.getPostImages(postId);
+    public ResponseEntity<?> getPostImages(@PathVariable("postId") Long postId,
+                                           @Valid @ModelAttribute PageForm pageForm) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        PagedContent<Long> ids = postService.getPostImages(post, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(ids);
     }
 
     @GetMapping("/{postId}/comments")
-    public List<Comment> getPostComments(@PathVariable Long postId) {
-        return postService.getPostComments(postId);
+    public ResponseEntity<?> getPostComments(@PathVariable("postId") Long postId,
+                                             @Valid @ModelAttribute PageForm pageForm) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        PagedContent<PostComment> comments = postService.getPostComments(post, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(comments);
     }
 
     @GetMapping("/{postId}/likes")
-    public Long getPostLikes(@PathVariable Long postId) {
-        return postService.getPostLikes(postId);
+    public ResponseEntity<?> getPostLikes(@PathVariable("postId") Long postId) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        return ResponseEntity.ok(postService.getPostLikes(post));
+    }
+
+    @GetMapping("/saved")
+    public ResponseEntity<?> getSavedPosts(@Valid @ModelAttribute PageForm pageForm) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        PagedContent<Post> posts = postService.getSavedPosts(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(posts);
     }
 }
 

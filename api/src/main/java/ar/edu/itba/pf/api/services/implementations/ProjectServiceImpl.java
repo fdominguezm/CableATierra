@@ -103,6 +103,12 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.save(projectFollower);
     }
 
+    @Override
+    public boolean isProjectMember(Project project, User user) {
+        Optional<ProjectMember> getProjectMember = projectRepository.getProjectMember(project.getId(), user.getId());
+        return getProjectMember.isPresent() && getProjectMember.get().getRole().equals(ProjectMemberRole.MEMBER);
+    }
+
 
     @Override
     public Optional<Project> getProjectById(Long projectId) {
