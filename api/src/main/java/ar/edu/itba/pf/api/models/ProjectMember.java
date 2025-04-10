@@ -16,12 +16,12 @@ public class ProjectMember {
 
     @ManyToOne
     @JoinColumn(name = "project_id", nullable = false)
-    Project project;
+    private Project project;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
-    User user;
+    private User user;
 
     @Enumerated(EnumType.STRING)
-    ProjectMemberRole role;
+    private ProjectMemberRole role;
 }

@@ -16,9 +16,9 @@ public class ProjectImage {
 
     @ManyToOne
     @JoinColumn(name = "project_id", nullable = false)
-    Project project;
+    private Project project;
 
     @ManyToOne
     @JoinColumn(name = "image_id", nullable = false)
-    Image image;
+    private Image image;
 }

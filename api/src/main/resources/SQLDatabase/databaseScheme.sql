@@ -82,6 +82,7 @@ CREATE TABLE posts (
                        project_id INTEGER NOT NULL,
                        title VARCHAR(255) NOT NULL,
                        content TEXT NOT NULL,
+                       time_stamp TIMESTAMP NOT NULL,
                        FOREIGN KEY (user_id) REFERENCES users(id),
                        FOREIGN KEY (project_id) REFERENCES projects(id)
 );
@@ -101,6 +102,7 @@ CREATE TABLE post_comments (
                                 post_id INTEGER NOT NULL,
                                 user_id INTEGER NOT NULL,
                                 content TEXT NOT NULL,
+                                time_stamp TIMESTAMP NOT NULL,
                                 FOREIGN KEY (post_id) REFERENCES posts(id),
                                 FOREIGN KEY (user_id) REFERENCES users(id)
 );
@@ -118,7 +120,7 @@ CREATE TABLE messages (
                           sender_id INTEGER NOT NULL,
                           receiver_id INTEGER NOT NULL,
                           content TEXT NOT NULL,
-                          time_stamp TIMESTAMP NOT NULL ,
+                          time_stamp TIMESTAMP NOT NULL,
                           FOREIGN KEY (sender_id) REFERENCES users(id),
                           FOREIGN KEY (receiver_id) REFERENCES users(id)
 );
