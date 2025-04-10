@@ -31,6 +31,13 @@ public class ProjectServiceImpl implements ProjectService {
         project.setMinAmount(projectForm.getMinAmount());
         project.setMaxAmount(projectForm.getMaxAmount());
         project.setCreatorId(creator.getId());
+        project = projectRepository.save(project);
+
+        ProjectMember projectMember = new ProjectMember();
+        projectMember.setProject(project);
+        projectMember.setUser(creator);
+        projectMember.setRole(ProjectMemberRole.MEMBER);
+        projectRepository.save(projectMember);
 
         return projectRepository.save(project);
     }
@@ -47,8 +54,55 @@ public class ProjectServiceImpl implements ProjectService {
         ProjectImage projectImage = new ProjectImage();
         projectImage.setImage(aux);
         projectImage.setProject(project);
-        projectRepository.saveProjectImage(projectImage);
+        projectRepository.save(projectImage);
     }
+
+    @Override
+    public void addMembersToProject(Project project, List<Long> memberIds) {
+        for (Long memberId : memberIds) {
+            User user = userService.getUserById(memberId).orElseThrow(() -> new UserNotFoundException(memberId.toString()));
+            if (!project.getCreatorId().equals(user.getId())) {
+                if (projectRepository.getProjectMember(project.getId(), memberId).isEmpty()) {
+                    ProjectMember projectMember = new ProjectMember();
+                    projectMember.setProject(project);
+                    projectMember.setUser(user);
+                    projectMember.setRole(ProjectMemberRole.PENDING);
+                    projectRepository.save(projectMember);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean acceptProjectMember(Long projectId, Long userId) {
+        Optional<ProjectMember> projectMember = projectRepository.getProjectMember(projectId, userId);
+        if (projectMember.isPresent()) {
+            projectMember.get().setRole(ProjectMemberRole.MEMBER);
+            projectRepository.save(projectMember.get());
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean rejectProjectMember(Long projectId, Long userId) {
+        Optional<ProjectMember> projectMember = projectRepository.getProjectMember(projectId, userId);
+        if (projectMember.isPresent()) {
+            projectMember.get().setRole(ProjectMemberRole.REJECTED);
+            projectRepository.save(projectMember.get());
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void followProject(Project project, User user) {
+        ProjectFollower projectFollower = new ProjectFollower();
+        projectFollower.setProject(project);
+        projectFollower.setUser(user);
+        projectRepository.save(projectFollower);
+    }
+
 
     @Override
     public Optional<Project> getProjectById(Long projectId) {
@@ -61,13 +115,8 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void addMembersToProject(Project project, List<Long> memberIds) {
-        for (Long memberId : memberIds) {
-            User user = userService.getUserById(memberId).orElseThrow(() -> new UserNotFoundException(memberId.toString()));
-            if (!project.getCreatorId().equals(user.getId())) {
-                projectRepository.addMemberToProject(project, user);
-            }
-        }
+    public PagedContent<Long> getProjectImages(Project project, int page, int pageSize) {
+        return projectRepository.getProjectImages(project, page, pageSize);
     }
 
     @Override
@@ -83,21 +132,6 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public PagedContent<User> getProjectRejectedMembers(Project project, int page, int pageSize) {
         return projectRepository.getProjectMembers(project, ProjectMemberRole.REJECTED, page, pageSize);
-    }
-
-    @Override
-    public boolean acceptProjectMember(Long projectId, Long userId) {
-        return projectRepository.updateProjectMember(projectId, userId, ProjectMemberRole.MEMBER);
-    }
-
-    @Override
-    public boolean rejectProjectMember(Long projectId, Long userId) {
-        return projectRepository.updateProjectMember(projectId, userId, ProjectMemberRole.REJECTED);
-    }
-
-    @Override
-    public void followProject(Project project, User user) {
-        projectRepository.followProject(project, user);
     }
 
     @Override
@@ -118,11 +152,6 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize) {
         return projectRepository.getUserFollowerProjects(user, page, pageSize);
-    }
-
-    @Override
-    public PagedContent<Long> getProjectImages(Project project, int page, int pageSize) {
-        return projectRepository.getProjectImages(project, page, pageSize);
     }
 }
 
