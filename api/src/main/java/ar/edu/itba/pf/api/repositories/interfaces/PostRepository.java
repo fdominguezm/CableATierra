@@ -1,5 +1,22 @@
 package ar.edu.itba.pf.api.repositories.interfaces;
 
+import ar.edu.itba.pf.api.models.*;
+
+import java.util.Optional;
+
 public interface PostRepository{
 
+    // Modifiers
+    Post save(Post post);
+    PostImage save(PostImage postImage);
+    PostComment save(PostComment postComment);
+    PostLike save(PostLike postLike);
+    SavedPost save(SavedPost savedPost);
+
+    // Getters
+    Optional<Post> getById(long postId);
+    PagedContent<Long> getPostImages(Post post, int page, int pageSize);
+    PagedContent<PostComment> getPostComments(Post post, int page, int pageSize);
+    Long getPostLikes(Post post);
+    PagedContent<Post> getSavedPosts(User user, int page, int pageSize);
 }
