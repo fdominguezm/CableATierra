@@ -3,8 +3,9 @@ import { Box, Button, CircularProgress, FormControl, FormHelperText, IconButton,
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useFormik } from 'formik';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from 'src/contexts/AuthContext';
-import { usePostSchema } from 'src/pages/posts/postSchema';
+import { usePostSchema } from 'src/pages/posts/usePostSchema';
 import { usePostService } from 'src/services/usePostService'
 import { useProjectService } from 'src/services/useProjectService';
 
@@ -14,6 +15,7 @@ export default function PostForm() {
     const projectService = useProjectService();
     const { postSchema } = usePostSchema();
     const { user } = useAuth();
+    const { t } = useTranslation();
 
     const [imagePreviews, setImagePreviews] = useState<string[]>([])
 
@@ -94,7 +96,7 @@ export default function PostForm() {
             <form onSubmit={formik.handleSubmit}>
                 <Box sx={{ p: 2 }}>
                     <FormControl fullWidth sx={{ mb: 2 }}>
-                        <InputLabel id="project-label">Project</InputLabel>
+                        <InputLabel id="project-label">{t('post.create.project')}</InputLabel>
                         <Select
                             labelId="project-label"
                             id="projectId"
@@ -119,7 +121,7 @@ export default function PostForm() {
                         fullWidth
                         id='title'
                         name='title'
-                        placeholder='Title'
+                        placeholder={t('post.create.title')}
                         variant='outlined'
                         value={formik.values.title}
                         onChange={formik.handleChange}
@@ -132,7 +134,7 @@ export default function PostForm() {
                         fullWidth
                         id="content"
                         name="content"
-                        placeholder='Content'
+                        placeholder={t('post.create.content')}
                         variant="outlined"
                         multiline
                         rows={2}
@@ -147,7 +149,7 @@ export default function PostForm() {
                     {/* Images section */}
                     <Box sx={{ mb: 3 }}>
                         <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1 }}>
-                            Images
+                        {t('post.create.images')}
                         </Typography>
 
                         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
@@ -243,7 +245,7 @@ export default function PostForm() {
                             py: 1.5,
                         }}
                     >
-                        {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>Submit</>}
+                        {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>{t('post.create.submit')}</>}
                     </Button>
                 </Box>
             </form>

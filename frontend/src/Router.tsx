@@ -21,13 +21,13 @@ const router = createBrowserRouter([
             {
                 path: "/",
                 element:
-                    <ProtectedRoute>
+                    // <ProtectedRoute>
                         <ThreeColumnLayout
                             leftContent={<LeftColumn />}
                             centerContent={<App />}
-                            rightContent={<RightColumn />}
+                            rightContent={<></>}
                         />
-                    </ProtectedRoute>
+                    // </ProtectedRoute>
 
             },
             {

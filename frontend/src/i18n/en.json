@@ -1,7 +1,7 @@
 {
   "title": "Cable A Tierra",
   "navbar": {
-    "hello":"Hello",
+    "hello": "Hello",
     "search": "Search...",
     "login": "Login",
     "logout": "Logout",
@@ -51,9 +51,9 @@
   },
   "project": {
     "view": {
-      "members":"Members",
-      "amounts":"Amounts",
-      "images":"Images"
+      "members": "Members",
+      "amounts": "Amounts",
+      "images": "Images"
     },
     "create": {
       "title": "Project Name",
@@ -88,6 +88,34 @@
         },
         "members": {
           "length": "You can add up to 25 members"
+        },
+        "images": {
+          "length": "You can upload up to 5 images",
+          "size": "File size is too large (5MB limit)",
+          "unsupported": "Unsupported file format (JPEG, JPG, PNG)"
+        }
+      }
+    }
+  },
+  "post": {
+    "create": {
+      "project": "Choose Project",
+      "title": "Title",
+      "content": "Content",
+      "images": "Images",
+      "submit": "Post",
+      "errors": {
+        "project": {
+          "required": "Project is Required",
+          "positive": "Project Id should be positive"
+        },
+        "title": {
+          "required": "Title is required",
+          "length": "Title length is too long"
+        },
+        "content": {
+          "required": "Content is required",
+          "length": "Content length is too long"
         },
         "images": {
           "length": "You can upload up to 5 images",

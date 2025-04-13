@@ -1,7 +1,7 @@
 {
   "title": "Cable A Tierra",
   "navbar": {
-    "hello":"Hola",
+    "hello": "Hola",
     "search": "Buscar...",
     "login": "Iniciar Sesion",
     "logout": "Cerrar Sesion",
@@ -51,9 +51,9 @@
   },
   "project": {
     "view": {
-      "members":"Miembros",
-      "amounts":"Montos",
-      "images":"Imagenes"
+      "members": "Miembros",
+      "amounts": "Montos",
+      "images": "Imagenes"
     },
     "create": {
       "title": "Nombre del Proyecto",
@@ -88,6 +88,34 @@
         },
         "members": {
           "length": "Solo puede agregar hasta 25 miembros"
+        },
+        "images": {
+          "length": "Solo puede subir hasta 5 imagenes",
+          "size": "Archivo muy grande (5MB limite)",
+          "unsupported": "Formato incorrecto (JPEG, JPG, PNG)"
+        }
+      }
+    }
+  },
+  "post": {
+    "create": {
+      "project": "Elija un Proyecto",
+      "title": "Titulo",
+      "content": "Contenido",
+      "images": "Imagenes",
+      "submit": "Postear",
+      "errors": {
+        "project": {
+          "required": "Proyecto requerido",
+          "positive": "Id del Proyecto deberia ser positivo"
+        },
+        "title": {
+          "required": "Titulo requerido",
+          "length": "Titulo muy largo"
+        },
+        "content": {
+          "required": "Contenido requerido",
+          "length": "Contenido muy largo"
         },
         "images": {
           "length": "Solo puede subir hasta 5 imagenes",
