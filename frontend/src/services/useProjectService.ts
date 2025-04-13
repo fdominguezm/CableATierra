@@ -49,42 +49,10 @@ export function useProjectService() {
         });
     };
 
-    const getProjects = async (page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
-        return (await api.get("/projects" + getPaging(true, page, pageSize))).data
-    }
-
-    const getPendingProjects = async (page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
-        return (await api.get("/projects/pending" + getPaging(true, page, pageSize))).data
-    }
-
-    const getMemberProjects = async (page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
-        return (await api.get("/projects/member" + getPaging(true, page, pageSize))).data
-    }
-
-    const getFollowingProjects = async (page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
-        return (await api.get("/projects/following" + getPaging(true, page, pageSize))).data
-    }
-
-    const getProject = async (id: number): Promise<Project> => {
-        return (await api.get("/projects/" + id)).data
-    }
-
     const addProjectMembers = async (id: number, members: number[]): Promise<void> => {
         await api.post("/projects/" + id + "/members", {
             memberIds: members
         })
-    }
-
-    const getProjectMembers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
-        return (await api.get("/projects/" + id + "/members" + getPaging(true, page, pageSize))).data
-    }
-
-    const getProjectPendingMembers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
-        return (await api.get("/projects/" + id + "/pending" + getPaging(true, page, pageSize))).data
-    }
-
-    const getProjectRejectedMembers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
-        return (await api.get("/projects/" + id + "/rejected" + getPaging(true, page, pageSize))).data
     }
 
     const acceptProjectMember = async (id: number): Promise<void> => {
@@ -99,31 +67,74 @@ export function useProjectService() {
         await api.post("/projects/" + id + "/follow")
     }
 
-    const getProjectFollowers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
-        return (await api.get("/projects/" + id + "/followers" + getPaging(true, page, pageSize))).data
+
+
+
+
+    const getProjects = async (page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
+        return (await api.get("/projects" + getPaging(true, page, pageSize))).data
+    }
+
+    const getProject = async (id: number): Promise<Project> => {
+        return (await api.get("/projects/" + id)).data
     }
 
     const getProjectImages = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<number>> => {
         return (await api.get("/projects/" + id + "/images" + getPaging(true, page, pageSize))).data
     }
 
+    const getProjectMembers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
+        return (await api.get("/projects/" + id + "/members" + getPaging(true, page, pageSize))).data
+    }
+
+    const getProjectPendingMembers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
+        return (await api.get("/projects/" + id + "/pending" + getPaging(true, page, pageSize))).data
+    }
+
+    const getProjectRejectedMembers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
+        return (await api.get("/projects/" + id + "/rejected" + getPaging(true, page, pageSize))).data
+    }
+
+    const getProjectFollowers = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
+        return (await api.get("/projects/" + id + "/followers" + getPaging(true, page, pageSize))).data
+    }
+
+
+
+
+    const getUserPendingProjects = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
+        return (await api.get("/users/" + userId + "/projects/pending" + getPaging(true, page, pageSize))).data
+    }
+
+    const getUserMemberProjects = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
+        return (await api.get("/users/" + userId + "/projects/members" + getPaging(true, page, pageSize))).data
+    }
+
+    const getUserFollowingProjects = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
+        return (await api.get("/users/" + userId + "/projects/following" + getPaging(true, page, pageSize))).data
+    }
+
+
+
     return {
         createProject,
         uploadProjectTitleImage,
         uploadProjectImage,
-        getProject,
-        getProjects,
-        getPendingProjects,
-        getMemberProjects,
-        getFollowingProjects,
         addProjectMembers,
-        getProjectMembers,
-        getProjectPendingMembers,
-        getProjectRejectedMembers,
         acceptProjectMember,
         rejectProjectMember,
         followProject,
+
+        getProject,
+        getProjects,
+        getProjectImages,
+        getProjectMembers,
+        getProjectPendingMembers,
+        getProjectRejectedMembers,
         getProjectFollowers,
-        getProjectImages
+
+        getUserPendingProjects,
+        getUserMemberProjects,
+        getUserFollowingProjects,
     }
 }

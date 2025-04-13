@@ -67,7 +67,7 @@ export function useProjectSchema() {
     ),
   })
 
-  return (
+  return {
     projectSchema
-  )
+  }
 }

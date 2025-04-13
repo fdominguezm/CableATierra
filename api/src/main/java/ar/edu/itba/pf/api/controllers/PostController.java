@@ -1,5 +1,7 @@
 package ar.edu.itba.pf.api.controllers;
 
+import ar.edu.itba.pf.api.dtos.PostCommentDTO;
+import ar.edu.itba.pf.api.dtos.PostDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.PostNotFoundException;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/posts")
@@ -28,12 +32,12 @@ public class PostController {
     private final ProjectService projectService;
 
     @PostMapping
-    public ResponseEntity<?> createPost(@RequestBody @Valid PostForm postForm) {
+    public ResponseEntity<PostDTO> createPost(@RequestBody @Valid PostForm postForm) {
         Project project = projectService.getProjectById(postForm.getProjectId()).orElseThrow(() -> new ProjectNotFoundException(postForm.getProjectId().toString()));
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (projectService.isProjectMember(project, user)) {
             Post post = postService.createPost(project, user, postForm.getTitle(), postForm.getContent());
-            return ResponseEntity.ok(post);
+            return ResponseEntity.ok(PostDTO.fromPost(post));
         }
         throw new ForbiddenException(postForm.getProjectId().toString());
     }
@@ -54,11 +58,12 @@ public class PostController {
     }
 
     @PostMapping("/{postId}/comments")
-    public ResponseEntity<?> createPostComment(@PathVariable("postId") Long postId,
+    public ResponseEntity<PostCommentDTO> createPostComment(@PathVariable("postId") Long postId,
                                                @RequestBody @Valid PostCommentForm commentForm) {
         Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return ResponseEntity.ok(postService.addComment(post, user, commentForm.getContent()));
+        PostComment comment = postService.addComment(post, user, commentForm.getContent());
+        return ResponseEntity.ok(PostCommentDTO.fromComment(comment));
     }
 
     @PostMapping("/{postId}/likes")
@@ -79,13 +84,13 @@ public class PostController {
 
 
     @GetMapping("/{postId}")
-    public ResponseEntity<?> getPost(@PathVariable("postId") Long postId) {
+    public ResponseEntity<PostDTO> getPost(@PathVariable("postId") Long postId) {
         Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
-        return ResponseEntity.ok(post);
+        return ResponseEntity.ok(PostDTO.fromPost(post));
     }
 
     @GetMapping("/{postId}/images")
-    public ResponseEntity<?> getPostImages(@PathVariable("postId") Long postId,
+    public ResponseEntity<PagedContent<Long>> getPostImages(@PathVariable("postId") Long postId,
                                            @Valid @ModelAttribute PageForm pageForm) {
         Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
         PagedContent<Long> ids = postService.getPostImages(post, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
@@ -93,24 +98,28 @@ public class PostController {
     }
 
     @GetMapping("/{postId}/comments")
-    public ResponseEntity<?> getPostComments(@PathVariable("postId") Long postId,
+    public ResponseEntity<PagedContent<PostCommentDTO>> getPostComments(@PathVariable("postId") Long postId,
                                              @Valid @ModelAttribute PageForm pageForm) {
         Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
         PagedContent<PostComment> comments = postService.getPostComments(post, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(comments);
+        List<PostCommentDTO> commentDTOs = comments.getContent().stream().map(PostCommentDTO::fromComment).toList();
+        PagedContent<PostCommentDTO> toReturn = new PagedContent<>(commentDTOs, comments.getCurrentPage(), comments.getPageSize(), comments.getTotalCount());
+        return ResponseEntity.ok(toReturn);
     }
 
     @GetMapping("/{postId}/likes")
-    public ResponseEntity<?> getPostLikes(@PathVariable("postId") Long postId) {
+    public ResponseEntity<Long> getPostLikes(@PathVariable("postId") Long postId) {
         Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
         return ResponseEntity.ok(postService.getPostLikes(post));
     }
 
     @GetMapping("/saved")
-    public ResponseEntity<?> getSavedPosts(@Valid @ModelAttribute PageForm pageForm) {
+    public ResponseEntity<PagedContent<PostDTO>> getSavedPosts(@Valid @ModelAttribute PageForm pageForm) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         PagedContent<Post> posts = postService.getSavedPosts(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        return ResponseEntity.ok(posts);
+        List<PostDTO> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
+        PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
+        return ResponseEntity.ok(toReturn);
     }
 }
 
