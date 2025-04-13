@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useImageService } from '../services/useImageService'
+import { useImageService } from 'src/services/useImageService'
 import { Box, BoxProps, CircularProgress, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 

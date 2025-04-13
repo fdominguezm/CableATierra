@@ -6,21 +6,19 @@ import {
   Paper,
   Typography
 } from "@mui/material"
-import ProgressBar from "./ProgressBar"
+import ProgressBar from "src/pages/projects/view/ProjectProgressBar"
 import { useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { useProjectService } from "../../services/useProjectService"
-import LoadingComponent from "../LoadingComponent"
-import ErrorComponent from "../ErrorComponent"
-import { useUserService } from "../../services/useUserService"
+import { useProjectService } from "src/services/useProjectService"
+import LoadingComponent from "src/components/LoadingComponent"
+import ErrorComponent from "src/components/ErrorComponent"
 import { useTranslation } from "react-i18next"
-import ImageBox from "../ImageBox"
+import ImageBox from "src/pages/projects/view/ImageBox"
 
 
 export default function ProjectView() {
 
   const projectService = useProjectService();
-  const userService = useUserService();
 
   const { t } = useTranslation();
 
@@ -46,14 +44,6 @@ export default function ProjectView() {
     const dataUrl = `data:${mimeType};base64,${base64}`;
     setMainImagePreview(dataUrl);
   }, [projectData?.titleImage]);
-
-  const { data: creatorData } = useQuery({
-    queryFn: async () => {
-      return await userService.getUserById(projectData!.creatorId)
-    },
-    queryKey: ["user", projectData?.creatorId],
-    enabled: !!projectData
-  })
 
   const { data: membersData } = useQuery({
     queryFn: async () => {
@@ -149,22 +139,6 @@ export default function ProjectView() {
           <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
             {t('project.view.members')}:
           </Typography>
-          {!!creatorData &&
-            <Box sx={{ ml: 1 }}>
-              <Chip
-                key={creatorData.id}
-                avatar={
-                  <Avatar src={"/placeholder.svg?height=40&width=40"} alt={creatorData.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
-                    {creatorData.name.charAt(0)}
-                  </Avatar>
-                }
-                label={creatorData.name}
-                sx={{ borderRadius: 4, color: 'black' }}
-                color="primary"
-                variant="outlined"
-              />
-            </Box>
-          }
           {membersData?.map((member) => (
             <Box sx={{ ml: 1 }} key={member.id}>
               <Chip

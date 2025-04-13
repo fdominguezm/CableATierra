@@ -31,7 +31,7 @@ export function useProjectService() {
         const formData = new FormData();
         formData.append("image", image);
 
-        await api.put(`/projects/${projectId}/images/title`, formData, {
+        await api.post(`/projects/${projectId}/images/title`, formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
             }
@@ -42,7 +42,7 @@ export function useProjectService() {
         const formData = new FormData();
         formData.append("image", image);
 
-        await api.put(`/projects/${projectId}/images`, formData, {
+        await api.post(`/projects/${projectId}/images`, formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
             }

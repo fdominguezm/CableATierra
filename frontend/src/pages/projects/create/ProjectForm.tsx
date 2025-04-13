@@ -31,12 +31,12 @@ import {
   Euro,
   CurrencyPound,
 } from "@mui/icons-material"
-import { useProjectSchema } from "../../schemas/projectSchema"
-import { useProjectService } from "../../services/useProjectService"
-import { useUserService } from "../../services/useUserService"
-import User from "../../models/User"
-import { useAuth } from "../../contexts/AuthContext"
-import { ProjectCreateForm } from "../../services/useProjectService"
+import { useProjectSchema } from "src/pages/projects/create/projectSchema"
+import { useProjectService } from "src/services/useProjectService"
+import { useUserService } from "src/services/useUserService"
+import User from "src/models/User"
+import { useAuth } from "src/contexts/AuthContext"
+import { ProjectCreateForm } from "src/services/useProjectService"
 import { useTranslation } from "react-i18next"
 
 // Currency options
