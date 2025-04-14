@@ -9,7 +9,6 @@ import MainLayout from "./features/layouts/MainLayout.tsx";
 import ThreeColumnLayout from "./features/layouts/ThreeColumnLayout.tsx";
 import RightColumn from "./features/layouts/RightColumn.tsx";
 import LeftColumn from "./features/layouts/LeftColumn.tsx";
-import Test from "./features/Test.tsx";
 import ProjectForm from "./features/projects/create/ProjectForm.tsx";
 import ProjectView from "./features/projects/view/ProjectView.tsx";
 
@@ -67,14 +66,6 @@ const router = createBrowserRouter([
                             rightContent={<RightColumn />}
                         />
                     </ProtectedRoute>
-            },
-            {
-                path: "/test",
-                element:
-                    <ProtectedRoute>
-                        <Test />
-                    </ProtectedRoute>
-
             },
             {
                 path: "/login",

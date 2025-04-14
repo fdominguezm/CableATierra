@@ -31,7 +31,7 @@ import {
   Euro,
   CurrencyPound,
 } from "@mui/icons-material"
-import { useProjectSchema } from "src/pages/projects/create/useProjectSchema"
+import { useProjectSchema } from "src/features/projects/create/useProjectSchema"
 import { useProjectService } from "src/services/useProjectService"
 import { useUserService } from "src/services/useUserService"
 import User from "src/models/User"

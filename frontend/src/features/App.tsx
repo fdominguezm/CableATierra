@@ -1,6 +1,6 @@
-import PostCard from 'src/pages/posts/view/PostCard'
+import PostCard from 'src/features/posts/view/PostCard'
 import Post from 'src/models/Post'
-import PostForm from 'src/pages/posts/create/PostForm'
+import PostForm from 'src/features/posts/create/PostForm'
 
 const post: Post = {
   id: 1,

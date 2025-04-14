@@ -6,14 +6,14 @@ import {
   Paper,
   Typography
 } from "@mui/material"
-import ProgressBar from "src/pages/projects/view/ProjectProgressBar"
+import ProgressBar from "src/features/projects/view/ProjectProgressBar"
 import { useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { useProjectService } from "src/services/useProjectService"
 import LoadingComponent from "src/components/LoadingComponent"
 import ErrorComponent from "src/components/ErrorComponent"
 import { useTranslation } from "react-i18next"
-import ImageBox from "src/pages/projects/view/ImageBox"
+import ImageBox from "src/features/projects/view/ImageBox"
 
 
 export default function ProjectView() {
