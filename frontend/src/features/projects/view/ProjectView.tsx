@@ -47,7 +47,7 @@ export default function ProjectView() {
 
   const { data: membersData } = useQuery({
     queryFn: async () => {
-      const response = await projectService.getProjectMembers(projectData!.creatorId)
+      const response = await projectService.getProjectMembers(projectData!.id)
       return response.content
     },
     queryKey: ["project", "members", projectData?.id],

@@ -47,7 +47,7 @@ const ErrorComponent: React.FC<ErrorComponentProps> = ({
           },
         }}
       >
-        {t("profile.back")}
+        {t("error.back")}
       </Typography>
     </Box>
   );

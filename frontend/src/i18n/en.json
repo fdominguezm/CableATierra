@@ -9,7 +9,8 @@
   },
   "hello": "Hello",
   "error": {
-    "message": "Sorry, an unexpected error has occurred."
+    "message": "Sorry, an unexpected error has occurred.",
+    "back": "Back to home"
   },
   "login": {
     "title": "Log In",

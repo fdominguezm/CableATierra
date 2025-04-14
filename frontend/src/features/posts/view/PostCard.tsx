@@ -1,4 +1,4 @@
-import { Card, CardContent, Typography, Avatar, Box, IconButton, Button } from '@mui/material';
+import { Card, CardContent, Typography, Avatar, Box, IconButton, Button, useTheme } from '@mui/material';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import Post from 'src/models/Post';
 import { useUserService } from 'src/services/useUserService';
@@ -11,6 +11,8 @@ interface PostCardProps {
 export default function PostCard({ post }: PostCardProps) {
 
   const userService = useUserService();
+  const theme = useTheme();
+
 
   const date = new Date(post.timestamp);
   const formattedDate = date.toLocaleDateString('es-ES', {
@@ -29,7 +31,7 @@ export default function PostCard({ post }: PostCardProps) {
   })
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 3, borderColor: 'primary.main' }}>
+    <Card variant="outlined" sx={{ borderRadius: 3, borderColor: 'primary.main', boxShadow: theme.shadows[3] }}>
       <CardContent>
         {/* Header */}
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>

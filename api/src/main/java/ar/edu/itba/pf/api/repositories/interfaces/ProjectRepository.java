@@ -22,8 +22,4 @@ public interface ProjectRepository {
     PagedContent<Project> getUserMemberProjects(User user, ProjectMemberRole role, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
 
-//    void saveProjectImage(ProjectImage projectImage);
-//    void addMemberToProject(Project project, User member);
-//    boolean updateProjectMember(Long projectId, Long userId, ProjectMemberRole role);
-//    void followProject(Project project, User user);
 }

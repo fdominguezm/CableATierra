@@ -88,10 +88,6 @@ export default function Navbar() {
                             />
 
                             <Box sx={{ flexGrow: 1 }} />
-
-                            <Typography variant="body1" sx={{ ml: 2, mr: 2 }}>
-                                {t('navbar.hello')}, {authContext.user.name}
-                            </Typography>
                             <IconButton color="inherit">
                                 <NotificationsIcon />
                             </IconButton>

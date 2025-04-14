@@ -1,6 +1,5 @@
 import PostCard from 'src/features/posts/view/PostCard'
 import Post from 'src/models/Post'
-import PostForm from 'src/features/posts/create/PostForm'
 
 const post: Post = {
   id: 1,
@@ -15,8 +14,6 @@ const post: Post = {
 export default function App() {
   return (
     <div>
-      App
-      <PostForm/>
       <PostCard post={post}/>
     </div>
   )

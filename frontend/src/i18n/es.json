@@ -9,7 +9,8 @@
   },
   "hello": "Hola",
   "error": {
-    "message": "Lo sentimos, sucedio un error no esperado."
+    "message": "Lo sentimos, sucedio un error no esperado.",
+    "back": "Regresa al inicio"
   },
   "login": {
     "title": "Inicia sesion",

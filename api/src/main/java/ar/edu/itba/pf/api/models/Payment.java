@@ -21,5 +21,7 @@ public class Payment {
     private Long userId;
 
     private Double amount;
-    private String state;
+
+    @Enumerated
+    private PaymentStatus state;
 }

@@ -9,7 +9,11 @@ import { usePostSchema } from 'src/features/posts/create/usePostSchema';
 import { usePostService } from 'src/services/usePostService'
 import { useProjectService } from 'src/services/useProjectService';
 
-export default function PostForm() {
+type PostFormProps = {
+    onClose: () => void;
+};
+
+export default function PostForm({ onClose }: PostFormProps) {
 
     const postService = usePostService();
     const projectService = useProjectService();
@@ -29,6 +33,7 @@ export default function PostForm() {
         validationSchema: postSchema,
         onSubmit: () => {
             uploadMutation.mutate()
+            onClose()
         },
     })
 
@@ -84,15 +89,7 @@ export default function PostForm() {
     }
 
     return (
-        <Paper
-            elevation={1}
-            sx={{
-                mx: "auto",
-                borderRadius: 2,
-                overflow: "hidden",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
-            }}
-        >
+        <div>
             <form onSubmit={formik.handleSubmit}>
                 <Box sx={{ p: 2 }}>
                     <FormControl fullWidth sx={{ mb: 2 }}>
@@ -149,7 +146,7 @@ export default function PostForm() {
                     {/* Images section */}
                     <Box sx={{ mb: 3 }}>
                         <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1 }}>
-                        {t('post.create.images')}
+                            {t('post.create.images')}
                         </Typography>
 
                         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
@@ -249,6 +246,6 @@ export default function PostForm() {
                     </Button>
                 </Box>
             </form>
-        </Paper>
+        </div>
     )
 }
