@@ -5,7 +5,7 @@ import { useFormik } from 'formik';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'src/contexts/AuthContext';
-import { usePostSchema } from 'src/pages/posts/usePostSchema';
+import { usePostSchema } from 'src/pages/posts/create/usePostSchema';
 import { usePostService } from 'src/services/usePostService'
 import { useProjectService } from 'src/services/useProjectService';
 
