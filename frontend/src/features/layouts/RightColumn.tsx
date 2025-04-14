@@ -4,20 +4,19 @@ import {
   Card,
   CardContent,
   Avatar,
-  Link,
   Divider,
   Stack,
   Pagination,
   useTheme
 } from '@mui/material';
-import ChatComponent from './ChatComponent';
+import ChatComponent from '../chat/ChatComponent';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUserService } from '../../services/useUserService';
-import LoadingComponent from '../LoadingComponent';
-import ErrorComponent from '../ErrorComponent';
+import LoadingComponent from '../../components/LoadingComponent';
+import ErrorComponent from '../../components/ErrorComponent';
 import User from '../../models/User';
 
 
