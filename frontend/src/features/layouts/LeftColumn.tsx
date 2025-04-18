@@ -33,7 +33,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "src/contexts/AuthContext";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import PostForm from "src/features/posts/create/PostForm"; // Asegurate que esté bien importado
 import { useProjectService } from "src/services/useProjectService";
 import LoadingComponent from "src/components/LoadingComponent";
@@ -57,7 +57,6 @@ export default function LeftColumn() {
   const handleOpenPostModal = () => setOpenPostModal(true);
   const handleClosePostModal = () => setOpenPostModal(false);
   const location = useLocation();
-  const isProjectPage = /^\/project(?:\/[^/]+)?$/.test(location.pathname); // true si estás en /project o /project/{project_id}
   const isHomePage = location.pathname === "/";
 
 
@@ -85,18 +84,18 @@ export default function LeftColumn() {
   return (
     <Box
       sx={{
-        
+
         height: "100vh",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
         p: 2,
         pt: 8,
-        maxWidth: 500, 
+        maxWidth: 500,
         position: "relative",
       }}
     >
-      {isProjectPage && (
+      {!isHomePage && (
         <Box
           sx={{
             position: "absolute",
@@ -134,13 +133,18 @@ export default function LeftColumn() {
         <CardContent>
           {/* User info */}
           <Box display="flex" alignItems="center" mb={3}>
-            <Avatar
-              src={`data:image/jpeg;base64,${user?.profilePicture}`}
-              sx={{ width: 40, height: 40, mr: 2 }}
-            />
-            <Typography variant="subtitle1" fontWeight="medium">
-              {user?.name}
-            </Typography>
+            <Box
+              sx={{ display: "flex", alignItems: "center", cursor: "pointer" }}
+              onClick={() => navigate("/profile")} // Redirige a /profile al hacer clic
+            >
+              <Avatar
+                src={`data:image/jpeg;base64,${user?.profilePicture}`}
+                sx={{ width: 40, height: 40, mr: 2 }}
+              />
+              <Typography variant="subtitle1" fontWeight="medium">
+                {user?.name}
+              </Typography>
+            </Box>
           </Box>
 
 
