@@ -84,8 +84,6 @@ export default function LeftColumn() {
   return (
     <Box
       sx={{
-
-        height: "100vh",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
