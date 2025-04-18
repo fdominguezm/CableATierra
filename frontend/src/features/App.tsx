@@ -16,6 +16,11 @@ export default function App() {
   return (
       <Box sx={{ overflowY: "auto", p:2}}>
         <PostView post={post} />
+        <PostView post={post} />
+        <PostView post={post} />
+        <PostView post={post} />
+        <PostView post={post} />
+        <PostView post={post} />
       </Box>
   )
 }
