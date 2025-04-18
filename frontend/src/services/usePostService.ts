@@ -31,9 +31,14 @@ export function usePostService() {
         return (await api.get("/posts?projectId=" + projectId + getPaging(false, page, pageSize))).data
     }
 
+    const getPostImages = async (id: number, page?: number, pageSize?: number): Promise<PagedContent<number>> => {
+        return (await api.get("/posts/" + id + "/images" + getPaging(true, page, pageSize))).data
+    }
+
     return {
         createPost,
         uploadPostImages,
-        getProjectPosts
+        getProjectPosts,
+        getPostImages
     }
 }

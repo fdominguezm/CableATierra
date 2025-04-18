@@ -3,6 +3,8 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import Post from 'src/models/Post';
 import { useUserService } from 'src/services/useUserService';
 import { useQuery } from '@tanstack/react-query';
+import { usePostService } from 'src/services/usePostService';
+import ImageBox from 'src/features/projects/view/ImageBox';
 
 interface PostCardProps {
   post: Post;
@@ -11,6 +13,7 @@ interface PostCardProps {
 export default function PostCard({ post }: PostCardProps) {
 
   const userService = useUserService();
+  const postService = usePostService();
   const theme = useTheme();
 
 
@@ -28,6 +31,14 @@ export default function PostCard({ post }: PostCardProps) {
     },
     queryKey: ["user", post.userId],
     enabled: !!post.userId
+  })
+
+  const { data: imagesData } = useQuery({
+    queryFn: async () => {
+      return (await postService.getPostImages(post!.id)).content
+    },
+    queryKey: ["post", "images", post?.id],
+    enabled: !!post
   })
 
   return (
@@ -99,14 +110,34 @@ export default function PostCard({ post }: PostCardProps) {
         </Typography>
 
         {/* Images */}
+        <Box display="flex">
+          {imagesData?.map((value) => (
+            <ImageBox
+              key={value}
+              imageId={value}
+              sx={{
+                width: 120,
+                height: 120,
+                bgcolor: "#e0e0e0",
+                borderRadius: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                mr: 2
+              }}
+            />
+          ))
+          }
+        </Box>
 
         {/* Bookmark icon */}
-        <Box mt={2} display="flex" justifyContent="flex-end">
+        < Box mt={2} display="flex" justifyContent="flex-end" >
           <IconButton>
             <BookmarkBorderIcon color="disabled" />
           </IconButton>
         </Box>
       </CardContent>
-    </Card>
+    </Card >
   );
 }
