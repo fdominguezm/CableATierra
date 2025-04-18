@@ -150,5 +150,14 @@
   "loading": "Loading...",
   "contacts": {
     "title": "Contacts"
+  },
+  "leftColumn":{
+    "noProjects": "No projects yet",
+    "noCollaborations": "No collaborations yet",
+    "collaborations": "My collaborations",
+    "myProjects": "My projects",
+    "saved": "Saved",
+    "post": "Post",
+    "filter": "Filter by"
   }
 }
