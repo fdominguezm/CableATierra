@@ -1,9 +1,9 @@
 import { Box } from '@mui/material'
-import PostCard from 'src/features/posts/view/PostCard'
+import PostView from 'src/features/posts/view/PostView'
 import Post from 'src/models/Post'
 
 const post: Post = {
-  id: 1,
+  id: 4,
   projectId: 101,
   projectTitle: "AI Research Project",
   userId: 1,
@@ -15,14 +15,7 @@ const post: Post = {
 export default function App() {
   return (
       <Box sx={{ overflowY: "auto", p:2}}>
-        <PostCard post={post} />
-        <PostCard post={post} />
-        <PostCard post={post} />
-        <PostCard post={post} />
-        <PostCard post={post} />
-        <PostCard post={post} />
-        <PostCard post={post} />
-        <PostCard post={post} />
+        <PostView post={post} />
       </Box>
   )
 }

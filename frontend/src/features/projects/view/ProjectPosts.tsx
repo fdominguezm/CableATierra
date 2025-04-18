@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import ErrorComponent from 'src/components/ErrorComponent';
 import LoadingComponent from 'src/components/LoadingComponent';
-import PostCard from 'src/features/posts/view/PostCard';
+import PostView from 'src/features/posts/view/PostView';
 import { usePostService } from 'src/services/usePostService';
 
 interface ProjectProps {
@@ -35,7 +35,7 @@ export default function ProjectPosts({ projectId }: ProjectProps) {
         <>
             {postData?.map((value) => (
                 <Box key={value.id} sx={{mb:2}}>
-                    <PostCard  post={value} />
+                    <PostView  post={value} />
                 </Box>
             ))}
         </>

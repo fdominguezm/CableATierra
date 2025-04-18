@@ -56,6 +56,7 @@ export default function ImageBox({ imageId, sx, ...props }: ImageBoxProps) {
                     sx={{
                         width: "100%",
                         height: "100%",
+                        objectFit: 'contain'
                     }}
                 />
             ) : null}

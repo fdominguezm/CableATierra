@@ -1,19 +1,17 @@
 import { Card, CardContent, Typography, Avatar, Box, IconButton, Button, useTheme } from '@mui/material';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import Post from 'src/models/Post';
-import { useUserService } from 'src/services/useUserService';
-import { useQuery } from '@tanstack/react-query';
-import { usePostService } from 'src/services/usePostService';
 import ImageBox from 'src/features/projects/view/ImageBox';
+import User from 'src/models/User';
 
 interface PostCardProps {
   post: Post;
+  user: User | undefined
+  images: number[] | undefined
 }
 
-export default function PostCard({ post }: PostCardProps) {
+export default function PostCard({ post, user, images }: PostCardProps) {
 
-  const userService = useUserService();
-  const postService = usePostService();
   const theme = useTheme();
 
 
@@ -25,31 +23,15 @@ export default function PostCard({ post }: PostCardProps) {
     minute: '2-digit',
   });
 
-  const { data: userData } = useQuery({
-    queryFn: async () => {
-      return await userService.getUserById(post.userId);
-    },
-    queryKey: ["user", post.userId],
-    enabled: !!post.userId
-  })
-
-  const { data: imagesData } = useQuery({
-    queryFn: async () => {
-      return (await postService.getPostImages(post!.id)).content
-    },
-    queryKey: ["post", "images", post?.id],
-    enabled: !!post
-  })
-
   return (
     <Card variant="outlined" sx={{ borderRadius: 3, borderColor: 'primary.main', boxShadow: theme.shadows[3] }}>
       <CardContent>
         {/* Header */}
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <Box display="flex" alignItems="center" gap={2}>
-            {userData ?
+            {user ?
               <>
-                {userData.profilePicture ?
+                {user.profilePicture ?
                   <Avatar
                     alt=""
                     src=""
@@ -59,7 +41,7 @@ export default function PostCard({ post }: PostCardProps) {
                 }
                 <Box>
                   <Typography variant="subtitle1" fontWeight="bold">
-                    {userData.name}
+                    {user.name}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     {formattedDate}
@@ -111,14 +93,13 @@ export default function PostCard({ post }: PostCardProps) {
 
         {/* Images */}
         <Box display="flex">
-          {imagesData?.map((value) => (
+          {images?.map((value) => (
             <ImageBox
               key={value}
               imageId={value}
               sx={{
                 width: 120,
                 height: 120,
-                bgcolor: "#e0e0e0",
                 borderRadius: 1,
                 display: "flex",
                 alignItems: "center",
