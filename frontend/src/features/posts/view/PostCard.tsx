@@ -33,8 +33,8 @@ export default function PostCard({ post, user, images }: PostCardProps) {
               <>
                 {user.profilePicture ?
                   <Avatar
-                    alt=""
-                    src=""
+                    alt={`profile ${user.email}`}
+                    src={`data:image/jpeg;base64,${user.profilePicture}`}
                   /> :
                   <Avatar src="/broken-image.jpg" />
 

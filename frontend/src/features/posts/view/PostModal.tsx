@@ -61,8 +61,8 @@ export default function PostModal({ post, user, images, open, onClose }: PostMod
                             <>
                                 {user.profilePicture ?
                                     <Avatar
-                                        alt=""
-                                        src=""
+                                        alt={`profile ${user.email}`}
+                                        src={`data:image/jpeg;base64,${user.profilePicture}`}
                                     /> :
                                     <Avatar src="/broken-image.jpg" />
 
@@ -107,7 +107,7 @@ export default function PostModal({ post, user, images, open, onClose }: PostMod
                     <Typography variant="h6" fontWeight="bold" gutterBottom>
                         {post.title}
                     </Typography>
-                    <ImageCarousel images={images}/>
+                    <ImageCarousel images={images} />
                 </Box>
                 <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
                 <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>
