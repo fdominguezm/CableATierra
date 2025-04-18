@@ -61,7 +61,7 @@ export default function RightColumn() {
 
   return (
     <>
-      <Box sx={{  display: 'flex', flexDirection: 'column', gap: 2, padding: 2 ,justifyContent: "space-between", pt: 8}}>
+      <Box sx={{  display: 'flex', flexDirection: 'column', gap: 2, padding: 2 ,justifyContent: "space-between", pt: 8,maxWidth: 500, }}>
 
         <Card
           variant="outlined"
