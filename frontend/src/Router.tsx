@@ -1,16 +1,16 @@
 import { createBrowserRouter } from "react-router-dom";
-import App from "./features/App.tsx";
-import Error from "./features/Error.tsx";
-import Login from "./features/Login.tsx";
-import UserProfile from "./features/UserProfile.tsx";
-import Register from "./features/Register.tsx";
-import ProtectedRoute from "./components/ProtectedRoute.tsx";
-import MainLayout from "./features/layouts/MainLayout.tsx";
-import ThreeColumnLayout from "./features/layouts/ThreeColumnLayout.tsx";
-import RightColumn from "./features/layouts/RightColumn.tsx";
-import LeftColumn from "./features/layouts/LeftColumn.tsx";
-import ProjectForm from "./features/projects/create/ProjectForm.tsx";
-import ProjectView from "./features/projects/view/ProjectView.tsx";
+import App from "src/features/App.tsx";
+import Error from "src/features/Error.tsx";
+import Login from "src/features/Login.tsx";
+import UserProfile from "src/features/UserProfile.tsx";
+import Register from "src/features/register/Register.tsx";
+import ProtectedRoute from "src/components/ProtectedRoute.tsx";
+import MainLayout from "src/features/layouts/MainLayout.tsx";
+import ThreeColumnLayout from "src/features/layouts/ThreeColumnLayout.tsx";
+import RightColumn from "src/features/layouts/RightColumn.tsx";
+import LeftColumn from "src/features/layouts/LeftColumn.tsx";
+import ProjectForm from "src/features/projects/create/ProjectForm.tsx";
+import ProjectView from "src/features/projects/view/ProjectView.tsx";
 
 const router = createBrowserRouter([
     {

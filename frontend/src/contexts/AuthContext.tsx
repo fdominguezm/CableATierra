@@ -54,16 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleRegister = async (email: string, name: string, password: string, repeatPassword: string): Promise<void> => {
-        await api.post('/auth/register', {
+        const response = await api.post('/auth/register', {
             email,
             name,
             password,
             repeatPassword
         })
-            .then((response) => {
-                setUser(response.data)
-            })
-            .catch(() => setUser(null))
+        setUser(response.data)
     };
 
     const value: AuthContextType = {
