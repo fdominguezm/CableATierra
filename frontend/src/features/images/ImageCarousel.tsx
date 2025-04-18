@@ -24,7 +24,7 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
         <Box
             sx={{
                 width: '100%',
-                height: '90%',
+                height: '100%',
                 border: '2px solid',
                 borderColor: 'primary.main',
                 borderRadius: 2,

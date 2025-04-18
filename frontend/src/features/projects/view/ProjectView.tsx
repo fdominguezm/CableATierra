@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next"
 import ProjectPosts from "src/features/projects/view/ProjectPosts"
 import { useImageService } from "src/services/useImageService"
 import ImagePreviews from "src/features/images/ImagePreviews"
+import ProjectModal from "src/features/projects/view/ProjectModal"
 
 
 export default function ProjectView() {
@@ -28,6 +29,11 @@ export default function ProjectView() {
   const { projectId } = useParams();
 
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(null)
+
+  const [open, setOpen] = useState(false);
+
+  const handleOpenModal = () => setOpen(true);
+  const handleCloseModal = () => setOpen(false);
 
   const { data: projectData, isLoading, isError } = useQuery({
     queryFn: async () => {
@@ -220,8 +226,8 @@ export default function ProjectView() {
             {t('project.view.images')}:
           </Typography>
 
-          <Box display="flex">
-            <ImagePreviews images={imagePreviews}/>
+          <Box display="flex" onClick={handleOpenModal} sx={{ cursor: 'pointer' }}>
+            <ImagePreviews images={imagePreviews} />
           </Box>
         </Box>
 
@@ -232,6 +238,7 @@ export default function ProjectView() {
         }
 
       </Box >
+      <ProjectModal images={imagePreviews} open={open} onClose={handleCloseModal} />
     </>
 
   )
