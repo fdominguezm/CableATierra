@@ -1,3 +1,4 @@
+import { Box } from '@mui/material'
 import PostCard from 'src/features/posts/view/PostCard'
 import Post from 'src/models/Post'
 
@@ -13,8 +14,15 @@ const post: Post = {
 
 export default function App() {
   return (
-    <div>
-      <PostCard post={post}/>
-    </div>
+      <Box sx={{ overflowY: "auto", p:2}}>
+        <PostCard post={post} />
+        <PostCard post={post} />
+        <PostCard post={post} />
+        <PostCard post={post} />
+        <PostCard post={post} />
+        <PostCard post={post} />
+        <PostCard post={post} />
+        <PostCard post={post} />
+      </Box>
   )
 }

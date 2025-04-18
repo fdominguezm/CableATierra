@@ -224,7 +224,7 @@ export default function ProjectView() {
         </Box>
 
         {projectData &&
-          < Box sx={{ mb: 2 }} >
+          < Box sx={{ p:2 }} >
             <ProjectPosts projectId={projectData.id} />
           </Box >
         }
