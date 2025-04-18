@@ -1,9 +1,10 @@
 import { Box } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import PostCard from 'src/features/posts/view/PostCard';
 import PostModal from 'src/features/posts/view/PostModal';
 import Post from 'src/models/Post';
+import { useImageService } from 'src/services/useImageService';
 import { usePostService } from 'src/services/usePostService';
 import { useUserService } from 'src/services/useUserService';
 
@@ -15,6 +16,7 @@ export default function PostView({ post }: PostViewProps) {
 
     const userService = useUserService();
     const postService = usePostService();
+    const imageService = useImageService();
 
     const [open, setOpen] = useState(false);
 
@@ -30,13 +32,27 @@ export default function PostView({ post }: PostViewProps) {
     })
 
     const { data: imagesData } = useQuery({
-        queryFn: async () => {
-            return (await postService.getPostImages(post!.id)).content
-        },
+        queryFn: async () => (await postService.getPostImages(post!.id)).content,
         queryKey: ["post", "images", post?.id],
         enabled: !!post
     })
 
+    const imageQueries = useQueries({
+        queries: (imagesData ?? []).map((id) => ({
+            queryKey: ["image", id],
+            queryFn: async () => await imageService.getImage(id),
+            enabled: !!id,
+        })),
+    });
+
+    // Create previews once images are loaded
+    const imagePreviews = imageQueries.map((query) => {
+        if (query.data?.image) {
+            const mimeType = "image/jpeg";
+            return `data:${mimeType};base64,${query.data.image}`;
+        }
+        return null;
+    });
 
     return (
         <>
@@ -44,13 +60,13 @@ export default function PostView({ post }: PostViewProps) {
                 <PostCard
                     post={post}
                     user={userData}
-                    images={imagesData}
+                    images={imagePreviews}
                 />
             </Box>
             <PostModal
                 post={post}
                 user={userData}
-                images={imagesData}
+                images={imagePreviews}
                 open={open}
                 onClose={handleCloseModal}
             />

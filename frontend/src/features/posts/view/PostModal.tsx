@@ -4,15 +4,13 @@ import CommentIcon from '@mui/icons-material/Comment';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import Post from "src/models/Post"
 import User from "src/models/User"
-import { useState } from "react";
-import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
-import ImageBox from "src/features/projects/view/ImageBox";
+import ImageCarousel from "src/features/images/ImageCarousel";
 
 
 interface PostModalProps {
     post: Post
     user: User | undefined
-    images: number[] | undefined
+    images: (string | null)[]
     open: boolean
     onClose: () => void
 }
@@ -29,17 +27,7 @@ export default function PostModal({ post, user, images, open, onClose }: PostMod
         minute: '2-digit',
     });
 
-    const [selectedIndex, setSelectedIndex] = useState(0);
 
-    const showPrev = () => {
-        if (images)
-            setSelectedIndex((prev) => (prev - 1 + images.length) % images.length);
-    }
-
-    const showNext = () => {
-        if (images)
-            setSelectedIndex((prev) => (prev + 1) % images.length);
-    }
 
     return (
         <Modal
@@ -119,64 +107,7 @@ export default function PostModal({ post, user, images, open, onClose }: PostMod
                     <Typography variant="h6" fontWeight="bold" gutterBottom>
                         {post.title}
                     </Typography>
-                    <Box
-                        sx={{
-                            width: '100%',
-                            height: '90%',
-                            border: '2px solid',
-                            borderColor: 'primary.main',
-                            borderRadius: 2,
-                            flexDirection: 'row',
-                            display: 'flex'
-                        }}
-                    >
-                        <IconButton
-                            onClick={showPrev}
-                            sx={{
-                                height: '100%',
-                                zIndex: 2
-                            }}
-                        >
-                            <ArrowBackIos />
-                        </IconButton>
-                        {images ?
-                            <ImageBox
-                                imageId={images[selectedIndex]}
-                                sx={{
-                                    width: '100%',
-                                    borderRadius: 1,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    mt: 1,
-                                    mb: 1
-                                }}
-                            />
-                            :
-                            <Box
-                                sx={{
-                                    width: '100%',
-                                    bgcolor: "#e0e0e0",
-                                    borderRadius: 1,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    mt: 1,
-                                    mb: 1
-                                }}
-                            />
-                        }
-
-                        <IconButton
-                            onClick={showNext}
-                            sx={{
-                                height: '100%',
-                                zIndex: 2,
-                            }}
-                        >
-                            <ArrowForwardIos />
-                        </IconButton>
-                    </Box>
+                    <ImageCarousel images={images}/>
                 </Box>
                 <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
                 <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>

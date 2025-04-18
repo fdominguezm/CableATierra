@@ -1,13 +1,13 @@
 import { Card, CardContent, Typography, Avatar, Box, IconButton, Button, useTheme } from '@mui/material';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import Post from 'src/models/Post';
-import ImageBox from 'src/features/projects/view/ImageBox';
 import User from 'src/models/User';
+import ImagePreviews from 'src/features/images/ImagePreviews';
 
 interface PostCardProps {
   post: Post;
   user: User | undefined
-  images: number[] | undefined
+  images: (string | null)[]
 }
 
 export default function PostCard({ post, user, images }: PostCardProps) {
@@ -93,23 +93,7 @@ export default function PostCard({ post, user, images }: PostCardProps) {
 
         {/* Images */}
         <Box display="flex">
-          {images?.map((value) => (
-            <ImageBox
-              key={value}
-              imageId={value}
-              sx={{
-                width: 120,
-                height: 120,
-                borderRadius: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                mr: 2
-              }}
-            />
-          ))
-          }
+          <ImagePreviews images={images}/>
         </Box>
 
         {/* Bookmark icon */}

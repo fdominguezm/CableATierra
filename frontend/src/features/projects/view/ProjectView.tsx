@@ -8,18 +8,20 @@ import {
 } from "@mui/material"
 import ProgressBar from "src/features/projects/view/ProjectProgressBar"
 import { useParams } from "react-router-dom"
-import { useQuery } from "@tanstack/react-query"
+import { useQueries, useQuery } from "@tanstack/react-query"
 import { useProjectService } from "src/services/useProjectService"
 import LoadingComponent from "src/components/LoadingComponent"
 import ErrorComponent from "src/components/ErrorComponent"
 import { useTranslation } from "react-i18next"
-import ImageBox from "src/features/projects/view/ImageBox"
 import ProjectPosts from "src/features/projects/view/ProjectPosts"
+import { useImageService } from "src/services/useImageService"
+import ImagePreviews from "src/features/images/ImagePreviews"
 
 
 export default function ProjectView() {
 
   const projectService = useProjectService();
+  const imageService = useImageService();
 
   const { t } = useTranslation();
 
@@ -62,6 +64,23 @@ export default function ProjectView() {
     queryKey: ["project", "images", projectData?.id],
     enabled: !!projectData
   })
+
+  const imageQueries = useQueries({
+    queries: (imagesData ?? []).map((id) => ({
+      queryKey: ["image", id],
+      queryFn: async () => await imageService.getImage(id),
+      enabled: !!id,
+    })),
+  });
+
+  // Create previews once images are loaded
+  const imagePreviews = imageQueries.map((query) => {
+    if (query.data?.image) {
+      const mimeType = "image/jpeg";
+      return `data:${mimeType};base64,${query.data.image}`;
+    }
+    return null;
+  });
 
   if (isLoading) {
     return <LoadingComponent />
@@ -202,29 +221,12 @@ export default function ProjectView() {
           </Typography>
 
           <Box display="flex">
-            {imagesData?.map((value) => (
-              <ImageBox
-                key={value}
-                imageId={value}
-                sx={{
-                  width: 120,
-                  height: 120,
-                  bgcolor: "#e0e0e0",
-                  borderRadius: 1,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  mr: 2
-                }}
-              />
-            ))
-            }
+            <ImagePreviews images={imagePreviews}/>
           </Box>
         </Box>
 
         {projectData &&
-          < Box sx={{ p:2 }} >
+          < Box sx={{ p: 2 }} >
             <ProjectPosts projectId={projectData.id} />
           </Box >
         }
