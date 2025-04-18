@@ -26,7 +26,7 @@ const ThreeColumnLayout: React.FC<ThreeColumnLayoutProps> = ({
 
             {/* Scrollable Center Column */}
             <Box
-                sx={{ width: "50%", overflowY: "auto", p: 2 }}
+                 sx={{ width: "50%", height: '90vh', display: 'flex', flexDirection: 'column', p: 2 }}
             >
                 {centerContent}
             </Box>

@@ -139,4 +139,33 @@ public class PostRepositoryImpl implements PostRepository {
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
+
+    @Override
+    public PagedContent<Post> getProjectPosts(Project project, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM posts WHERE project_id = :projectId";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("projectId", project.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM posts WHERE project_id = :projectId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("projectId", project.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Post> query = entityManager.createQuery("FROM Post WHERE id IN :ids", Post.class);
+        query.setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
 }

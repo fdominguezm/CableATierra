@@ -1,5 +1,7 @@
+import PagedContent from "src/models/PagedContent";
 import Post from "src/models/Post";
 import { useApi } from "src/services/useApi";
+import getPaging from "src/services/utils";
 
 export function usePostService() {
 
@@ -25,8 +27,13 @@ export function usePostService() {
         });
     };
 
+    const getProjectPosts = async (projectId: number, page?: number, pageSize?: number): Promise<PagedContent<Post>> => {
+        return (await api.get("/posts?projectId=" + projectId + getPaging(false, page, pageSize))).data
+    }
+
     return {
         createPost,
-        uploadPostImages
+        uploadPostImages,
+        getProjectPosts
     }
 }

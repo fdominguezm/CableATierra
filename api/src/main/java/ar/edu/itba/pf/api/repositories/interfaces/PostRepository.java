@@ -19,4 +19,5 @@ public interface PostRepository{
     PagedContent<PostComment> getPostComments(Post post, int page, int pageSize);
     Long getPostLikes(Post post);
     PagedContent<Post> getSavedPosts(User user, int page, int pageSize);
+    PagedContent<Post> getProjectPosts(Project project, int page, int pageSize);
 }

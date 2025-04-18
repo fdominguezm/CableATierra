@@ -29,7 +29,7 @@ const ErrorComponent: React.FC<ErrorComponentProps> = ({
     >
       <ErrorOutlineIcon color="error" sx={{ fontSize: 80, mb: 2 }} />
       <Typography variant="h5" color="error" sx={{ mb: 1 }}>
-        {message || "An error has occurred"}
+        {message || t('error.message')}s
       </Typography>
       <Typography
         variant="h6"

@@ -90,5 +90,10 @@ public class PostServiceImpl implements PostService {
     public PagedContent<Post> getSavedPosts(User user, int page, int pageSize) {
         return postRepository.getSavedPosts(user, page, pageSize);
     }
+
+    @Override
+    public PagedContent<Post> getProjectPosts(Project project, int page, int pageSize) {
+        return postRepository.getProjectPosts(project, page, pageSize);
+    }
 }
 

@@ -14,6 +14,7 @@ import LoadingComponent from "src/components/LoadingComponent"
 import ErrorComponent from "src/components/ErrorComponent"
 import { useTranslation } from "react-i18next"
 import ImageBox from "src/features/projects/view/ImageBox"
+import ProjectPosts from "src/features/projects/view/ProjectPosts"
 
 
 export default function ProjectView() {
@@ -75,10 +76,12 @@ export default function ProjectView() {
       <Paper
         elevation={1}
         sx={{
-          mx: "auto",
+          width: "100%",
+          // mx: "auto",
           borderRadius: 2,
           overflow: "hidden",
           boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
+          flexShrink: 0
         }}
       >
         <Box
@@ -130,93 +133,103 @@ export default function ProjectView() {
 
       </Paper>
 
-      <Typography sx={{ p: 2 }}>
-        {projectData?.content}
-      </Typography>
+      <Box sx={{ overflowY: "auto", flexGrow: 1 }}>
 
-      <Box sx={{ ml: 2, mb: 2 }}>
-        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", mb: 1 }}>
+        <Typography sx={{ p: 2 }}>
+          {projectData?.content}
+        </Typography>
+
+        <Box sx={{ ml: 2, mb: 2 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", mb: 1 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
+              {t('project.view.members')}:
+            </Typography>
+            {membersData?.map((member) => (
+              <Box sx={{ ml: 1 }} key={member.id}>
+                <Chip
+                  key={member.id}
+                  avatar={
+                    <Avatar src={"/placeholder.svg?height=40&width=40"} alt={member.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
+                      {member.name.charAt(0)}
+                    </Avatar>
+                  }
+                  label={member.name}
+                  sx={{ borderRadius: 4, color: 'black' }}
+                  color="primary"
+                  variant="outlined"
+                />
+              </Box>
+            ))}
+          </Box>
+        </Box>
+
+        <Box sx={{ ml: 2, mb: 2, display: "flex" }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-            {t('project.view.members')}:
+            {t('project.view.amounts')}:
           </Typography>
-          {membersData?.map((member) => (
-            <Box sx={{ ml: 1 }} key={member.id}>
-              <Chip
-                key={member.id}
-                avatar={
-                  <Avatar src={"/placeholder.svg?height=40&width=40"} alt={member.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
-                    {member.name.charAt(0)}
-                  </Avatar>
-                }
-                label={member.name}
-                sx={{ borderRadius: 4, color: 'black' }}
-                color="primary"
-                variant="outlined"
-              />
-            </Box>
-          ))}
-        </Box>
-      </Box>
-
-      <Box sx={{ ml: 2, mb: 2, display: "flex" }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-          {t('project.view.amounts')}:
-        </Typography>
-        <Box sx={{ ml: 2 }}>
-          <Chip
-            label={projectData?.minAmount}
-            color="primary"
-            variant="outlined"
-            sx={{ color: 'black' }}
-          />
-        </Box>
-        <Typography variant="subtitle1" sx={{ ml: 2, fontWeight: 500 }}>
-          -
-        </Typography>
-        <Box sx={{ ml: 2 }}>
-          <Chip
-            label={projectData?.maxAmount}
-            color="primary"
-            variant="outlined"
-            sx={{ color: 'black' }}
-          />
-        </Box>
-        <Box sx={{ ml: 2 }}>
-          <Chip
-            label={projectData?.currency}
-            color="primary"
-            variant="outlined"
-            sx={{ color: 'black' }}
-          />
-        </Box>
-      </Box>
-
-      <Box sx={{ ml: 2 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1 }}>
-          {t('project.view.images')}:
-        </Typography>
-
-        <Box display="flex">
-          {imagesData?.map((value) => (
-            <ImageBox
-              key={value}
-              imageId={value}
-              sx={{
-                width: 120,
-                height: 120,
-                bgcolor: "#e0e0e0",
-                borderRadius: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                mr: 2
-              }}
+          <Box sx={{ ml: 2 }}>
+            <Chip
+              label={projectData?.minAmount}
+              color="primary"
+              variant="outlined"
+              sx={{ color: 'black' }}
             />
-          ))
-          }
+          </Box>
+          <Typography variant="subtitle1" sx={{ ml: 2, fontWeight: 500 }}>
+            -
+          </Typography>
+          <Box sx={{ ml: 2 }}>
+            <Chip
+              label={projectData?.maxAmount}
+              color="primary"
+              variant="outlined"
+              sx={{ color: 'black' }}
+            />
+          </Box>
+          <Box sx={{ ml: 2 }}>
+            <Chip
+              label={projectData?.currency}
+              color="primary"
+              variant="outlined"
+              sx={{ color: 'black' }}
+            />
+          </Box>
         </Box>
-      </Box>
+
+        <Box sx={{ ml: 2, mb: 2 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1 }}>
+            {t('project.view.images')}:
+          </Typography>
+
+          <Box display="flex">
+            {imagesData?.map((value) => (
+              <ImageBox
+                key={value}
+                imageId={value}
+                sx={{
+                  width: 120,
+                  height: 120,
+                  bgcolor: "#e0e0e0",
+                  borderRadius: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  mr: 2
+                }}
+              />
+            ))
+            }
+          </Box>
+        </Box>
+
+        {projectData &&
+          < Box sx={{ mb: 2 }} >
+            <ProjectPosts projectId={projectData.id} />
+          </Box >
+        }
+
+      </Box >
     </>
 
   )

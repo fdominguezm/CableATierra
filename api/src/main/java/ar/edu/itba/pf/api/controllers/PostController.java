@@ -8,6 +8,7 @@ import ar.edu.itba.pf.api.exceptions.specifics.PostNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.forms.PostCommentForm;
+import ar.edu.itba.pf.api.forms.PostFilterForm;
 import ar.edu.itba.pf.api.forms.PostForm;
 import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.PostService;
@@ -116,6 +117,18 @@ public class PostController {
     public ResponseEntity<PagedContent<PostDTO>> getSavedPosts(@Valid @ModelAttribute PageForm pageForm) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         PagedContent<Post> posts = postService.getSavedPosts(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<PostDTO> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
+        PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
+        return ResponseEntity.ok(toReturn);
+    }
+
+    @GetMapping
+    public ResponseEntity<PagedContent<PostDTO>> getProjectPosts(@Valid @ModelAttribute PostFilterForm postFilterForm) {
+        if (postFilterForm.getProjectId() == null) {
+            throw new BadRequest("Project id is required");
+        }
+        Project project = projectService.getProjectById(postFilterForm.getProjectId()).orElseThrow(() -> new ProjectNotFoundException(postFilterForm.getProjectId().toString()));
+        PagedContent<Post> posts = postService.getProjectPosts(project, postFilterForm.getPageOrDefault(), postFilterForm.getSizeOrDefault());
         List<PostDTO> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
         PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
         return ResponseEntity.ok(toReturn);
