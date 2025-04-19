@@ -1,4 +1,5 @@
 import { Card, CardContent, Typography, Avatar, Box, IconButton, Button, useTheme } from '@mui/material';
+import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import Post from 'src/models/Post';
 import User from 'src/models/User';
@@ -7,6 +8,9 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUserService } from 'src/services/useUserService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import { usePostService } from 'src/services/usePostService';
 
 interface PostCardProps {
   post: Post;
@@ -14,8 +18,8 @@ interface PostCardProps {
   images: (string | null)[]
   onClick: () => void
   isFollowing: boolean | undefined
-  isSaved: boolean
-  isLiked: boolean
+  isSaved: boolean | undefined
+  isLiked: boolean | undefined
 }
 
 export default function PostCard({ post, user, images, onClick, isFollowing, isSaved, isLiked }: PostCardProps) {
@@ -25,12 +29,27 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
   const { t } = useTranslation();
 
   const userService = useUserService();
-  const queryClient = useQueryClient()
+  const postService = usePostService();
+  const queryClient = useQueryClient();
 
   const followMutation = useMutation({
     mutationFn: async () => userService.follow(user!.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["following", user?.id] });
+    }
+  })
+
+  const saveMutation = useMutation({
+    mutationFn: async () => postService.savePost(post.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saved", post.id] });
+    }
+  })
+
+  const likeMutation = useMutation({
+    mutationFn: async () => postService.likePost(post.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["liked", post.id] });
     }
   })
 
@@ -154,9 +173,40 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
         </Box>
         {/* Bookmark icon */}
         < Box mt={2} display="flex" justifyContent="flex-end" >
-          <IconButton>
-            <BookmarkBorderIcon color="disabled" />
-          </IconButton>
+          {isLiked !== undefined &&
+            <> {isLiked ?
+              <IconButton
+                color='primary'
+              >
+                <FavoriteIcon />
+              </IconButton> :
+              <IconButton
+                onClick={() => likeMutation.mutate()}
+                disabled={likeMutation.isPending}
+                color='primary'
+              >
+                <FavoriteBorderIcon />
+              </IconButton>
+            }
+            </>
+          }
+          {isSaved !== undefined &&
+            <> {isSaved ?
+              <IconButton
+                color='primary'
+              >
+                <BookmarkIcon />
+              </IconButton> :
+              <IconButton
+                onClick={() => saveMutation.mutate()}
+                disabled={saveMutation.isPending}
+                color='primary'
+              >
+                <BookmarkBorderIcon />
+              </IconButton>
+            }
+            </>
+          }
         </Box>
       </CardContent>
     </Card >

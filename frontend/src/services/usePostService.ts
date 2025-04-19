@@ -35,10 +35,36 @@ export function usePostService() {
         return (await api.get("/posts/" + id + "/images" + getPaging(true, page, pageSize))).data
     }
 
+
+    
+    const savePost = async (postId: number): Promise<void> => {
+        await api.post("/posts/" + postId + "/save")
+    }
+
+    const likePost = async (postId: number): Promise<void> => {
+        await api.post("/posts/" + postId + "/likes")
+    }
+
+
+    
+    const isSaved = async (postId: number): Promise<boolean> => {
+        return (await api.get("/posts/saved/" + postId)).data
+    }
+
+    const isLiked = async (postId: number): Promise<boolean> => {
+        return (await api.get("/posts/likes/" + postId)).data
+    }
+
     return {
         createPost,
         uploadPostImages,
         getProjectPosts,
-        getPostImages
+        getPostImages,
+
+        savePost,
+        likePost,
+
+        isSaved,
+        isLiked
     }
 }

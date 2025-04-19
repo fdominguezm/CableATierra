@@ -14,6 +14,7 @@ import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.PostService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -132,6 +133,19 @@ public class PostController {
         List<PostDTO> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
         PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
         return ResponseEntity.ok(toReturn);
+    }
+
+
+    @GetMapping("/saved/{postId}")
+    public ResponseEntity<?> isSaved (@PathVariable("postId") @Min(1) Long postId) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(postService.isPostSaved(postId, user.getId()));
+    }
+
+    @GetMapping("/likes/{postId}")
+    public ResponseEntity<?> isLiked (@PathVariable("postId") @Min(1) Long postId) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(postService.isPostLiked(postId, user.getId()));
     }
 }
 

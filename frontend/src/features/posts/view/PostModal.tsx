@@ -1,7 +1,8 @@
 import { Avatar, Box, Button, Card, Divider, IconButton, Modal, Typography, useTheme } from "@mui/material"
+import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
-import CommentIcon from '@mui/icons-material/Comment';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import Post from "src/models/Post"
 import User from "src/models/User"
 import ImageCarousel from "src/features/images/ImageCarousel";
@@ -9,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useUserService } from "src/services/useUserService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { usePostService } from "src/services/usePostService";
 
 
 interface PostModalProps {
@@ -18,8 +20,8 @@ interface PostModalProps {
     open: boolean
     onClose: () => void
     isFollowing: boolean | undefined
-    isSaved: boolean
-    isLiked: boolean
+    isSaved: boolean | undefined
+    isLiked: boolean | undefined
 }
 
 export default function PostModal({ post, user, images, open, onClose, isFollowing, isSaved, isLiked, }: PostModalProps) {
@@ -29,12 +31,27 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
     const { t } = useTranslation();
 
     const userService = useUserService();
-    const queryClient = useQueryClient()
+    const postService = usePostService();
+    const queryClient = useQueryClient();
 
     const followMutation = useMutation({
         mutationFn: async () => userService.follow(user!.id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["following", user?.id] });
+        }
+    })
+
+    const saveMutation = useMutation({
+        mutationFn: async () => postService.savePost(post.id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["saved", post.id] });
+        }
+    })
+
+    const likeMutation = useMutation({
+        mutationFn: async () => postService.likePost(post.id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["liked", post.id] });
         }
     })
 
@@ -184,18 +201,40 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                     </Box>
                     {/* Bookmark icon */}
                     < Box mb={2} display="flex" justifyContent="flex-end" >
-                        <IconButton>
-                            <FavoriteIcon />
-                            Likes
-                        </IconButton>
-                        <IconButton>
-                            <CommentIcon />
-                            Comments
-                        </IconButton>
-                        <IconButton>
-                            <BookmarkBorderIcon color="disabled" />
-                            Save
-                        </IconButton>
+                        {isLiked !== undefined &&
+                            <> {isLiked ?
+                                <IconButton
+                                    color='primary'
+                                >
+                                    <FavoriteIcon />
+                                </IconButton> :
+                                <IconButton
+                                    onClick={() => likeMutation.mutate()}
+                                    disabled={likeMutation.isPending}
+                                    color='primary'
+                                >
+                                    <FavoriteBorderIcon />
+                                </IconButton>
+                            }
+                            </>
+                        }
+                        {isSaved !== undefined &&
+                            <> {isSaved ?
+                                <IconButton
+                                    color='primary'
+                                >
+                                    <BookmarkIcon />
+                                </IconButton> :
+                                <IconButton
+                                    onClick={() => saveMutation.mutate()}
+                                    disabled={saveMutation.isPending}
+                                    color='primary'
+                                >
+                                    <BookmarkBorderIcon />
+                                </IconButton>
+                            }
+                            </>
+                        }
                     </Box>
                     <Box
                         display="flex"

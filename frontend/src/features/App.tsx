@@ -3,8 +3,8 @@ import PostView from 'src/features/posts/view/PostView'
 import Post from 'src/models/Post'
 
 const post: Post = {
-  id: 4,
-  projectId: 101,
+  id: 1,
+  projectId: 1,
   projectTitle: "AI Research Project",
   userId: 1,
   title: "First Post",

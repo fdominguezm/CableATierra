@@ -168,4 +168,22 @@ public class PostRepositoryImpl implements PostRepository {
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
+
+
+
+    @Override
+    public Optional<SavedPost> findSavedPost(Long postId, Long userId) {
+        return entityManager.createQuery("FROM SavedPost WHERE post.id = :postId AND user.id = :userId", SavedPost.class)
+                .setParameter("postId", postId)
+                .setParameter("userId", userId)
+                .getResultStream().findFirst();
+    }
+
+    @Override
+    public Optional<PostLike> findPostLike(Long postId, Long userId) {
+        return entityManager.createQuery("FROM PostLike WHERE post.id = :postId AND user.id = :userId", PostLike.class)
+                .setParameter("postId", postId)
+                .setParameter("userId", userId)
+                .getResultStream().findFirst();
+    }
 }

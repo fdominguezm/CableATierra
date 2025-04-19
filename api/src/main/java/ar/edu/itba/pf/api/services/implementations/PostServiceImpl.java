@@ -95,5 +95,17 @@ public class PostServiceImpl implements PostService {
     public PagedContent<Post> getProjectPosts(Project project, int page, int pageSize) {
         return postRepository.getProjectPosts(project, page, pageSize);
     }
+
+
+
+    @Override
+    public boolean isPostLiked(Long postId, Long userId) {
+        return postRepository.findPostLike(postId, userId).isPresent();
+    }
+
+    @Override
+    public boolean isPostSaved(Long postId, Long userId) {
+        return postRepository.findSavedPost(postId, userId).isPresent();
+    }
 }
 

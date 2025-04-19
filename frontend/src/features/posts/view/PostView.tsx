@@ -39,6 +39,18 @@ export default function PostView({ post }: PostViewProps) {
         enabled: !!userData && !!user && userData.id != user.id
     })
 
+    const { data: isSaved } = useQuery({
+        queryFn: async () => await postService.isSaved(post.id),
+        queryKey: ["saved", post.id],
+        enabled: !!post.id
+    })
+
+    const { data: isLiked } = useQuery({
+        queryFn: async () => await postService.isLiked(post.id),
+        queryKey: ["liked", post.id],
+        enabled: !!post.id
+    })
+
     const { data: imagesData } = useQuery({
         queryFn: async () => (await postService.getPostImages(post!.id)).content,
         queryKey: ["post", "images", post?.id],
@@ -70,8 +82,8 @@ export default function PostView({ post }: PostViewProps) {
                 images={imagePreviews}
                 onClick={handleOpenModal}
                 isFollowing={isFollowing}
-                isSaved={false}
-                isLiked={false}
+                isSaved={isSaved}
+                isLiked={isLiked}
             />
             <PostModal
                 post={post}
@@ -80,8 +92,8 @@ export default function PostView({ post }: PostViewProps) {
                 open={open}
                 onClose={handleCloseModal}
                 isFollowing={isFollowing}
-                isSaved={false}
-                isLiked={false}
+                isSaved={isSaved}
+                isLiked={isLiked}
             />
         </>
     )
