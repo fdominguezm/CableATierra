@@ -8,7 +8,8 @@ interface AuthContextType {
     loading: boolean;
     handleLogout: () => Promise<void>;
     handleEmailPasswordLogin: (email: string, password: string) => Promise<void>;
-    handleRegister: (email: string, name: string, password: string, repeatPassword: string) => Promise<void>
+    handleRegister: (email: string, name: string, password: string, repeatPassword: string) => Promise<void>;
+    uploadProfilePicture: (image: File) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -63,13 +64,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(response.data)
     };
 
+    const uploadProfilePicture = async (image: File): Promise<void> => {
+        const formData = new FormData();
+        formData.append("image", image);
+
+        const response = await api.post(`/users/picture`, formData, {
+            headers: {
+                "Content-Type": "multipart/form-data"
+            }
+        });
+        setUser(response.data)
+    };
+
     const value: AuthContextType = {
         user,
         setUser,
         loading,
         handleLogout,
         handleEmailPasswordLogin,
-        handleRegister
+        handleRegister,
+        uploadProfilePicture
     };
 
     return (

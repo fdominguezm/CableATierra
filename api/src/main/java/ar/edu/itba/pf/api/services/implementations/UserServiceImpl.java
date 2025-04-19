@@ -24,8 +24,24 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Optional<User> getUserByEmail(String email) {
-        return userRepository.getUserByEmail(email);
+    public void followUser(Long userId, Long followerId) {
+        User user = userRepository.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        User follower = userRepository.getUserById(followerId).orElseThrow(() -> new UserNotFoundException(followerId.toString()));
+        userRepository.followUser(user, follower);
+    }
+
+    @Override
+    public User saveProfilePicture(User user, byte[] image) {
+        user.setProfilePicture(image);
+        return userRepository.save(user);
+    }
+
+
+
+
+    @Override
+    public boolean emailExists(String email) {
+        return userRepository.emailExists(email);
     }
 
     @Override
@@ -34,13 +50,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public PagedContent<User> searchUsersByName(String name, int page, int pageSize) {
-        return userRepository.searchUsersByName(name, page, pageSize);
+    public Optional<User> getUserByEmail(String email) {
+        return userRepository.getUserByEmail(email);
     }
 
     @Override
-    public boolean emailExists(String email) {
-        return userRepository.emailExists(email);
+    public PagedContent<User> searchUsersByName(String name, int page, int pageSize) {
+        return userRepository.searchUsersByName(name, page, pageSize);
     }
 
     @Override
@@ -71,13 +87,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize) {
         return userRepository.searchFriends(userId, name, page, pageSize);
-    }
-
-    @Override
-    public void followUser(Long userId, Long followerId) {
-        User user = userRepository.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
-        User follower = userRepository.getUserById(followerId).orElseThrow(() -> new UserNotFoundException(followerId.toString()));
-        userRepository.followUser(user, follower);
     }
 }
 

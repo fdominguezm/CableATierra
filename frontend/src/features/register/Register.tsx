@@ -13,21 +13,25 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
+import FileUploadIcon from '@mui/icons-material/FileUpload';
 import CloseIcon from "@mui/icons-material/Close";
 import { useFormik } from "formik";
 import { useRegisterSchema } from "src/features/register/useRegisterSchema";
 import { useMutation } from "@tanstack/react-query";
+import ImageUploadModal from "src/features/register/ImageUploadModal";
 
 export default function Register() {
 
   const { t } = useTranslation();
   const { registerSchema } = useRegisterSchema();
   const navigate = useNavigate();
-  const { handleRegister } = useAuth();
+  const { handleRegister, uploadProfilePicture } = useAuth();
 
   const [open, setOpen] = useState(false);
   const [openUnknownError, setOpenUnknownError] = useState(false);
+
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
@@ -37,6 +41,8 @@ export default function Register() {
         formik.values.password,
         formik.values.repeatPassword
       )
+      if (formik.values.profilePicture)
+        await uploadProfilePicture(formik.values.profilePicture)
     },
     onError: (error: any) => {
       if (error.response && error.response.status === 400) {
@@ -54,6 +60,7 @@ export default function Register() {
       email: "",
       password: "",
       repeatPassword: "",
+      profilePicture: null as File | null,
     },
     validationSchema: registerSchema,
     onSubmit: () => {
@@ -102,13 +109,24 @@ export default function Register() {
             boxShadow: 2,
           }}
         >
-          <PersonAddRoundedIcon
-            sx={{ fontSize: 100, color: "primary.main", mb: 2 }}
-          />
 
           <Typography variant="h5" component="h1" sx={{ mb: 2 }} align="center">
             {t("register.text")}
           </Typography>
+
+          <Box display="flex" justifyContent="center">
+            <IconButton onClick={() => setModalOpen(true)}>
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  style={{ width: 80, height: 80, borderRadius: "50%", objectFit: "cover" }}
+                />
+              ) : (
+                <FileUploadIcon sx={{ fontSize: 80 }} />
+              )}
+            </IconButton>
+          </Box>
 
           <TextField
             name="username"
@@ -220,6 +238,14 @@ export default function Register() {
             color: "white",
             justifyContent: "center",
           },
+        }}
+      />
+      <ImageUploadModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onImageCropped={(file, previewUrl) => {
+          setPreviewUrl(previewUrl);
+          formik.setFieldValue("profilePicture", file);
         }}
       />
     </Container>

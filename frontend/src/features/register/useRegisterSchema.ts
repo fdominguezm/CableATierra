@@ -23,6 +23,22 @@ export function useRegisterSchema() {
             .string()
             .required(t("register.errors.repeat-password.required"))
             .oneOf([yup.ref("password")], t("register.errors.repeat-password.match")),
+        profilePicture: yup
+            .mixed()
+            .test("fileSize", `${t('register.errors.profilePicture.size')}`, (value: any) => {
+                if (!value) return true
+                if (value instanceof File) {
+                    return value.size <= 5 * 1024 * 1024 // 5MB limit
+                }
+                return true
+            })
+            .test("fileType", `${t('register.errors.profilePicture.unsupported')}`, (value: any) => {
+                if (!value) return true
+                if (value instanceof File) {
+                    return ["image/jpeg", "image/png", "image/jpg"].includes(value.type)
+                }
+                return true
+            }),
     });
 
     return {

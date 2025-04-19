@@ -9,6 +9,7 @@ public interface UserService {
     // Modifiers
     User save(User user);
     void followUser(Long userId, Long followerId);
+    User saveProfilePicture(User user, byte[] image);
 
     // Getters
     boolean emailExists(String email);

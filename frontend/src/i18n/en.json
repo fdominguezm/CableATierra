@@ -29,6 +29,13 @@
     "email": "E-mail",
     "password": "Password",
     "repeat-password": "Repeat your password",
+    "profilePicture":{
+      "title": "Upload Profile Picture",
+      "select": "Select Image",
+      "zoom": "Zoom",
+      "cancel": "Cancel",
+      "crop": "Crop & Save"
+    },
     "errors": {
       "username": {
         "required": "Username is required",
@@ -46,6 +53,10 @@
       "repeat-password": {
         "required": "Repeating the password is required",
         "match": "Password must match"
+      },
+      "profilePicture": {
+        "size": "File size is too large (5MB limit)",
+        "unsupported": "Unsupported file format (JPEG, JPG, PNG)"
       },
       "unknown": "An error has ocurred"
     }
@@ -151,7 +162,7 @@
   "contacts": {
     "title": "Contacts"
   },
-  "leftColumn":{
+  "leftColumn": {
     "noProjects": "No projects yet",
     "noCollaborations": "No collaborations yet",
     "collaborations": "My collaborations",

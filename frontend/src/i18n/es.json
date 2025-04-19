@@ -29,6 +29,13 @@
     "email": "E-mail",
     "password": "Contraseña",
     "repeat-password": "Repita su contraseña",
+    "profilePicture":{
+      "title": "Subir Foto de Perfil",
+      "select": "Seleccionar Imagen",
+      "zoom": "Zoom",
+      "cancel": "Cancelar",
+      "crop": "Cortar y Guardar"
+    },
     "errors": {
       "username": {
         "required": "El nombre de usuario es obligatorio",
@@ -46,6 +53,10 @@
       "repeat-password": {
         "required": "Repetir la contraseña es obligatorio",
         "match": "Las contraseñas deben ser iguales"
+      },
+      "profilePicture": {
+        "size": "Archivo muy grande (5MB limite)",
+        "unsupported": "Formato incorrecto (JPEG, JPG, PNG)"
       },
       "unknown": "Ha sucedido un error"
     }

@@ -2,9 +2,13 @@ package ar.edu.itba.pf.api.controllers;
 
 
 import ar.edu.itba.pf.api.dtos.UserDTO;
+import ar.edu.itba.pf.api.exceptions.BadRequest;
+import ar.edu.itba.pf.api.exceptions.ForbiddenException;
+import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.models.PagedContent;
+import ar.edu.itba.pf.api.models.Project;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
@@ -14,7 +18,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -35,6 +41,15 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/picture")
+    public ResponseEntity<?> uploadUserPicture(@RequestParam("image") MultipartFile image) throws IOException {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (image.isEmpty()) {
+            throw new BadRequest("Image is empty");
+        }
+        user = userService.saveProfilePicture(user, image.getBytes());
+        return ResponseEntity.ok(UserDTO.fromUser(user));
+    }
 
 
     @GetMapping("/me")
