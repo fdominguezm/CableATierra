@@ -29,7 +29,7 @@
     "email": "E-mail",
     "password": "Contraseña",
     "repeat-password": "Repita su contraseña",
-    "profilePicture":{
+    "profilePicture": {
       "title": "Subir Foto de Perfil",
       "select": "Seleccionar Imagen",
       "zoom": "Zoom",
@@ -138,7 +138,9 @@
     },
     "view": {
       "follow": "+ Seguir",
-      "following": "Siguiendo"
+      "following": "Siguiendo",
+      "like": "Me Gusta",
+      "likes": "Me Gusta"
     }
   },
   "chats": {
@@ -166,7 +168,7 @@
   "contacts": {
     "title": "Contactos"
   },
-  "leftColumn":{
+  "leftColumn": {
     "noProjects": "No hay proyectos",
     "noCollaborations": "No hay colaboraciones",
     "collaborations": "Mis colaboraciones",

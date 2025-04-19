@@ -138,7 +138,9 @@
     },
     "view": {
       "follow": "+ Follow",
-      "following": "Following"
+      "following": "Following",
+      "like": "Like",
+      "likes": "Likes"
     }
   },
   "chats": {

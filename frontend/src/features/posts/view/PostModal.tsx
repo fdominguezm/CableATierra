@@ -8,7 +8,7 @@ import User from "src/models/User"
 import ImageCarousel from "src/features/images/ImageCarousel";
 import { useTranslation } from "react-i18next";
 import { useUserService } from "src/services/useUserService";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { usePostService } from "src/services/usePostService";
 
@@ -52,7 +52,14 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
         mutationFn: async () => postService.likePost(post.id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["liked", post.id] });
+            queryClient.invalidateQueries({ queryKey: ["likes", post.id] });
         }
+    })
+
+    const { data: likes } = useQuery({
+        queryFn: async () => postService.getPostLikes(post.id),
+        queryKey: ["likes", post.id],
+        enabled: !!post.id
     })
 
     const date = new Date(post.timestamp);
@@ -218,6 +225,7 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                             }
                             </>
                         }
+                        {likes && <IconButton>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</IconButton>}
                         {isSaved !== undefined &&
                             <> {isSaved ?
                                 <IconButton

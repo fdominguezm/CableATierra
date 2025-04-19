@@ -50,6 +50,7 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
     mutationFn: async () => postService.likePost(post.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["liked", post.id] });
+      queryClient.invalidateQueries({ queryKey: ["likes", post.id] });
     }
   })
 
