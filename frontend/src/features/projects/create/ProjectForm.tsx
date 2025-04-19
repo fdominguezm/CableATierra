@@ -327,9 +327,7 @@ export default function ProjectForm() {
                 <Chip
                   key={member.id}
                   avatar={
-                    <Avatar src={"/placeholder.svg?height=40&width=40"} alt={member.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
-                      {member.name.charAt(0)}
-                    </Avatar>
+                    <Avatar src={`data:image/jpeg;base64,${member.profilePicture}`} />
                   }
                   label={member.name}
                   onDelete={() => removeMember(member.id)}
@@ -596,9 +594,7 @@ export default function ProjectForm() {
                     }}
                   >
                     <ListItemAvatar>
-                      <Avatar src={"/placeholder.svg?height=40&width=40"} alt={user.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
-                        {user.name.charAt(0)}
-                      </Avatar>
+                      <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} />
                     </ListItemAvatar>
                     <ListItemText
                       primary={user.name}

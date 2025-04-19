@@ -68,7 +68,18 @@
       "images": "Imagenes",
       "follow": "Seguir",
       "following": "Siguiendo",
-      "colaborate": "Colaborar"
+      "colaborate": "Colaborar",
+      "invitation": "Tiene una invitacion para ser miembro",
+      "invitation-btn": "Ver Invitacion"
+    },
+    "invitation": {
+      "title": "Fue invitado a formar parte del proyecto:",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "sure-yes": "Esta seguro que quiere aceptar la invitacion?",
+      "sure-no": "Esta seguro que quiere rechazar la invitacion?",
+      "yes": "Si",
+      "cancel": "Cancelar"
     },
     "create": {
       "title": "Nombre del Proyecto",

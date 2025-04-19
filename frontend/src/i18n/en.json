@@ -29,7 +29,7 @@
     "email": "E-mail",
     "password": "Password",
     "repeat-password": "Repeat your password",
-    "profilePicture":{
+    "profilePicture": {
       "title": "Upload Profile Picture",
       "select": "Select Image",
       "zoom": "Zoom",
@@ -68,7 +68,18 @@
       "images": "Images",
       "follow": "Follow",
       "following": "Following",
-      "colaborate": "Colaborate"
+      "colaborate": "Colaborate",
+      "invitation": "You have an invitation to be a member",
+      "invitation-btn": "View Invitation"
+    },
+    "invitation": {
+      "title": "You have been invited to the project:",
+      "accept": "Accept",
+      "reject": "Reject",
+      "sure-yes": "Are your sure you want to accept the invitation?",
+      "sure-no": "Are your sure you want to reject the invitation?",
+      "yes": "Yes",
+      "cancel": "Cancel"
     },
     "create": {
       "title": "Project Name",

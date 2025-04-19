@@ -21,6 +21,7 @@ import ImagePreviews from "src/features/images/ImagePreviews"
 import ProjectModal from "src/features/projects/view/ProjectModal"
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
+import ProjectInvitationModal from "src/features/projects/view/ProjectInvitationModal"
 
 
 export default function ProjectView() {
@@ -40,6 +41,11 @@ export default function ProjectView() {
 
   const handleOpenModal = () => setOpen(true);
   const handleCloseModal = () => setOpen(false);
+
+  const [openInvitation, setOpenInvitation] = useState(false);
+
+  const handleOpenInvitationModal = () => setOpenInvitation(true);
+  const handleCloseInvitationModal = () => setOpenInvitation(false);
 
   const { data: projectData, isLoading, isError } = useQuery({
     queryFn: async () => {
@@ -105,6 +111,12 @@ export default function ProjectView() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project", "following", projectData?.id] });
     }
+  })
+
+  const { data: isPendingMember } = useQuery({
+    queryFn: async () => projectService.isPendingMember(projectData!.id),
+    queryKey: ["project", "pending", projectData?.id],
+    enabled: !!projectData
   })
 
   if (isLoading) {
@@ -230,6 +242,25 @@ export default function ProjectView() {
           </Button>
         </Box>
 
+        {isPendingMember &&
+          <Box
+            sx={{
+              px: 2,
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            <Typography variant="subtitle1">
+              {t('project.view.invitation')}
+            </Typography>
+            <Button
+              onClick={handleOpenInvitationModal}
+            > {t('project.view.invitation-btn')}
+            </Button>
+          </Box>
+        }
+
       </Paper>
 
       <Box sx={{ overflowY: "auto", flexGrow: 1 }}>
@@ -248,9 +279,7 @@ export default function ProjectView() {
                 <Chip
                   key={member.id}
                   avatar={
-                    <Avatar src={"/placeholder.svg?height=40&width=40"} alt={member.name.charAt(0)} sx={{ bgcolor: "#e0e0e0" }}>
-                      {member.name.charAt(0)}
-                    </Avatar>
+                    <Avatar src={`data:image/jpeg;base64,${member.profilePicture}`} />
                   }
                   label={member.name}
                   sx={{ borderRadius: 4, color: 'black' }}
@@ -313,6 +342,7 @@ export default function ProjectView() {
 
       </Box >
       <ProjectModal images={imagePreviews} open={open} onClose={handleCloseModal} />
+      {projectData && <ProjectInvitationModal project={projectData} open={openInvitation} onClose={handleCloseInvitationModal} />}
     </>
 
   )
