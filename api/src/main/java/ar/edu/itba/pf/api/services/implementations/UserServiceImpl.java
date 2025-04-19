@@ -88,5 +88,11 @@ public class UserServiceImpl implements UserService {
     public PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize) {
         return userRepository.searchFriends(userId, name, page, pageSize);
     }
+
+
+    @Override
+    public boolean isUserFollowing(Long userId, Long followerId) {
+        return userRepository.findUserFollower(userId, followerId).isPresent();
+    }
 }
 

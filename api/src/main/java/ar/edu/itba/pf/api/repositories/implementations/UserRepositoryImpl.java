@@ -268,4 +268,13 @@ public class UserRepositoryImpl implements UserRepository {
             entityManager.merge(userFollower);
         }
     }
+
+    @Override
+    public Optional<UserFollower> findUserFollower(Long userId, Long followerId) {
+        return entityManager.createQuery(
+                "FROM UserFollower WHERE user.id = :userId AND follower.id = :followerId", UserFollower.class)
+                .setParameter("userId", userId)
+                .setParameter("followerId", followerId)
+                .getResultStream().findFirst();
+    }
 }

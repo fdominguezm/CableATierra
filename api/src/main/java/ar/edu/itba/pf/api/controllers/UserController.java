@@ -125,5 +125,11 @@ public class UserController {
         return ResponseEntity.ok(toReturn);
     }
 
+    @GetMapping("/{userId}/follow")
+    public ResponseEntity<?> isFollowing(@PathVariable @Min(1) Long userId) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(userService.isUserFollowing(userId, user.getId()));
+    }
+
 }
 

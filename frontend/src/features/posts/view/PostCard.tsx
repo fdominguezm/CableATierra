@@ -3,17 +3,36 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import Post from 'src/models/Post';
 import User from 'src/models/User';
 import ImagePreviews from 'src/features/images/ImagePreviews';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useUserService } from 'src/services/useUserService';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface PostCardProps {
   post: Post;
   user: User | undefined
   images: (string | null)[]
+  onClick: () => void
+  isFollowing: boolean | undefined
+  isSaved: boolean
+  isLiked: boolean
 }
 
-export default function PostCard({ post, user, images }: PostCardProps) {
+export default function PostCard({ post, user, images, onClick, isFollowing, isSaved, isLiked }: PostCardProps) {
 
   const theme = useTheme();
 
+  const { t } = useTranslation();
+
+  const userService = useUserService();
+  const queryClient = useQueryClient()
+
+  const followMutation = useMutation({
+    mutationFn: async () => userService.follow(user!.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["following", user?.id] });
+    }
+  })
 
   const date = new Date(post.timestamp);
   const formattedDate = date.toLocaleDateString('es-ES', {
@@ -28,18 +47,27 @@ export default function PostCard({ post, user, images }: PostCardProps) {
       <CardContent>
         {/* Header */}
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Box display="flex" alignItems="center" gap={2}>
+          <Box display="flex" alignItems="center">
             {user ?
               <>
-                {user.profilePicture ?
-                  <Avatar
-                    alt={`profile ${user.email}`}
-                    src={`data:image/jpeg;base64,${user.profilePicture}`}
-                  /> :
-                  <Avatar src="/broken-image.jpg" />
-
-                }
-                <Box>
+                <Box component={Link} to={`/profile/${user.id}`}>
+                  {user.profilePicture ?
+                    <Avatar
+                      alt={`profile ${user.email}`}
+                      src={`data:image/jpeg;base64,${user.profilePicture}`}
+                    /> :
+                    <Avatar src="/broken-image.jpg" />
+                  }
+                </Box>
+                <Box
+                  component={Link}
+                  to={`/profile/${user.id}`}
+                  sx={{
+                    textDecoration: 'none',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                  }}
+                >
                   <Typography variant="subtitle1" fontWeight="bold">
                     {user.name}
                   </Typography>
@@ -47,13 +75,30 @@ export default function PostCard({ post, user, images }: PostCardProps) {
                     {formattedDate}
                   </Typography>
                 </Box>
-                <Button
-                  size="small"
-                  sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
-                  variant="outlined"
-                >
-                  + Seguir
-                </Button>
+                {isFollowing !== undefined &&
+                  <>
+                    {!isFollowing ?
+                      <Button
+                        size="small"
+                        sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
+                        variant="outlined"
+                        onClick={() => followMutation.mutate()}
+                        disabled={followMutation.isPending}
+                      >
+                        {t('post.view.follow')}
+                      </Button>
+                      :
+                      <Button
+                        size="small"
+                        sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
+                        variant="outlined"
+                        disabled
+                      >
+                        {t('post.view.following')}
+                      </Button>
+                    }
+                  </>
+                }
               </> :
               <>
                 <Avatar src="/broken-image.jpg" />
@@ -65,37 +110,48 @@ export default function PostCard({ post, user, images }: PostCardProps) {
                     {formattedDate}
                   </Typography>
                 </Box>
-                <Button
-                  size="small"
-                  sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
-                  variant="outlined"
-                >
-                  + Seguir
-                </Button>
               </>
             }
 
           </Box>
-          <Typography color="orange.600" fontWeight="bold">
-            {post.projectTitle}
+          <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            sx={{
+              border: '2px solid',
+              borderColor: 'primary.main',
+              borderRadius: '999px',
+              textDecoration: 'none',
+              color: 'inherit',
+              cursor: 'pointer',
+            }}
+            p={1}
+            component={Link}
+            to={`/project/${post.projectId}`}
+          >
+            <Typography fontWeight="bold">
+              {post.projectTitle}
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box onClick={onClick} sx={{ cursor: 'pointer' }}>
+          {/* Title */}
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            {post.title}
           </Typography>
+
+          {/* Content */}
+          <Typography variant="body1" color="text.primary" gutterBottom>
+            {post.content}
+          </Typography>
+
+          {/* Images */}
+          <Box display="flex">
+            <ImagePreviews images={images} />
+          </Box>
         </Box>
-
-        {/* Title */}
-        <Typography variant="h6" fontWeight="bold" gutterBottom>
-          {post.title}
-        </Typography>
-
-        {/* Content */}
-        <Typography variant="body1" color="text.primary" gutterBottom>
-          {post.content}
-        </Typography>
-
-        {/* Images */}
-        <Box display="flex">
-          <ImagePreviews images={images}/>
-        </Box>
-
         {/* Bookmark icon */}
         < Box mt={2} display="flex" justifyContent="flex-end" >
           <IconButton>

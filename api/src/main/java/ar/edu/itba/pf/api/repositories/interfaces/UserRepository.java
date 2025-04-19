@@ -1,9 +1,6 @@
 package ar.edu.itba.pf.api.repositories.interfaces;
 
-import ar.edu.itba.pf.api.models.PagedContent;
-import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.models.Project;
-import ar.edu.itba.pf.api.models.Post;
+import ar.edu.itba.pf.api.models.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +19,6 @@ public interface UserRepository {
     PagedContent<User> getFriends(Long userId, int page, int pageSize);
     PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize);
     void followUser(User user, User follower);
+
+    Optional<UserFollower> findUserFollower(Long userId, Long followerId);
 }

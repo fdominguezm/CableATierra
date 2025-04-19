@@ -1,6 +1,6 @@
-import { Box } from '@mui/material';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useAuth } from 'src/contexts/AuthContext';
 import PostCard from 'src/features/posts/view/PostCard';
 import PostModal from 'src/features/posts/view/PostModal';
 import Post from 'src/models/Post';
@@ -18,6 +18,8 @@ export default function PostView({ post }: PostViewProps) {
     const postService = usePostService();
     const imageService = useImageService();
 
+    const { user } = useAuth();
+
     const [open, setOpen] = useState(false);
 
     const handleOpenModal = () => setOpen(true);
@@ -29,6 +31,12 @@ export default function PostView({ post }: PostViewProps) {
         },
         queryKey: ["user", post.userId],
         enabled: !!post.userId
+    })
+
+    const { data: isFollowing } = useQuery({
+        queryFn: async () => await userService.isFollowing(userData!.id),
+        queryKey: ["following", userData?.id],
+        enabled: !!userData && !!user && userData.id != user.id
     })
 
     const { data: imagesData } = useQuery({
@@ -56,19 +64,24 @@ export default function PostView({ post }: PostViewProps) {
 
     return (
         <>
-            <Box onClick={handleOpenModal} sx={{ cursor: 'pointer' }}>
-                <PostCard
-                    post={post}
-                    user={userData}
-                    images={imagePreviews}
-                />
-            </Box>
+            <PostCard
+                post={post}
+                user={userData}
+                images={imagePreviews}
+                onClick={handleOpenModal}
+                isFollowing={isFollowing}
+                isSaved={false}
+                isLiked={false}
+            />
             <PostModal
                 post={post}
                 user={userData}
                 images={imagePreviews}
                 open={open}
                 onClose={handleCloseModal}
+                isFollowing={isFollowing}
+                isSaved={false}
+                isLiked={false}
             />
         </>
     )

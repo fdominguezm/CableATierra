@@ -135,6 +135,10 @@
           "unsupported": "Unsupported file format (JPEG, JPG, PNG)"
         }
       }
+    },
+    "view": {
+      "follow": "+ Follow",
+      "following": "Following"
     }
   },
   "chats": {

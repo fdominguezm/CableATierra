@@ -22,5 +22,8 @@ public interface UserService {
     PagedContent<User> searchFollowing(Long userId, String name, int page, int pageSize);
     PagedContent<User> getFriends(Long userId, int page, int pageSize);
     PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize);
+
+    // Checkers
+    boolean isUserFollowing(Long userId, Long followerId);
 }
 

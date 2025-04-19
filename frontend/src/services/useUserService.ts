@@ -52,6 +52,10 @@ export function useUserService() {
         await api.post("/users/" + id + "/follow")
     }
 
+    const isFollowing = async (userId: number): Promise<boolean> => {
+        return (await api.get("/users/" + userId + "/follow")).data
+    }
+
     return {
         getUserMe,
         getUserByEmail,
@@ -63,7 +67,8 @@ export function useUserService() {
         searchFollowing,
         getFriends,
         searchFriends,
-        follow
+        follow,
+        isFollowing
     }
 
 }
