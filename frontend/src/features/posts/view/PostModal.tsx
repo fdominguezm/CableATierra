@@ -133,7 +133,10 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                                         {!isFollowing ?
                                             <Button
                                                 size="small"
-                                                sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
+                                                sx={{
+                                                    ml: 1,
+                                                    borderRadius: 2
+                                                }}
                                                 variant="outlined"
                                                 onClick={() => followMutation.mutate()}
                                                 disabled={followMutation.isPending}
@@ -143,9 +146,12 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                                             :
                                             <Button
                                                 size="small"
-                                                sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
-                                                variant="outlined"
-                                                disabled
+                                                sx={{
+                                                    ml: 1,
+                                                    backgroundColor: theme.palette.primary.main,
+                                                    color: theme.palette.primary.contrastText,
+                                                    borderRadius: 2
+                                                }}
                                             >
                                                 {t('post.view.following')}
                                             </Button>
@@ -170,7 +176,9 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                     <Typography variant="h6" fontWeight="bold" gutterBottom>
                         {post.title}
                     </Typography>
-                    <ImageCarousel images={images} />
+                    <Box sx={{ width: '100%', height:'80%', maxHeight:'80%'}} >
+                        <ImageCarousel images={images} />
+                    </Box>
                 </Box>
                 <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
                 <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>

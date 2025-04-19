@@ -100,7 +100,10 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
                     {!isFollowing ?
                       <Button
                         size="small"
-                        sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
+                        sx={{ 
+                          ml: 1, 
+                          borderRadius: 2
+                        }}
                         variant="outlined"
                         onClick={() => followMutation.mutate()}
                         disabled={followMutation.isPending}
@@ -110,9 +113,11 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
                       :
                       <Button
                         size="small"
-                        sx={{ ml: 1, color: 'orange.600', borderColor: 'orange.300' }}
-                        variant="outlined"
-                        disabled
+                        sx={{ ml: 1, 
+                          backgroundColor: theme.palette.primary.main, 
+                          color: theme.palette.primary.contrastText,
+                          borderRadius: 2
+                        }}
                       >
                         {t('post.view.following')}
                       </Button>
