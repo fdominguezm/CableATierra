@@ -115,6 +115,14 @@ export function useProjectService() {
     }
 
 
+    const isPendingMember = async (projectId: number): Promise<boolean> => {
+        return (await api.get("/projects/pending/" + projectId)).data
+    }
+
+    const isProjectFollower = async (projectId: number): Promise<boolean> => {
+        return (await api.get("/projects/following/" + projectId)).data
+    }
+
 
     return {
         createProject,
@@ -136,5 +144,8 @@ export function useProjectService() {
         getUserPendingProjects,
         getUserMemberProjects,
         getUserFollowingProjects,
+
+        isPendingMember,
+        isProjectFollower,
     }
 }

@@ -189,5 +189,19 @@ public class ProjectController {
         return ResponseEntity.ok(toReturn);
     }
 
+
+
+    @GetMapping("/pending/{projectId}")
+    public ResponseEntity<?> isPendingMember(@PathVariable Long projectId) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(projectService.isProjectPendingMember(projectId, user.getId()));
+    }
+
+    @GetMapping("/following/{projectId}")
+    public ResponseEntity<?> isFollowingProject(@PathVariable Long projectId) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(projectService.isProjectFollower(projectId, user.getId()));
+    }
+
 }
 

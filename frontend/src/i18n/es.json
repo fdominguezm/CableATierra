@@ -65,7 +65,10 @@
     "view": {
       "members": "Miembros",
       "amounts": "Montos",
-      "images": "Imagenes"
+      "images": "Imagenes",
+      "follow": "Seguir",
+      "following": "Siguiendo",
+      "colaborate": "Colaborar"
     },
     "create": {
       "title": "Nombre del Proyecto",

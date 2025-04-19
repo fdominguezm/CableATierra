@@ -22,4 +22,8 @@ public interface ProjectRepository {
     PagedContent<Project> getUserMemberProjects(User user, ProjectMemberRole role, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
 
+
+
+    Optional<ProjectFollower> findProjectFollower(Long projectId, Long userId);
+
 }

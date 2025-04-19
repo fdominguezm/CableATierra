@@ -103,12 +103,6 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.save(projectFollower);
     }
 
-    @Override
-    public boolean isProjectMember(Project project, User user) {
-        Optional<ProjectMember> getProjectMember = projectRepository.getProjectMember(project.getId(), user.getId());
-        return getProjectMember.isPresent() && getProjectMember.get().getRole().equals(ProjectMemberRole.MEMBER);
-    }
-
 
     @Override
     public Optional<Project> getProjectById(Long projectId) {
@@ -158,6 +152,25 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize) {
         return projectRepository.getUserFollowerProjects(user, page, pageSize);
+    }
+
+
+
+    @Override
+    public boolean isProjectMember(Project project, User user) {
+        Optional<ProjectMember> getProjectMember = projectRepository.getProjectMember(project.getId(), user.getId());
+        return getProjectMember.isPresent() && getProjectMember.get().getRole().equals(ProjectMemberRole.MEMBER);
+    }
+
+    @Override
+    public boolean isProjectFollower(Long projectId, Long userId) {
+        return projectRepository.findProjectFollower(projectId, userId).isPresent();
+    }
+
+    @Override
+    public boolean isProjectPendingMember(Long projectId, Long userId) {
+        Optional<ProjectMember> projectMember = projectRepository.getProjectMember(projectId, userId);
+        return projectMember.isPresent() && projectMember.get().getRole().equals(ProjectMemberRole.PENDING);
     }
 }
 

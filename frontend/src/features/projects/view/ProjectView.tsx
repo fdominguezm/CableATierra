@@ -2,13 +2,15 @@ import { useEffect, useState } from "react"
 import {
   Avatar,
   Box,
+  Button,
   Chip,
   Paper,
-  Typography
+  Typography,
+  useTheme
 } from "@mui/material"
 import ProgressBar from "src/features/projects/view/ProjectProgressBar"
 import { useParams } from "react-router-dom"
-import { useQueries, useQuery } from "@tanstack/react-query"
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useProjectService } from "src/services/useProjectService"
 import LoadingComponent from "src/components/LoadingComponent"
 import ErrorComponent from "src/components/ErrorComponent"
@@ -17,12 +19,16 @@ import ProjectPosts from "src/features/projects/view/ProjectPosts"
 import { useImageService } from "src/services/useImageService"
 import ImagePreviews from "src/features/images/ImagePreviews"
 import ProjectModal from "src/features/projects/view/ProjectModal"
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 
 
 export default function ProjectView() {
 
   const projectService = useProjectService();
   const imageService = useImageService();
+  const theme = useTheme();
+  const queryClient = useQueryClient();
 
   const { t } = useTranslation();
 
@@ -88,6 +94,19 @@ export default function ProjectView() {
     return null;
   });
 
+  const { data: isFollowing } = useQuery({
+    queryFn: async () => projectService.isProjectFollower(projectData!.id),
+    queryKey: ["project", "following", projectData?.id],
+    enabled: !!projectData
+  })
+
+  const followMutation = useMutation({
+    mutationFn: async () => projectService.followProject(projectData!.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project", "following", projectData?.id] });
+    }
+  })
+
   if (isLoading) {
     return <LoadingComponent />
   }
@@ -136,25 +155,80 @@ export default function ProjectView() {
 
         <Box
           sx={{
+            px: 2,
             mt: 2,
-            ml: 2,
             width: "100%",
             display: "flex",
             alignItems: "center",
             position: "relative",
+            justifyContent: "space-between",
           }}
         >
-          <Typography sx={{ ml: 2 }}>
+          <Typography>
             {projectData?.title}
           </Typography>
+          {isFollowing !== undefined &&
+            <>
+              {!isFollowing ?
+                <Button
+                  size="small"
+                  sx={{
+                    borderRadius: 2
+                  }}
+                  variant="outlined"
+                  onClick={() => followMutation.mutate()}
+                  disabled={followMutation.isPending}
+                >
+                  <PersonAddIcon />
+                  {t('project.view.follow')}
+                </Button>
+                :
+                <Button
+                  size="small"
+                  sx={{
+                    backgroundColor: theme.palette.primary.main,
+                    color: theme.palette.primary.contrastText,
+                    borderRadius: 2
+                  }}
+                >
+                  {t('project.view.following')}
+                </Button>
+              }
+            </>
+          }
         </Box>
 
-        {/* Progress Bar */}
-        <ProgressBar
-          currentAmount={100}
-          minAmount={projectData!.minAmount}
-          maxAmount={projectData!.maxAmount}
-        />
+        <Box
+          sx={{
+            p: 2,
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            position: "relative",
+            justifyContent: "space-between",
+          }}
+        >
+          {/* Progress Bar */}
+          <Box width='80%'>
+            <ProgressBar
+              currentAmount={100}
+              minAmount={projectData!.minAmount}
+              maxAmount={projectData!.maxAmount}
+            />
+          </Box>
+          <Button
+            size="small"
+            sx={{
+              ml: 2,
+              backgroundColor: theme.palette.primary.main,
+              color: theme.palette.primary.contrastText,
+              borderRadius: 2
+            }}
+          >
+            <VolunteerActivismIcon />
+            {t('project.view.colaborate')}
+          </Button>
+        </Box>
 
       </Paper>
 

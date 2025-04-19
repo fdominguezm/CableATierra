@@ -65,7 +65,10 @@
     "view": {
       "members": "Members",
       "amounts": "Amounts",
-      "images": "Images"
+      "images": "Images",
+      "follow": "Follow",
+      "following": "Following",
+      "colaborate": "Colaborate"
     },
     "create": {
       "title": "Project Name",

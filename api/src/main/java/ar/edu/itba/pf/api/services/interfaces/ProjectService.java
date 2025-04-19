@@ -34,5 +34,10 @@ public interface ProjectService {
     PagedContent<Project> getUserMemberProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserPendingProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
+
+
+    // Checkers
+    boolean isProjectFollower(Long projectId, Long userId);
+    boolean isProjectPendingMember(Long projectId, Long userId);
 }
 

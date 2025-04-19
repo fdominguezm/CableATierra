@@ -48,7 +48,6 @@ export default function ProgressBar({ currentAmount, minAmount, maxAmount }: Pro
     return (
         <Box
             sx={{
-                p: 2,
                 width: "100%",
                 display: "flex",
                 alignItems: "center",

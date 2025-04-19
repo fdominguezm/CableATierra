@@ -224,58 +224,15 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
-//    @Override
-//    public void addMemberToProject(Project project, User member) {
-//        Optional<ProjectMember> aux = entityManager.createQuery(
-//                "FROM ProjectMember WHERE project.id = :projectId AND user.id = :userId", ProjectMember.class)
-//                .setParameter("projectId", project.getId())
-//                .setParameter("userId", member.getId())
-//                .getResultStream().findFirst();
-//
-//        if (aux.isEmpty()) {
-//            ProjectMember projectMember = new ProjectMember();
-//            projectMember.setProject(project);
-//            projectMember.setUser(member);
-//            projectMember.setRole(ProjectMemberRole.PENDING);
-//            entityManager.merge(projectMember);
-//        }
-//    }
-//
-//    @Override
-//    public boolean updateProjectMember(Long projectId, Long userId, ProjectMemberRole role) {
-//        Optional<ProjectMember> projectMember = entityManager.createQuery(
-//                "FROM ProjectMember WHERE project.id = :projectId AND user.id = :userId", ProjectMember.class)
-//                .setParameter("projectId", projectId)
-//                .setParameter("userId", userId)
-//                .getResultStream().findFirst();
-//
-//        if (projectMember.isEmpty() || projectMember.get().getRole() != ProjectMemberRole.PENDING) {
-//            return false;
-//        }
-//
-//        projectMember.get().setRole(role);
-//        entityManager.merge(projectMember.get());
-//        return true;
-//    }
-//
-//    @Override
-//    public void followProject(Project project, User user) {
-//        Optional<ProjectFollower> aux = entityManager.createQuery(
-//                        "FROM ProjectFollower WHERE project.id = :projectId AND user.id = :userId", ProjectFollower.class)
-//                .setParameter("projectId", project.getId())
-//                .setParameter("userId", user.getId())
-//                .getResultStream().findFirst();
-//
-//        if (aux.isEmpty()) {
-//            ProjectFollower projectFollower = new ProjectFollower();
-//            projectFollower.setProject(project);
-//            projectFollower.setUser(user);
-//            entityManager.merge(projectFollower);
-//        }
-//    }
-//
-//    @Override
-//    public void saveProjectImage(ProjectImage projectImage) {
-//        entityManager.merge(projectImage);
-//    }
+
+
+
+    @Override
+    public Optional<ProjectFollower> findProjectFollower(Long projectId, Long userId) {
+        return entityManager.createQuery(
+                "FROM ProjectFollower WHERE project.id = :projectId AND user.id = :userId", ProjectFollower.class)
+                .setParameter("projectId", projectId)
+                .setParameter("userId", userId)
+                .getResultStream().findFirst();
+    }
 }
