@@ -5,6 +5,7 @@ import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
+import ar.edu.itba.pf.api.forms.PaymentForm;
 import ar.edu.itba.pf.api.forms.ProjectForm;
 import ar.edu.itba.pf.api.forms.ProjectMembersForm;
 import ar.edu.itba.pf.api.models.*;
@@ -110,6 +111,15 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{projectId}/payments")
+    public ResponseEntity<?> addProjectPayment(@PathVariable @Min(1) Long projectId,
+                                               @RequestBody @Valid PaymentForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        projectService.addPayment(project, user, paymentForm.getAmount());
+        return ResponseEntity.ok().build();
+    }
+
 
 
 
@@ -187,6 +197,12 @@ public class ProjectController {
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
         PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);
+    }
+
+    @GetMapping("/{projectId}/payments")
+    public ResponseEntity<?> getPayments(@PathVariable @Min(1) Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        return ResponseEntity.ok(projectService.getProjectPayments(project));
     }
 
 

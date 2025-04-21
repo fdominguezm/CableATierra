@@ -22,6 +22,7 @@ import ProjectModal from "src/features/projects/view/ProjectModal"
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 import ProjectInvitationModal from "src/features/projects/view/ProjectInvitationModal"
+import ProjectPaymentModal from "src/features/projects/view/ProjectPaymentModal"
 
 
 export default function ProjectView() {
@@ -46,6 +47,11 @@ export default function ProjectView() {
 
   const handleOpenInvitationModal = () => setOpenInvitation(true);
   const handleCloseInvitationModal = () => setOpenInvitation(false);
+
+  const [openPayment, setOpenPayment] = useState(false);
+
+  const handleOpenPaymentModal = () => setOpenPayment(true);
+  const handleClosePaymentModal = () => setOpenPayment(false);
 
   const { data: projectData, isLoading, isError } = useQuery({
     queryFn: async () => {
@@ -116,6 +122,12 @@ export default function ProjectView() {
   const { data: isPendingMember } = useQuery({
     queryFn: async () => projectService.isPendingMember(projectData!.id),
     queryKey: ["project", "pending", projectData?.id],
+    enabled: !!projectData
+  })
+
+  const { data: projectPayment } = useQuery({
+    queryFn: async () => projectService.getProjectPayments(projectData!.id),
+    queryKey: ["project", "payment", projectData?.id],
     enabled: !!projectData
   })
 
@@ -222,11 +234,13 @@ export default function ProjectView() {
         >
           {/* Progress Bar */}
           <Box width='80%'>
-            <ProgressBar
-              currentAmount={100}
-              minAmount={projectData!.minAmount}
-              maxAmount={projectData!.maxAmount}
-            />
+            {projectPayment &&
+              <ProgressBar
+                currentAmount={projectPayment}
+                minAmount={projectData!.minAmount}
+                maxAmount={projectData!.maxAmount}
+              />
+            }
           </Box>
           <Button
             size="small"
@@ -236,6 +250,7 @@ export default function ProjectView() {
               color: theme.palette.primary.contrastText,
               borderRadius: 2
             }}
+            onClick={handleOpenPaymentModal}
           >
             <VolunteerActivismIcon />
             {t('project.view.colaborate')}
@@ -343,6 +358,7 @@ export default function ProjectView() {
       </Box >
       <ProjectModal images={imagePreviews} open={open} onClose={handleCloseModal} />
       {projectData && <ProjectInvitationModal project={projectData} open={openInvitation} onClose={handleCloseInvitationModal} />}
+      {projectData && <ProjectPaymentModal project={projectData} open={openPayment} onClose={handleClosePaymentModal} />}
     </>
 
   )

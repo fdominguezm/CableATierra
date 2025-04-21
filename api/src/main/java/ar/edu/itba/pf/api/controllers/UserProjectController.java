@@ -51,4 +51,12 @@ public class UserProjectController {
         PagedContent<Project> projects = projectService.getUserPendingProjects(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
         return ResponseEntity.ok(projects);
     }
+
+    @GetMapping("/collaborations")
+    public ResponseEntity<?> getCollaborations (@PathVariable @Min(1) Long userId,
+                                                @Valid @ModelAttribute PageForm pageForm) {
+        User user = userService.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        PagedContent<Project> projects = projectService.getUserCollaborations(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(projects);
+    }
 }

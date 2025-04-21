@@ -10,6 +10,7 @@ public interface ProjectRepository {
     ProjectMember save(ProjectMember projectMember);
     ProjectFollower save(ProjectFollower projectFollower);
     ProjectImage save(ProjectImage projectImage);
+    Payment save(Payment payment);
 
     Optional<ProjectMember> getProjectMember(Long projectId, Long userId);
     Optional<Project> getProjectById(Long projectId);
@@ -21,6 +22,9 @@ public interface ProjectRepository {
 
     PagedContent<Project> getUserMemberProjects(User user, ProjectMemberRole role, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
+    PagedContent<Project> getUserCollaborations(User user, int page, int pageSize);
+
+    Long getProjectPayments (Project project);
 
 
 

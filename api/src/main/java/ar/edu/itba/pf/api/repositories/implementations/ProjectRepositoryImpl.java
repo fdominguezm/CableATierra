@@ -40,6 +40,13 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     }
 
     @Override
+    public Payment save(Payment payment) {
+        return entityManager.merge(payment);
+    }
+
+
+
+    @Override
     public Optional<ProjectMember> getProjectMember(Long projectId, Long userId) {
         return entityManager.createQuery("FROM ProjectMember WHERE project.id = :projectId AND user.id = :userId", ProjectMember.class)
                 .setParameter("projectId", projectId)
@@ -224,6 +231,47 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
+    @Override
+    public PagedContent<Project> getUserCollaborations(User user, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM project_payments WHERE user_id = :userId";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT project_id FROM project_payments WHERE user_id = :userId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Project> query = entityManager.createQuery("FROM Project WHERE id IN :ids", Project.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+
+    @Override
+    public Long getProjectPayments(Project project) {
+        String str = "SELECT SUM(amount) FROM project_payments WHERE project_id = :projectId";
+        Query sumQuery = entityManager.createNativeQuery(str);
+        sumQuery.setParameter("projectId", project.getId());
+        Object amount = sumQuery.getSingleResult();
+        if (amount == null) {
+            return 0L;
+        }
+        return ((Number) sumQuery.getSingleResult()).longValue();
+    }
 
 
 

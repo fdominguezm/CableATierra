@@ -16,6 +16,7 @@ public interface ProjectService {
     boolean acceptProjectMember(Long projectId, Long userId);
     boolean rejectProjectMember(Long projectId, Long userId);
     void followProject(Project project, User user);
+    void addPayment(Project project, User user, Long amount);
 
 
     boolean isProjectMember(Project project, User user);
@@ -34,6 +35,9 @@ public interface ProjectService {
     PagedContent<Project> getUserMemberProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserPendingProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
+    PagedContent<Project> getUserCollaborations(User user, int page, int pageSize);
+
+    Long getProjectPayments (Project project);
 
 
     // Checkers

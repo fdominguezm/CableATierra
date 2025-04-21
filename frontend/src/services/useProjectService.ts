@@ -67,6 +67,11 @@ export function useProjectService() {
         await api.post("/projects/" + id + "/follow")
     }
 
+    const addPayment = async (id: number, amount: number): Promise<void> => {
+        await api.post("/projects/" + id + "/payments", {
+            amount: amount
+        })
+    }
 
 
 
@@ -99,6 +104,10 @@ export function useProjectService() {
         return (await api.get("/projects/" + id + "/followers" + getPaging(true, page, pageSize))).data
     }
 
+    const getProjectPayments = async (id: number): Promise<number> => {
+        return (await api.get("/projects/" + id + "/payments")).data
+    }
+
 
 
 
@@ -112,6 +121,10 @@ export function useProjectService() {
 
     const getUserFollowingProjects = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
         return (await api.get("/users/" + userId + "/projects/following" + getPaging(true, page, pageSize))).data
+    }
+
+    const getUserCollaborationsProjects = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
+        return (await api.get("/users/" + userId + "/projects/collaborations" + getPaging(true, page, pageSize))).data
     }
 
 
@@ -132,6 +145,7 @@ export function useProjectService() {
         acceptProjectMember,
         rejectProjectMember,
         followProject,
+        addPayment,
 
         getProject,
         getProjects,
@@ -140,10 +154,12 @@ export function useProjectService() {
         getProjectPendingMembers,
         getProjectRejectedMembers,
         getProjectFollowers,
+        getProjectPayments,
 
         getUserPendingProjects,
         getUserMemberProjects,
         getUserFollowingProjects,
+        getUserCollaborationsProjects,
 
         isPendingMember,
         isProjectFollower,

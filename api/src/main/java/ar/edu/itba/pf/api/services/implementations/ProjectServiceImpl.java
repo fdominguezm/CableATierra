@@ -103,6 +103,16 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.save(projectFollower);
     }
 
+    @Override
+    public void addPayment(Project project, User user, Long amount) {
+        Payment payment = new Payment();
+        payment.setProject(project);
+        payment.setUser(user);
+        payment.setAmount(amount);
+        payment.setState(PaymentStatus.PENDING);
+        projectRepository.save(payment);
+    }
+
 
     @Override
     public Optional<Project> getProjectById(Long projectId) {
@@ -153,6 +163,19 @@ public class ProjectServiceImpl implements ProjectService {
     public PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize) {
         return projectRepository.getUserFollowerProjects(user, page, pageSize);
     }
+
+    @Override
+    public PagedContent<Project> getUserCollaborations(User user, int page, int pageSize) {
+        return projectRepository.getUserCollaborations(user, page, pageSize);
+    }
+
+
+
+    @Override
+    public Long getProjectPayments(Project project) {
+        return projectRepository.getProjectPayments(project);
+    }
+
 
 
 
