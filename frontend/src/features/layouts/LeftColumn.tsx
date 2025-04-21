@@ -62,7 +62,7 @@ export default function LeftColumn() {
 
   const { data: projects, isLoading: isProjectsLoading, isError: isProjectError, } = useQuery({
     queryFn: () =>
-      projectService.getProjects(projectsPage),
+      projectService.getUserMemberProjects(user!.id, projectsPage),
     queryKey: ["projects", projectsPage],
     enabled: !!user,
   });

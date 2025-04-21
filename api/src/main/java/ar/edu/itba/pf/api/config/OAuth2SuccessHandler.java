@@ -50,23 +50,23 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         User user = existingUser.orElseGet(() -> {
             String pictureUrl = attributes.getOrDefault("picture", "").toString();
             byte[] profilePictureBytes = null;
-            try (HttpClient httpClient = HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(5))
-                    .build()) {
+
+            try {
+                HttpClient httpClient = HttpClient.newBuilder()
+                        .connectTimeout(Duration.ofSeconds(5))
+                        .build();
                 HttpRequest requestPic = HttpRequest.newBuilder()
                         .uri(URI.create(pictureUrl))
                         .GET()
                         .build();
-
-                try {
-                    HttpResponse<byte[]> responsePic = httpClient.send(requestPic, HttpResponse.BodyHandlers.ofByteArray());
-                    if (responsePic.statusCode() == 200) {
-                        profilePictureBytes = responsePic.body();
-                    }
-                } catch (IOException | InterruptedException e) {
-                    log.error("Error fetching profile picture from {}", pictureUrl);
+                HttpResponse<byte[]> responsePic = httpClient.send(requestPic, HttpResponse.BodyHandlers.ofByteArray());
+                if (responsePic.statusCode() == 200) {
+                    profilePictureBytes = responsePic.body();
                 }
+            } catch (IOException | InterruptedException e) {
+                log.error("Error fetching profile picture from {}", pictureUrl);
             }
+
 
             User newUser = new User();
             newUser.setEmail(email);
