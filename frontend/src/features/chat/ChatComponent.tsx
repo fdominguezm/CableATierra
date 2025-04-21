@@ -173,7 +173,7 @@ const ChatComponent = () => {
   }
 
   if (isUserError || isFriendsError) {
-    return <ErrorComponent message={t("error")} goBackTo={"/"} />;
+    return <ErrorComponent message={t("error.message")} goBackTo={"/"} />;
   }
 
   return (
