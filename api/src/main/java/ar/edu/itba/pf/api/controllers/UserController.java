@@ -3,24 +3,28 @@ package ar.edu.itba.pf.api.controllers;
 
 import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
-import ar.edu.itba.pf.api.exceptions.ForbiddenException;
-import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
+import ar.edu.itba.pf.api.forms.UserEditForm;
 import ar.edu.itba.pf.api.models.PagedContent;
-import ar.edu.itba.pf.api.models.Project;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 
 @RestController
@@ -29,6 +33,34 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final AuthenticationManager authenticationManager;
+    private final PasswordEncoder passwordEncoder;
+
+
+    @PutMapping("/me")
+    public ResponseEntity<?> editUser(@RequestBody @Valid UserEditForm editForm) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if ("local".equals(user.getProvider())) {
+            if (!passwordEncoder.matches(editForm.password, user.getPassword())){
+                throw new BadRequest("Incorrect password");
+            }
+        }
+        String encodedPassword = editForm.getNewPassword() != null
+                ? passwordEncoder.encode(editForm.getNewPassword())
+                : user.getPassword();
+
+        user = userService.editUser(user, editForm.getName(), encodedPassword);
+
+        Collection<GrantedAuthority> authorities = new HashSet<>();
+        UsernamePasswordAuthenticationToken authToken =
+                new UsernamePasswordAuthenticationToken(user, null, authorities);
+
+        SecurityContextHolder.getContext().setAuthentication(authToken);
+
+        return ResponseEntity.ok(UserDTO.fromUser(user));
+
+    }
 
     @PostMapping("/{userId}/follow")
     public ResponseEntity<?> followUser(@PathVariable Long userId) {

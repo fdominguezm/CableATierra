@@ -2,6 +2,7 @@ package ar.edu.itba.pf.api.services.interfaces;
 
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
+
 import java.util.Optional;
 
 public interface UserService {
@@ -10,6 +11,7 @@ public interface UserService {
     User save(User user);
     void followUser(Long userId, Long followerId);
     User saveProfilePicture(User user, byte[] image);
+    User editUser(User user, String name, String password) ;
 
     // Getters
     boolean emailExists(String email);

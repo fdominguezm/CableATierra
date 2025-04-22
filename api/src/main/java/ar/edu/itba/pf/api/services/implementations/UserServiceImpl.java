@@ -36,7 +36,16 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(user);
     }
 
+    @Override
+    public User editUser(User user, String name, String password)  {
+        user.setName(name);
 
+        if(password != null){
+            user.setPassword(password);
+        }
+
+        return userRepository.save(user);
+    }
 
 
     @Override

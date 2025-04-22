@@ -53,6 +53,8 @@ export default function LeftColumn() {
   const projectService = useProjectService();
   const [projectsPage, setProjectsPage] = useState(1);
   const [projectsTotalPages, setProjectsTotalPages] = useState(1);
+  const [collaborationsPage, setCollaborationsPage] = useState(1);
+  const [collaborationsTotalPages, setCollaborationsTotalPages] = useState(1);
 
   const handleOpenPostModal = () => setOpenPostModal(true);
   const handleClosePostModal = () => setOpenPostModal(false);
@@ -73,11 +75,24 @@ export default function LeftColumn() {
     }
   }, [projects]);
 
-  if (isProjectsLoading) {
+  const { data: collaborations, isLoading: isCollaborationsLoading, isError: isCollaborationsError, } = useQuery({
+    queryFn: () =>
+      projectService.getUserCollaborationsProjects(user!.id, collaborationsPage),
+    queryKey: ["collaborations", collaborationsPage],
+    enabled: !!user,
+  });
+
+  useEffect(() => {
+    if (collaborations) {
+      setCollaborationsTotalPages(collaborations.totalPages);
+    }
+  }, [collaborations]);
+
+  if (isProjectsLoading || isCollaborationsLoading) {
     return <LoadingComponent message={t("loading")} />;
   }
 
-  if (isProjectError) {
+  if (isProjectError || isCollaborationsError) {
     return <ErrorComponent message={t("error")} goBackTo={"/"} />;
   }
 
@@ -214,7 +229,14 @@ export default function LeftColumn() {
               <ListItemText primary={t("leftColumn.collaborations")} />
               {openCollabs ? <ExpandLess /> : <ExpandMore />}
             </ListItemButton>
-            {/* <Collapse in={openCollabs} timeout="auto" unmountOnExit>
+            <Collapse in={openCollabs} timeout="auto" unmountOnExit>
+              <Divider
+                sx={{
+                  my: 2,
+                  borderColor: theme.palette.primary.main,
+                  boxShadow: theme.shadows[1], // o shadows[2] o shadows[3] si querés más intensidad
+                }}
+              />
               <Box
                 sx={{
                   maxHeight: 200,
@@ -226,18 +248,12 @@ export default function LeftColumn() {
                   {collaborations?.content.length ? (
                     collaborations?.content.map((p) => (
                       <Box key={p.id}>
-                        <ListItemButton sx={{ pl: 4, py: 0.5 }}>
+                        <ListItemButton sx={{ pl: 4, py: 0.5 }} onClick={() => navigate("/project/" + p.id)}>
                           <ListItemText
                             primaryTypographyProps={{ fontSize: 13 }}
                             primary={p.title}
                           />
                         </ListItemButton>
-                        <Divider
-                          sx={{
-                            my: 1,
-                            borderColor: theme.palette.primary.main,
-                          }}
-                        />
                       </Box>
                     ))
                   ) : (
@@ -260,7 +276,7 @@ export default function LeftColumn() {
                   />
                 </Box>
               )}
-            </Collapse> */}
+            </Collapse>
 
             {/* Guardados */}
             <ListItemButton onClick={() => navigate("/saved")}>

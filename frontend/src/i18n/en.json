@@ -190,5 +190,33 @@
     "saved": "Saved",
     "post": "Post",
     "filter": "Filter by"
+  },
+  "profile": {
+    "followers": "Followers",
+    "following": "Following",
+    "edit": "Edit",
+    "projects": {
+      "title": "Projects",
+      "noProjects": "No projects yet"
+    },
+    "collaborations": {
+      "title": "Collaborations",
+      "noCollaborations": "No collaborations yet"
+    },
+    "posts": {
+      "title": "Posts",
+      "noPosts": "No posts yet"
+    },
+    "editProfile": "Edit Profile",
+    "changePicture": "Change Picture",
+    "name": "Name",
+    "email": "Email",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "repeatNewPassword": "Repeat New Password"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

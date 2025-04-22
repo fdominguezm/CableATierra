@@ -11,6 +11,7 @@ public class UserDTO {
     private String name;
     private String email;
     private byte[] profilePicture;
+    private String provider;
 
     public static UserDTO fromUser(User user){
         UserDTO userDTO = new UserDTO();
@@ -19,6 +20,7 @@ public class UserDTO {
         userDTO.setEmail(user.getEmail());
         userDTO.setName(user.getName());
         userDTO.setProfilePicture(user.getProfilePicture());
+        userDTO.setProvider(user.getProvider());
 
         return userDTO;
     }

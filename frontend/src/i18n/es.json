@@ -190,5 +190,33 @@
     "saved": "Guardados",
     "post": "Publicar",
     "filter": "Filtrar por"
+  },
+  "profile": {
+    "followers": "Seguidores",
+    "following": "Siguiendo",
+    "edit": "Editar",
+    "projects": {
+      "title": "Proyectos",
+      "noProjects": "No hay proyectos"
+    },
+    "collaborations": {
+      "title": "Colaboraciones",
+      "noCollaborations": "No hay colaboraciones"
+    },
+    "posts": {
+      "title": "Publicaciones",
+      "noPosts": "No hay publicaciones"
+    },
+    "editProfile": "Editar perfil",
+    "changePicture": "Cambiar foto",
+    "name": "Nombre",
+    "email": "Email",
+    "currentPassword": "Contraseña actual",
+    "newPassword": "Nueva contraseña",
+    "repeatNewPassword": "Repetir nueva contraseña"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Guardar"
   }
 }

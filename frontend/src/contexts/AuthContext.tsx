@@ -10,6 +10,7 @@ interface AuthContextType {
     handleEmailPasswordLogin: (email: string, password: string) => Promise<void>;
     handleRegister: (email: string, name: string, password: string, repeatPassword: string) => Promise<void>;
     uploadProfilePicture: (image: File) => Promise<void>;
+    handleEditProfile: ( name: string, password?: string , newPassword?: string, repeatNewPassword?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -76,6 +77,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(response.data)
     };
 
+    const handleEditProfile = async (name: string, password?: string, newPassword?: string, repeatNewPassword?: string): Promise<void> => {
+
+
+        const response = await api.put('/users/me', {
+            name,
+            password,
+            newPassword,
+            repeatNewPassword
+        })
+        setUser(response.data)
+    }
+
     const value: AuthContextType = {
         user,
         setUser,
@@ -83,7 +96,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         handleLogout,
         handleEmailPasswordLogin,
         handleRegister,
-        uploadProfilePicture
+        uploadProfilePicture,
+        handleEditProfile
     };
 
     return (

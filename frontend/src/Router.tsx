@@ -58,15 +58,32 @@ const router = createBrowserRouter([
             },
             {
                 path: "/profile",
-                element:
-                    <ProtectedRoute>
-                        <ThreeColumnLayout
-                            leftContent={<LeftColumn />}
-                            centerContent={<UserProfile />}
-                            rightContent={<RightColumn />}
-                        />
-                    </ProtectedRoute>
+                children: [
+                    {
+                        path: "/profile",
+                        element:
+                            <ProtectedRoute>
+                                <ThreeColumnLayout
+                                    leftContent={<LeftColumn />}
+                                    centerContent={<UserProfile />}
+                                    rightContent={<RightColumn />}
+                                />
+                            </ProtectedRoute>
+                    },
+                    {
+                        path: "/profile/:userId",
+                        element:
+                            <ProtectedRoute>
+                                <ThreeColumnLayout
+                                    leftContent={<LeftColumn />}
+                                    centerContent={<UserProfile />}
+                                    rightContent={<RightColumn />}
+                                />
+                            </ProtectedRoute>
+                    }
+                ]
             },
+            
             {
                 path: "/login",
                 Component: Login
