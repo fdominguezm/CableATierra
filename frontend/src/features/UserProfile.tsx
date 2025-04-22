@@ -112,21 +112,22 @@ export default function ProfileCenter() {
     }
   }, [userCollaborations]);
 
-  const { data: userPosts, isLoading: isUserPostsLoading, isError: isUserPostsError, } = useQuery({
-    queryFn: () => postService.getProjectPosts(userProfile!.id),
-    queryKey: ["userPosts", userId],
-    enabled: !!userProfile,
-  });
+  // const { data: userPosts, isLoading: isUserPostsLoading, isError: isUserPostsError, } = useQuery({
+  //   // queryFn: () => postService.getProjectPosts(userProfile!.id),
+
+  //   queryKey: ["userPosts", userId],
+  //   enabled: !!userProfile,
+  // });
 
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabIndex(newValue);
   };
 
-  if (isUserProfileLoading || isUserFollowersLoading || isUserFollowingLoading || isUserProjectsLoading || isUserPostsLoading || isUserCollaborationsLoading) {
+  if (isUserProfileLoading || isUserFollowersLoading || isUserFollowingLoading || isUserProjectsLoading  || isUserCollaborationsLoading) {
     return <LoadingComponent message={t("loading")} />;
   }
 
-  if (isUserProfileError || isUserFollowersError || isUserFollowingError || isUserProjectsError || isUserPostsError || isUserCollaborationsError) {
+  if (isUserProfileError || isUserFollowersError || isUserFollowingError || isUserProjectsError  || isUserCollaborationsError) {
     return <ErrorComponent message={t("error")} goBackTo={"/"} />;
   }
 
@@ -141,7 +142,7 @@ export default function ProfileCenter() {
     } else {
       await handleEditProfile(name);
     }
-    queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+
   }
 
   return (
@@ -225,32 +226,32 @@ export default function ProfileCenter() {
 
       
       {tabIndex === 0 && (
-        userPosts?.totalCount !== 0 ? (
-          <>
-            {userPosts?.content.map((post) => (
-              <Card
-                key={post.id}
-                sx={{
-                  mb: 2,
-                  borderLeft: `4px solid ${theme.palette.primary.main}`,
-                }}
-              >
-                <CardContent>
-                  <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Box>
-                      <Typography fontWeight="bold">{post.title}</Typography>
-                      <Typography variant="caption" color="textSecondary">
-                        {post.projectTitle} 
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Typography variant="body2" sx={{ mt: 0.5 }}>
-                    {post.content}
-                  </Typography>
-                </CardContent>
-              </Card>
-            ))}
-          </>) :
+        // userPosts?.totalCount !== 0 ? (
+        //   <>
+        //     {userPosts?.content.map((post) => (
+        //       <Card
+        //         key={post.id}
+        //         sx={{
+        //           mb: 2,
+        //           borderLeft: `4px solid ${theme.palette.primary.main}`,
+        //         }}
+        //       >
+        //         <CardContent>
+        //           <Box display="flex" justifyContent="space-between" alignItems="center">
+        //             <Box>
+        //               <Typography fontWeight="bold">{post.title}</Typography>
+        //               <Typography variant="caption" color="textSecondary">
+        //                 {post.projectTitle} 
+        //               </Typography>
+        //             </Box>
+        //           </Box>
+        //           <Typography variant="body2" sx={{ mt: 0.5 }}>
+        //             {post.content}
+        //           </Typography>
+        //         </CardContent>
+        //       </Card>
+        //     ))}
+        //   </>) :
           (
             <Box
               sx={{
