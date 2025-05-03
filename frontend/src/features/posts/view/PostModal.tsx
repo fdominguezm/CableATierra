@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, Card, Divider, IconButton, Modal, Typography, useTheme } from "@mui/material"
+import { Box, Card, Divider, IconButton, Modal, Typography, useTheme } from "@mui/material"
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -7,15 +7,15 @@ import Post from "src/models/Post"
 import User from "src/models/User"
 import ImageCarousel from "src/features/images/ImageCarousel";
 import { useTranslation } from "react-i18next";
-import { useUserService } from "src/services/useUserService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { usePostService } from "src/services/usePostService";
+import PostUser from "src/features/posts/view/PostUser";
 
 
 interface PostModalProps {
     post: Post
-    user: User | undefined
+    user: User
     images: (string | null)[]
     open: boolean
     onClose: () => void
@@ -30,16 +30,8 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
 
     const { t } = useTranslation();
 
-    const userService = useUserService();
     const postService = usePostService();
     const queryClient = useQueryClient();
-
-    const followMutation = useMutation({
-        mutationFn: async () => userService.follow(user!.id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["following", user?.id] });
-        }
-    })
 
     const saveMutation = useMutation({
         mutationFn: async () => postService.savePost(post.id),
@@ -100,83 +92,13 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                 }}>
                 <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='70%'>
                     <Box display="flex" width='100%'>
-                        {user ?
-                            <>
-                                <Box component={Link} to={`/profile/${user.id}`}>
-                                    {user.profilePicture ?
-                                        <Avatar
-                                            alt={`profile ${user.email}`}
-                                            src={`data:image/jpeg;base64,${user.profilePicture}`}
-                                        /> :
-                                        <Avatar src="/broken-image.jpg" />
-
-                                    }
-                                </Box>
-                                <Box
-                                    component={Link}
-                                    to={`/profile/${user.id}`}
-                                    sx={{
-                                        textDecoration: 'none',
-                                        color: 'inherit',
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    <Typography variant="subtitle1" fontWeight="bold">
-                                        {user.name}
-                                    </Typography>
-                                    <Typography variant="caption" color="text.secondary">
-                                        {formattedDate}
-                                    </Typography>
-                                </Box>
-                                {isFollowing !== undefined &&
-                                    <>
-                                        {!isFollowing ?
-                                            <Button
-                                                size="small"
-                                                sx={{
-                                                    ml: 1,
-                                                    borderRadius: 2
-                                                }}
-                                                variant="outlined"
-                                                onClick={() => followMutation.mutate()}
-                                                disabled={followMutation.isPending}
-                                            >
-                                                {t('post.view.follow')}
-                                            </Button>
-                                            :
-                                            <Button
-                                                size="small"
-                                                sx={{
-                                                    ml: 1,
-                                                    backgroundColor: theme.palette.primary.main,
-                                                    color: theme.palette.primary.contrastText,
-                                                    borderRadius: 2
-                                                }}
-                                            >
-                                                {t('post.view.following')}
-                                            </Button>
-                                        }
-                                    </>
-                                }
-                            </> :
-                            <>
-                                <Avatar src="/broken-image.jpg" />
-                                <Box>
-                                    <Typography variant="subtitle1" fontWeight="bold">
-                                        Unknown
-                                    </Typography>
-                                    <Typography variant="caption" color="text.secondary">
-                                        {formattedDate}
-                                    </Typography>
-                                </Box>
-                            </>
-                        }
+                        <PostUser user={user} isFollowing={isFollowing} formattedDate={formattedDate} />
                     </Box>
                     {/* Title */}
                     <Typography variant="h6" fontWeight="bold" gutterBottom>
                         {post.title}
                     </Typography>
-                    <Box sx={{ width: '100%', height:'80%', maxHeight:'80%'}} >
+                    <Box sx={{ width: '100%', height: '80%', maxHeight: '80%' }} >
                         <ImageCarousel images={images} />
                     </Box>
                 </Box>
