@@ -1,4 +1,4 @@
-import { Typography, Box, Button, useTheme } from '@mui/material';
+import { Typography, Box } from '@mui/material';
 import User from 'src/models/User';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import { useUserService } from 'src/services/useUserService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import CatAvatar from 'src/components/design/CatAvatar';
+import CatButton from 'src/components/design/CatButton';
 
 interface PostUserProps {
     user: User
@@ -15,7 +16,6 @@ interface PostUserProps {
 
 export default function PostUser({ user, isFollowing, formattedDate }: PostUserProps) {
 
-    const theme = useTheme();
     const userService = useUserService();
     const queryClient = useQueryClient();
 
@@ -70,30 +70,26 @@ export default function PostUser({ user, isFollowing, formattedDate }: PostUserP
             {isFollowing !== undefined &&
                 <>
                     {!isFollowing ?
-                        <Button
+                        <CatButton
                             size="small"
                             sx={{
                                 ml: 1,
-                                borderRadius: 2
                             }}
                             variant="outlined"
                             onClick={() => followMutation.mutate()}
                             disabled={followMutation.isPending}
                         >
                             {t('post.view.follow')}
-                        </Button>
+                        </CatButton>
                         :
-                        <Button
+                        <CatButton
                             size="small"
                             sx={{
                                 ml: 1,
-                                backgroundColor: theme.palette.primary.main,
-                                color: theme.palette.primary.contrastText,
-                                borderRadius: 2
                             }}
                         >
                             {t('post.view.following')}
-                        </Button>
+                        </CatButton>
                     }
                 </>
             }

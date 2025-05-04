@@ -1,9 +1,10 @@
 import { Add, Close } from '@mui/icons-material';
-import { Box, Button, CircularProgress, FormControl, FormHelperText, IconButton, InputLabel, MenuItem, Paper, Select, TextField, Typography } from '@mui/material';
+import { Box, CircularProgress, FormControl, FormHelperText, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from '@mui/material';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useFormik } from 'formik';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import CatButton from 'src/components/design/CatButton';
 import { useAuth } from 'src/contexts/AuthContext';
 import { usePostSchema } from 'src/features/posts/create/usePostSchema';
 import { usePostService } from 'src/services/usePostService'
@@ -231,19 +232,16 @@ export default function PostForm({ onClose }: PostFormProps) {
                     </Box>
 
                     {/* Submit button */}
-                    <Button
+                    <CatButton
                         type="submit"
-                        variant="contained"
                         fullWidth
                         disabled={!formik.isValid || uploadMutation.isPending}
                         sx={{
                             mt: 2,
-                            borderRadius: 50,
-                            py: 1.5,
                         }}
                     >
                         {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>{t('post.create.submit')}</>}
-                    </Button>
+                    </CatButton>
                 </Box>
             </form>
         </div>

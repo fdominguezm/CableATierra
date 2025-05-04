@@ -14,13 +14,22 @@ const post: Post = {
 
 export default function App() {
   return (
-      <Box sx={{ overflowY: "auto", p:2}}>
-        <PostView post={post} />
-        <PostView post={post} />
-        <PostView post={post} />
-        <PostView post={post} />
-        <PostView post={post} />
+    <Box sx={{ overflowY: "auto", p: 2 }}>
+      <Box p={2}>
         <PostView post={post} />
       </Box>
+      <Box p={2}>
+        <PostView post={post} />
+      </Box>
+      <Box p={2}>
+        <PostView post={post} />
+      </Box>
+      <Box p={2}>
+        <PostView post={post} />
+      </Box>
+      <Box p={2}>
+        <PostView post={post} />
+      </Box>
+    </Box>
   )
 }

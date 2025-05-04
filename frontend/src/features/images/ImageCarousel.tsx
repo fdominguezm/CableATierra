@@ -1,6 +1,7 @@
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
-import { Box, IconButton } from "@mui/material"
+import { IconButton } from "@mui/material"
 import { useState } from "react";
+import CatBoxOutlined from "src/components/design/CatBoxOutlined";
 import ImageBox from "src/features/images/ImageBox";
 
 interface ImageCarouselProps {
@@ -21,13 +22,10 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
             setSelectedIndex((prev) => (prev + 1) % images.length);
     }
     return (
-        <Box
+        <CatBoxOutlined
             sx={{
                 width: '100%',
                 height: '100%',
-                border: '2px solid',
-                borderColor: 'primary.main',
-                borderRadius: 2,
                 flexDirection: 'row',
                 display: 'flex'
             }}
@@ -41,7 +39,7 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
             >
                 <ArrowBackIos />
             </IconButton>
-            
+
             {images &&
                 <ImageBox
                     imagePreview={images[selectedIndex]}
@@ -67,6 +65,6 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
             >
                 <ArrowForwardIos />
             </IconButton>
-        </Box>
+        </CatBoxOutlined>
     )
 }

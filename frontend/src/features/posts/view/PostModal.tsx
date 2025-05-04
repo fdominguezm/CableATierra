@@ -1,4 +1,4 @@
-import { Box, Card, Divider, IconButton, Modal, Typography, useTheme } from "@mui/material"
+import { Box, Divider, IconButton, Typography, useTheme } from "@mui/material"
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -8,9 +8,11 @@ import User from "src/models/User"
 import ImageCarousel from "src/features/images/ImageCarousel";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { usePostService } from "src/services/usePostService";
 import PostUser from "src/features/posts/view/PostUser";
+import CatModal from "src/components/design/CatModal";
+import CatBoxOutlined from "src/components/design/CatBoxOutlined";
 
 
 interface PostModalProps {
@@ -27,6 +29,7 @@ interface PostModalProps {
 export default function PostModal({ post, user, images, open, onClose, isFollowing, isSaved, isLiked, }: PostModalProps) {
 
     const theme = useTheme();
+    const navigate = useNavigate();
 
     const { t } = useTranslation();
 
@@ -65,131 +68,105 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
 
 
     return (
-        <Modal
+        <CatModal
             open={open}
             onClose={onClose}
-            slotProps={{
-                backdrop: {
-                    sx: {
-                        backgroundColor: 'rgba(0, 0, 0, 0.2)',
-                    }
-                }
+            sx={{
+                width: '80%',
+                height: '80%',
+                display: "flex",
+                flexDirection: 'row'
             }}
         >
-            <Card
-                variant="outlined"
-                sx={{
-                    borderRadius: 3,
-                    borderColor: theme.palette.primary.main,
-                    boxShadow: theme.shadows[3],
-                    width: '80%',
-                    height: '80%',
-                    display: "flex",
-                    flexDirection: 'row',
-                    mx: 'auto',
-                    my: 4,
-                    p: 2
-                }}>
-                <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='70%'>
-                    <Box display="flex" width='100%'>
-                        <PostUser user={user} isFollowing={isFollowing} formattedDate={formattedDate} />
-                    </Box>
-                    {/* Title */}
-                    <Typography variant="h6" fontWeight="bold" gutterBottom>
-                        {post.title}
+            <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='70%'>
+                <Box display="flex" width='100%'>
+                    <PostUser user={user} isFollowing={isFollowing} formattedDate={formattedDate} />
+                </Box>
+                {/* Title */}
+                <Typography variant="h6" fontWeight="bold" gutterBottom>
+                    {post.title}
+                </Typography>
+                <Box sx={{ width: '100%', height: '80%', maxHeight: '80%' }} >
+                    <ImageCarousel images={images} />
+                </Box>
+            </Box>
+            <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
+            <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>
+                <CatBoxOutlined
+                    display="flex"
+                    justifyContent="center"
+                    alignItems="center"
+                    sx={{
+                        cursor: 'pointer',
+                        p: 1
+                    }}
+                    onClick={() => navigate(`/project/${post.projectId}`)}
+                >
+                    <Typography fontWeight="bold">
+                        {post.projectTitle}
                     </Typography>
-                    <Box sx={{ width: '100%', height: '80%', maxHeight: '80%' }} >
-                        <ImageCarousel images={images} />
-                    </Box>
+                </CatBoxOutlined>
+                <Box
+                    display="flex"
+                    justifyContent="center"
+                    alignItems="center"
+                    width="100%"
+                    mt={2}
+                    mb={2}
+                >
+                    <Typography variant="body1" color="text.primary">
+                        {post.content}
+                    </Typography>
                 </Box>
-                <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
-                <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>
-                    <Box
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                        width="100%"
-                        sx={{
-                            border: '2px solid',
-                            borderColor: 'primary.main',
-                            borderRadius: '999px',
-                            textDecoration: 'none',
-                            color: 'inherit',
-                            cursor: 'pointer',
-                        }}
-                        component={Link}
-                        to={`/project/${post.projectId}`}
-                        mb={2}
-                    >
-                        <Typography fontWeight="bold">
-                            {post.projectTitle}
-                        </Typography>
-                    </Box>
-                    <Box
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                        width="100%"
-                        mb={2}
-                    >
-                        <Typography variant="body1" color="text.primary">
-                            {post.content}
-                        </Typography>
-                    </Box>
-                    {/* Bookmark icon */}
-                    < Box mb={2} display="flex" justifyContent="flex-end" >
-                        {isLiked !== undefined &&
-                            <> {isLiked ?
-                                <IconButton
-                                    color='primary'
-                                >
-                                    <FavoriteIcon />
-                                </IconButton> :
-                                <IconButton
-                                    onClick={() => likeMutation.mutate()}
-                                    disabled={likeMutation.isPending}
-                                    color='primary'
-                                >
-                                    <FavoriteBorderIcon />
-                                </IconButton>
-                            }
-                            </>
+                {/* Bookmark icon */}
+                < Box mb={2} display="flex" justifyContent="flex-end" >
+                    {isLiked !== undefined &&
+                        <> {isLiked ?
+                            <IconButton
+                                color='primary'
+                            >
+                                <FavoriteIcon />
+                            </IconButton> :
+                            <IconButton
+                                onClick={() => likeMutation.mutate()}
+                                disabled={likeMutation.isPending}
+                                color='primary'
+                            >
+                                <FavoriteBorderIcon />
+                            </IconButton>
                         }
-                        {likes && <IconButton>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</IconButton>}
-                        {isSaved !== undefined &&
-                            <> {isSaved ?
-                                <IconButton
-                                    color='primary'
-                                >
-                                    <BookmarkIcon />
-                                </IconButton> :
-                                <IconButton
-                                    onClick={() => saveMutation.mutate()}
-                                    disabled={saveMutation.isPending}
-                                    color='primary'
-                                >
-                                    <BookmarkBorderIcon />
-                                </IconButton>
-                            }
-                            </>
+                        </>
+                    }
+                    {likes && <IconButton>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</IconButton>}
+                    {isSaved !== undefined &&
+                        <> {isSaved ?
+                            <IconButton
+                                color='primary'
+                            >
+                                <BookmarkIcon />
+                            </IconButton> :
+                            <IconButton
+                                onClick={() => saveMutation.mutate()}
+                                disabled={saveMutation.isPending}
+                                color='primary'
+                            >
+                                <BookmarkBorderIcon />
+                            </IconButton>
                         }
-                    </Box>
-                    <Box
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                        width="100%"
-                        height='100%'
-                        sx={{
-                            border: '2px solid',
-                            borderColor: 'primary.main',
-                            borderRadius: 2,
-                        }}
-                    >
-                        Aca Van Los Comentarios
-                    </Box>
+                        </>
+                    }
                 </Box>
-            </Card>
-        </Modal>
+                <CatBoxOutlined
+                    display="flex"
+                    justifyContent="center"
+                    alignItems="center"
+                    width="100%"
+                    height='100%'
+                >
+                    Aca Van Los Comentarios
+                </CatBoxOutlined>
+            </Box>
+        </CatModal>
+
     )
 }
