@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useFormik } from "formik"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import {
   Box,
   TextField,
@@ -10,15 +10,8 @@ import {
   Button,
   Chip,
   Avatar,
-  Modal,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
   InputAdornment,
-  Divider,
   IconButton,
-  ListItemButton,
   Menu,
   MenuItem,
 } from "@mui/material"
@@ -33,11 +26,12 @@ import {
 } from "@mui/icons-material"
 import { useProjectSchema } from "src/features/projects/create/useProjectSchema"
 import { useProjectService } from "src/services/useProjectService"
-import { useUserService } from "src/services/useUserService"
 import User from "src/models/User"
-import { useAuth } from "src/contexts/AuthContext"
 import { ProjectCreateForm } from "src/services/useProjectService"
 import { useTranslation } from "react-i18next"
+import MemberModal from "src/features/projects/create/MemberModal"
+import { useNavigate } from "react-router-dom"
+import CatButton from "src/components/design/CatButton"
 
 // Currency options
 const CURRENCIES = [
@@ -55,11 +49,10 @@ export default function ProjectForm() {
   const [currencyMenuAnchor, setCurrencyMenuAnchor] = useState<null | HTMLElement>(null)
   const [additionalImagePreviews, setAdditionalImagePreviews] = useState<string[]>([])
 
-  const { user } = useAuth();
   const projectService = useProjectService();
-  const userService = useUserService();
   const { t } = useTranslation();
   const { projectSchema } = useProjectSchema();
+  const navigate = useNavigate();
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
@@ -83,16 +76,9 @@ export default function ProjectForm() {
       formik.values.additionalImages.forEach(async (value) => {
         await projectService.uploadProjectImage(response.id, value)
       })
-    },
-  })
 
-  const { data: dataMembers } = useQuery({
-    queryFn: async () => {
-      const response = await userService.getFriends(user!.id)
-      return response.content
+      navigate("/project/"+response.id)
     },
-    queryKey: ["friends", user?.id],
-    enabled: !!user
   })
 
   const formik = useFormik({
@@ -183,8 +169,6 @@ export default function ProjectForm() {
     if (!currentMembers.some((member) => member.id === user.id)) {
       formik.setFieldValue("members", [...currentMembers, user])
     }
-
-    setIsModalOpen(false)
   }
 
   // Remove a member
@@ -292,7 +276,7 @@ export default function ProjectForm() {
             fullWidth
             id="projectName"
             name="projectName"
-            placeholder={t('project.create.title')}
+            label={t('project.create.title')}
             variant="outlined"
             value={formik.values.projectName}
             onChange={formik.handleChange}
@@ -305,7 +289,7 @@ export default function ProjectForm() {
             fullWidth
             id="description"
             name="description"
-            placeholder={t('project.create.description')}
+            label={t('project.create.description')}
             variant="outlined"
             multiline
             rows={2}
@@ -532,85 +516,31 @@ export default function ProjectForm() {
           </Box>
 
           {/* Submit button */}
-          <Button
+          <CatButton
             type="submit"
             variant="contained"
             fullWidth
             disabled={!formik.isValid || uploadMutation.isPending}
             sx={{
               mt: 2,
-              borderRadius: 50,
               py: 1.5,
             }}
           >
             {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>{t('project.create.submit')}</>}
-          </Button>
-
+          </CatButton>
         </Box>
       </form>
 
-      {/* Member selection modal */}
-      <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)} aria-labelledby="member-modal-title">
-        <Box
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: 400,
-            maxWidth: "90%",
-            bgcolor: "background.paper",
-            borderRadius: 2,
-            boxShadow: 24,
-            p: 3,
-          }}
-        >
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-            <Typography id="member-modal-title" variant="h6" component="h2">
-              {t('project.create.selectMembers')}
-            </Typography>
-            <IconButton onClick={() => setIsModalOpen(false)}>
-              <Close />
-            </IconButton>
-          </Box>
-
-          <Divider sx={{ mb: 2 }} />
-
-          <List sx={{ maxHeight: 300, overflow: "auto" }}>
-            {!!dataMembers ? <>
-              {dataMembers.map((user) => (
-                <ListItem key={user.id} disablePadding sx={{ mb: 0.5 }}>
-                  <ListItemButton
-                    onClick={() => addMember(user)}
-                    disabled={formik.values.members.some((member) => member.id === user.id)}
-                    sx={{
-                      borderRadius: 1,
-                      "&:hover": {
-                        bgcolor: "rgba(0, 0, 0, 0.04)",
-                      },
-                      "&.Mui-disabled": {
-                        opacity: 0.6,
-                      },
-                    }}
-                  >
-                    <ListItemAvatar>
-                      <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} />
-                    </ListItemAvatar>
-                    <ListItemText
-                      primary={user.name}
-                      secondary={formik.values.members.some((member) => member.id === user.id) ? "Ya agregado" : null}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </> :
-              <>
-
-              </>
-            }
-          </List>
-        </Box>
-      </Modal>
+      <MemberModal
+        sx={{
+          maxWidth: 500
+        }}
+        members={formik.values.members}
+        addMember={addMember}
+        removeMember={removeMember}
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </Paper>
   )
 }
