@@ -234,9 +234,14 @@ export default function ProjectView() {
         >
           {/* Progress Bar */}
           <Box width='80%'>
-            {projectPayment &&
+            {projectPayment ?
               <ProgressBar
                 currentAmount={projectPayment}
+                minAmount={projectData!.minAmount}
+                maxAmount={projectData!.maxAmount}
+              /> :
+              <ProgressBar
+                currentAmount={0}
                 minAmount={projectData!.minAmount}
                 maxAmount={projectData!.maxAmount}
               />
