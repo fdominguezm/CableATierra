@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import {
   Avatar,
   Box,
-  Button,
   Chip,
   Collapse,
   Fab,
@@ -26,6 +25,7 @@ import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 import ProjectInvitationModal from "src/features/projects/view/ProjectInvitationModal"
 import ProjectPaymentModal from "src/features/projects/view/ProjectPaymentModal"
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import CatButton from "src/components/design/CatButton"
 
 
 export default function ProjectView() {
@@ -231,29 +231,21 @@ export default function ProjectView() {
           {isFollowing !== undefined &&
             <>
               {!isFollowing ?
-                <Button
+                <CatButton
                   size="small"
-                  sx={{
-                    borderRadius: 2
-                  }}
                   variant="outlined"
                   onClick={() => followMutation.mutate()}
                   disabled={followMutation.isPending}
                 >
                   <PersonAddIcon />
                   {t('project.view.follow')}
-                </Button>
+                </CatButton>
                 :
-                <Button
+                <CatButton
                   size="small"
-                  sx={{
-                    backgroundColor: theme.palette.primary.main,
-                    color: theme.palette.primary.contrastText,
-                    borderRadius: 2
-                  }}
                 >
                   {t('project.view.following')}
-                </Button>
+                </CatButton>
               }
             </>
           }
@@ -284,19 +276,16 @@ export default function ProjectView() {
               />
             }
           </Box>
-          <Button
+          <CatButton
             size="small"
             sx={{
               ml: 2,
-              backgroundColor: theme.palette.primary.main,
-              color: theme.palette.primary.contrastText,
-              borderRadius: 2
             }}
             onClick={handleOpenPaymentModal}
           >
             <VolunteerActivismIcon />
             {t('project.view.colaborate')}
-          </Button>
+          </CatButton>
         </Box>
 
         {isPendingMember &&
@@ -311,10 +300,14 @@ export default function ProjectView() {
             <Typography variant="subtitle1">
               {t('project.view.invitation')}
             </Typography>
-            <Button
+            <CatButton
+              variant="outlined"
               onClick={handleOpenInvitationModal}
+              sx={{
+                ml:2
+              }}
             > {t('project.view.invitation-btn')}
-            </Button>
+            </CatButton>
           </Box>
         }
       </Paper>
