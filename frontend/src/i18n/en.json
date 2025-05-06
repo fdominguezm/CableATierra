@@ -70,7 +70,8 @@
       "following": "Following",
       "colaborate": "Colaborate",
       "invitation": "You have an invitation to be a member",
-      "invitation-btn": "View Invitation"
+      "invitation-btn": "View Invitation",
+      "load": "Load More"
     },
     "invitation": {
       "title": "You have been invited to the project:",

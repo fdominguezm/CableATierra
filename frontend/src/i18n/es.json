@@ -70,7 +70,8 @@
       "following": "Siguiendo",
       "colaborate": "Colaborar",
       "invitation": "Tiene una invitacion para ser miembro",
-      "invitation-btn": "Ver Invitacion"
+      "invitation-btn": "Ver Invitacion",
+      "load": "Cargar Mas"
     },
     "invitation": {
       "title": "Fue invitado a formar parte del proyecto:",

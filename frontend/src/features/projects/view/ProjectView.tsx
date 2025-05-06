@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Avatar,
   Box,
   Button,
   Chip,
+  Collapse,
+  Fab,
   Paper,
   Typography,
-  useTheme
+  useTheme,
 } from "@mui/material"
 import ProgressBar from "src/features/projects/view/ProjectProgressBar"
 import { useParams } from "react-router-dom"
@@ -23,6 +25,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 import ProjectInvitationModal from "src/features/projects/view/ProjectInvitationModal"
 import ProjectPaymentModal from "src/features/projects/view/ProjectPaymentModal"
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 
 
 export default function ProjectView() {
@@ -131,6 +134,37 @@ export default function ProjectView() {
     enabled: !!projectData
   })
 
+  const [showImage, setShowImage] = useState(true);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const lastScrollTop = useRef(0);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const currentScrollTop = container.scrollTop;
+
+      // Show image if back at top
+      if (currentScrollTop === 0) {
+        setShowImage(true);
+      }
+      // Hide image when scrolling down from top
+      else if (currentScrollTop > lastScrollTop.current + 5) {
+        setShowImage(false);
+      }
+
+      lastScrollTop.current = currentScrollTop;
+    };
+
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const handleScrollUpClick = () => {
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   if (isLoading) {
     return <LoadingComponent />
   }
@@ -145,37 +179,40 @@ export default function ProjectView() {
         elevation={1}
         sx={{
           width: "100%",
-          // mx: "auto",
           borderRadius: 2,
           overflow: "hidden",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
-          flexShrink: 0
+          boxShadow: theme.shadows[3],
+          flexShrink: 0,
+          p: 2
         }}
       >
-        <Box
-          sx={{
-            position: "relative",
-            height: 200,
-            width: "100%",
-            bgcolor: "#e0e0e0",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {mainImagePreview &&
-            <Box
-              component="img"
-              src={mainImagePreview}
-              alt="Preview"
-              sx={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-              }}
-            />
-          }
-        </Box>
+        <Collapse in={showImage}>
+          <Box
+            sx={{
+              position: "relative",
+              height: 200,
+              width: "100%",
+              bgcolor: "#e0e0e0",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {mainImagePreview &&
+              <Box
+                component="img"
+                src={mainImagePreview}
+                alt="Preview"
+                sx={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+            }
+          </Box>
+        </Collapse>
+
 
         <Box
           sx={{
@@ -188,7 +225,7 @@ export default function ProjectView() {
             justifyContent: "space-between",
           }}
         >
-          <Typography>
+          <Typography variant="h5">
             {projectData?.title}
           </Typography>
           {isFollowing !== undefined &&
@@ -280,10 +317,12 @@ export default function ProjectView() {
             </Button>
           </Box>
         }
-
       </Paper>
 
-      <Box sx={{ overflowY: "auto", flexGrow: 1 }}>
+      <Box
+        ref={scrollContainerRef}
+        sx={{ overflowY: "auto", flexGrow: 1 }}
+      >
 
         <Typography sx={{ p: 2 }}>
           {projectData?.content}
@@ -359,6 +398,22 @@ export default function ProjectView() {
             <ProjectPosts projectId={projectData.id} />
           </Box >
         }
+
+        <Collapse in={!showImage}>
+          <Fab
+            onClick={handleScrollUpClick}
+            color="primary"
+            size="medium"
+            sx={{
+              position: "fixed",
+              left: "50%",
+              transform: "translateX(-50%)",
+              bottom: "16px",
+            }}
+          >
+            <KeyboardArrowUpIcon />
+          </Fab>
+        </Collapse>
 
       </Box >
       <ProjectModal images={imagePreviews} open={open} onClose={handleCloseModal} />
