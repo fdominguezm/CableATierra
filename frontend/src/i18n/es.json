@@ -131,6 +131,8 @@
       "content": "Contenido",
       "images": "Imagenes",
       "submit": "Postear",
+      "previous": "Projectos Anteriores",
+      "next": "Mas Projectos",
       "errors": {
         "project": {
           "required": "Proyecto requerido",

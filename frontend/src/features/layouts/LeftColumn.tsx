@@ -11,12 +11,9 @@ import {
   ListItemText,
   Typography,
   useTheme,
-  Modal,
-  ListItem,
   Pagination,
   Card,
   CardContent,
-  IconButton,
 } from "@mui/material";
 import {
   ExpandLess,
@@ -27,7 +24,6 @@ import {
   FilterList,
   Add,
   Groups,
-  Close,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -40,6 +36,7 @@ import LoadingComponent from "src/components/LoadingComponent";
 import ErrorComponent from "src/components/ErrorComponent";
 import { useLocation } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"; // ícono para "Back"
+import CatModal from "src/components/design/CatModal";
 
 
 export default function LeftColumn() {
@@ -354,33 +351,15 @@ export default function LeftColumn() {
       </Box>
 
       {/* Modal de publicación */}
-      <Modal open={openPostModal} onClose={handleClosePostModal}>
-        <Box
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            bgcolor: "background.paper",
-            boxShadow: 24,
-            p: 4,
-            borderRadius: 2,
-            minWidth: 400,
-          }}
-        >
-          <IconButton
-            onClick={handleClosePostModal}
-            sx={{
-              position: "absolute",
-              top: 8,
-              right: 8,
-            }}
-          >
-            <Close />
-          </IconButton>
-          <PostForm onClose={handleClosePostModal} />
-        </Box>
-      </Modal>
+      <CatModal
+        open={openPostModal}
+        onClose={handleClosePostModal}
+        sx={{
+          width: '50%',
+        }}
+      >
+        <PostForm onClose={handleClosePostModal} />
+      </CatModal>
     </Box>
   );
 }

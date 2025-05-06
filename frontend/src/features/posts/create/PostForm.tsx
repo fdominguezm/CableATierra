@@ -5,6 +5,8 @@ import { useFormik } from 'formik';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CatButton from 'src/components/design/CatButton';
+import ErrorComponent from 'src/components/ErrorComponent';
+import LoadingComponent from 'src/components/LoadingComponent';
 import { useAuth } from 'src/contexts/AuthContext';
 import { usePostSchema } from 'src/features/posts/create/usePostSchema';
 import { usePostService } from 'src/services/usePostService'
@@ -23,6 +25,8 @@ export default function PostForm({ onClose }: PostFormProps) {
     const { t } = useTranslation();
 
     const [imagePreviews, setImagePreviews] = useState<string[]>([])
+    const [page, setPage] = useState(1);
+    const [open, setOpen] = useState(false);
 
     const formik = useFormik({
         initialValues: {
@@ -51,12 +55,11 @@ export default function PostForm({ onClose }: PostFormProps) {
         }
     })
 
-    const { data: projectData } = useQuery({
+    const { data: projectData, isLoading, isError } = useQuery({
         queryFn: async () => {
-            const response = await projectService.getUserMemberProjects(user!.id)
-            return response.content
+            return await projectService.getUserMemberProjects(user!.id, page);
         },
-        queryKey: ["member", user?.id],
+        queryKey: ["member", user?.id, page],
         enabled: !!user
     })
 
@@ -93,6 +96,7 @@ export default function PostForm({ onClose }: PostFormProps) {
         <div>
             <form onSubmit={formik.handleSubmit}>
                 <Box sx={{ p: 2 }}>
+
                     <FormControl fullWidth sx={{ mb: 2 }}>
                         <InputLabel id="project-label">{t('post.create.project')}</InputLabel>
                         <Select
@@ -104,12 +108,41 @@ export default function PostForm({ onClose }: PostFormProps) {
                             onBlur={formik.handleBlur}
                             error={formik.touched.projectId && Boolean(formik.errors.projectId)}
                             label="Project"
+                            open={open}
+                            onOpen={() => setOpen(true)}
+                            onClose={() => { }}
                         >
-                            {projectData?.map((project) => (
-                                <MenuItem key={project.id} value={project.id}>
+                            {isLoading && <LoadingComponent message={t("loading")} />}
+                            {isError && <ErrorComponent />}
+                            {projectData && page > 1 &&
+                                <MenuItem
+                                    value=''
+                                    onClick={() => {
+                                        setPage(page - 1);
+                                    }}
+                                >
+                                    {t('post.create.previous')}
+                                </MenuItem>
+                            }
+                            {projectData && projectData.content.map((project) => (
+                                <MenuItem
+                                    onClick={() => setOpen(false)}
+                                    key={project.id}
+                                    value={project.id}>
                                     {project.title}
                                 </MenuItem>
                             ))}
+
+                            {projectData && page < (projectData.totalPages ?? 1) &&
+                                <MenuItem
+                                    value=''
+                                    onClick={() => {
+                                        setPage(page + 1);
+                                    }}
+                                >
+                                    {t('post.create.next')}
+                                </MenuItem>
+                            }
                         </Select>
                         <FormHelperText error={formik.touched.projectId && Boolean(formik.errors.projectId)}>
                             {formik.touched.projectId && formik.errors.projectId}
@@ -119,7 +152,7 @@ export default function PostForm({ onClose }: PostFormProps) {
                         fullWidth
                         id='title'
                         name='title'
-                        placeholder={t('post.create.title')}
+                        label={t('post.create.title')}
                         variant='outlined'
                         value={formik.values.title}
                         onChange={formik.handleChange}
@@ -132,10 +165,10 @@ export default function PostForm({ onClose }: PostFormProps) {
                         fullWidth
                         id="content"
                         name="content"
-                        placeholder={t('post.create.content')}
+                        label={t('post.create.content')}
                         variant="outlined"
                         multiline
-                        rows={2}
+                        maxRows={8}
                         value={formik.values.content}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
