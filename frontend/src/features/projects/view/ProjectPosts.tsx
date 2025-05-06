@@ -24,7 +24,11 @@ export default function ProjectPosts({ projectId }: ProjectProps) {
     const { data, isLoading, isError } = useQuery({
         queryFn: async () => {
             const response = await postService.getProjectPosts(projectId, page);
-            setPosts(posts.concat(response.content));
+            if (response.content.length != 0) {
+                setPosts(posts.concat(response.content));
+            } else {
+                setPosts([])
+            }
             return response.totalPages;
         },
         queryKey: ["posts", "project", projectId, page],
