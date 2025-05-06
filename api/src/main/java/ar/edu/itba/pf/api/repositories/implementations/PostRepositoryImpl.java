@@ -150,7 +150,7 @@ public class PostRepositoryImpl implements PostRepository {
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT id FROM posts WHERE project_id = :projectId";
+        str = "SELECT id FROM posts WHERE project_id = :projectId ORDER BY time_stamp DESC";
         Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setParameter("projectId", project.getId());
         nativeQuery.setMaxResults(pageSize);
@@ -163,7 +163,7 @@ public class PostRepositoryImpl implements PostRepository {
         if (idList.isEmpty())
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        final TypedQuery<Post> query = entityManager.createQuery("FROM Post WHERE id IN :ids", Post.class);
+        final TypedQuery<Post> query = entityManager.createQuery("FROM Post WHERE id IN :ids ORDER BY timestamp DESC", Post.class);
         query.setParameter("ids", idList);
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);

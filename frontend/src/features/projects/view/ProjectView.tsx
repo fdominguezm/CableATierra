@@ -139,27 +139,34 @@ export default function ProjectView() {
   const lastScrollTop = useRef(0);
 
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
     const handleScroll = () => {
-      const currentScrollTop = container.scrollTop;
+      if (scrollContainerRef.current) {
+        const currentScrollTop = scrollContainerRef.current.scrollTop;
+        
+        // Show image if back at top
+        if (currentScrollTop === 0) {
+          setShowImage(true);
+        }
+        // Hide image when scrolling down from top
+        else if (currentScrollTop > lastScrollTop.current + 5) {
+          setShowImage(false);
+        }
 
-      // Show image if back at top
-      if (currentScrollTop === 0) {
-        setShowImage(true);
+        lastScrollTop.current = currentScrollTop;
       }
-      // Hide image when scrolling down from top
-      else if (currentScrollTop > lastScrollTop.current + 5) {
-        setShowImage(false);
-      }
-
-      lastScrollTop.current = currentScrollTop;
     };
 
-    container.addEventListener("scroll", handleScroll);
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, []);
+    const container = scrollContainerRef.current
+    if (container) {
+      container.addEventListener("scroll", handleScroll);
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener("scroll", handleScroll);
+      }
+    }
+  }, [projectData]);
 
   const handleScrollUpClick = () => {
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });

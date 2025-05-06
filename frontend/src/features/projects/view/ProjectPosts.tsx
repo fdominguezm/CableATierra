@@ -25,7 +25,9 @@ export default function ProjectPosts({ projectId }: ProjectProps) {
         queryFn: async () => {
             const response = await postService.getProjectPosts(projectId, page);
             if (response.content.length != 0) {
-                setPosts(posts.concat(response.content));
+                console.log(response.content)
+                const aux = response.content.filter(element => !posts.some((post) => element.id === post.id))
+                setPosts(posts.concat(aux));
             } else {
                 setPosts([])
             }
