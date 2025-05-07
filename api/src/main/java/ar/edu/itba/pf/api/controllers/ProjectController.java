@@ -111,6 +111,14 @@ public class ProjectController {
         return ResponseEntity.ok().build();
     }
 
+    @DeleteMapping("/{projectId}/follow")
+    public ResponseEntity<?> unfollowProject(@PathVariable Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        projectService.unfollowProject(project, user);
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/{projectId}/payments")
     public ResponseEntity<?> addProjectPayment(@PathVariable @Min(1) Long projectId,
                                                @RequestBody @Valid PaymentForm paymentForm) {

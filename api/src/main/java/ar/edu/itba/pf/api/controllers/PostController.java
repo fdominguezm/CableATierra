@@ -75,11 +75,27 @@ public class PostController {
         return ResponseEntity.ok().build();
     }
 
+    @DeleteMapping("/{postId}/likes")
+    public ResponseEntity<?> unlikePost(@PathVariable("postId") Long postId) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        postService.unlikePost(post, user);
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/{postId}/save")
     public ResponseEntity<?> savePost(@PathVariable("postId") Long postId) {
         Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         postService.savePost(post, user);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{postId}/save")
+    public ResponseEntity<?> unsavePost(@PathVariable("postId") Long postId) {
+        Post post = postService.getById(postId).orElseThrow(() -> new PostNotFoundException(postId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        postService.unsavePost(post, user);
         return ResponseEntity.ok().build();
     }
 

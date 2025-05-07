@@ -67,6 +67,10 @@ export function useProjectService() {
         await api.post("/projects/" + id + "/follow")
     }
 
+    const unfollowProject = async (id: number): Promise<void> => {
+        await api.delete("/projects/" + id + "/follow")
+    }
+
     const addPayment = async (id: number, amount: number): Promise<void> => {
         await api.post("/projects/" + id + "/payments", {
             amount: amount
@@ -145,6 +149,7 @@ export function useProjectService() {
         acceptProjectMember,
         rejectProjectMember,
         followProject,
+        unfollowProject,
         addPayment,
 
         getProject,

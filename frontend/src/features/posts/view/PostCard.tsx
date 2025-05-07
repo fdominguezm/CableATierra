@@ -44,6 +44,21 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
     }
   })
 
+  const unsaveMutation = useMutation({
+    mutationFn: async () => postService.unsavePost(post.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saved", post.id] });
+    }
+  })
+
+  const unlikeMutation = useMutation({
+    mutationFn: async () => postService.unlikePost(post.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["liked", post.id] });
+      queryClient.invalidateQueries({ queryKey: ["likes", post.id] });
+    }
+  })
+
   const date = new Date(post.timestamp);
   const formattedDate = date.toLocaleDateString('es-ES', {
     day: 'numeric',
@@ -97,6 +112,8 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
           <> {isLiked ?
             <IconButton
               color='primary'
+              onClick={() => unlikeMutation.mutate()}
+              disabled={unlikeMutation.isPending}
             >
               <FavoriteIcon />
             </IconButton> :
@@ -114,6 +131,8 @@ export default function PostCard({ post, user, images, onClick, isFollowing, isS
           <> {isSaved ?
             <IconButton
               color='primary'
+              onClick={() => unsaveMutation.mutate()}
+              disabled={unsaveMutation.isPending}
             >
               <BookmarkIcon />
             </IconButton> :

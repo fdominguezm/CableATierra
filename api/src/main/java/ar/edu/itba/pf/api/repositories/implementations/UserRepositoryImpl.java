@@ -270,6 +270,14 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public void unfollowUser(User user, User follower) {
+        entityManager.createQuery("DELETE FROM UserFollower WHERE user.id = :userId AND follower.id = :followerId")
+                .setParameter("userId", user.getId())
+                .setParameter("followerId", follower.getId())
+                .executeUpdate();
+    }
+
+    @Override
     public Optional<UserFollower> findUserFollower(Long userId, Long followerId) {
         return entityManager.createQuery(
                 "FROM UserFollower WHERE user.id = :userId AND follower.id = :followerId", UserFollower.class)

@@ -51,6 +51,21 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
         }
     })
 
+    const unsaveMutation = useMutation({
+        mutationFn: async () => postService.unsavePost(post.id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["saved", post.id] });
+        }
+    })
+
+    const unlikeMutation = useMutation({
+        mutationFn: async () => postService.unlikePost(post.id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["liked", post.id] });
+            queryClient.invalidateQueries({ queryKey: ["likes", post.id] });
+        }
+    })
+
     const { data: likes } = useQuery({
         queryFn: async () => postService.getPostLikes(post.id),
         queryKey: ["likes", post.id],
@@ -124,6 +139,8 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                         <> {isLiked ?
                             <IconButton
                                 color='primary'
+                                onClick={() => unlikeMutation.mutate()}
+                                disabled={unlikeMutation.isPending}
                             >
                                 <FavoriteIcon />
                             </IconButton> :
@@ -142,6 +159,8 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                         <> {isSaved ?
                             <IconButton
                                 color='primary'
+                                onClick={() => unsaveMutation.mutate()}
+                                disabled={unsaveMutation.isPending}
                             >
                                 <BookmarkIcon />
                             </IconButton> :

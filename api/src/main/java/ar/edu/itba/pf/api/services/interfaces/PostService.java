@@ -13,6 +13,8 @@ public interface PostService {
     PostComment addComment(Post post, User user, String content);
     void likePost(Post post, User user);
     void savePost(Post post, User user);
+    void unlikePost(Post post, User user);
+    void unsavePost(Post post, User user);
 
 
     // Getters

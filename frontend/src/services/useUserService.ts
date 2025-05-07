@@ -52,6 +52,10 @@ export function useUserService() {
         await api.post("/users/" + id + "/follow")
     }
 
+    const unfollow = async (id: number): Promise<void> => {
+        await api.delete("/users/" + id + "/follow")
+    }
+
     const isFollowing = async (userId: number): Promise<boolean> => {
         return (await api.get("/users/" + userId + "/follow")).data
     }
@@ -68,6 +72,7 @@ export function useUserService() {
         getFriends,
         searchFriends,
         follow,
+        unfollow,
         isFollowing
     }
 

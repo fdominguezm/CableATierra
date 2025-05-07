@@ -35,6 +35,14 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     }
 
     @Override
+    public void delete(ProjectFollower projectFollower) {
+        entityManager.createQuery("DELETE FROM ProjectFollower WHERE project.id = :projectId AND user.id = :userId")
+            .setParameter("projectId", projectFollower.getProject().getId())
+            .setParameter("userId", projectFollower.getUser().getId())
+            .executeUpdate();
+    }
+
+    @Override
     public ProjectImage save(ProjectImage projectImage) {
         return entityManager.merge(projectImage);
     }

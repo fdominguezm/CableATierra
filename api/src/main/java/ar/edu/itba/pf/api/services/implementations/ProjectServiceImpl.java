@@ -104,6 +104,14 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
+    public void unfollowProject(Project project, User user) {
+        ProjectFollower projectFollower = new ProjectFollower();
+        projectFollower.setProject(project);
+        projectFollower.setUser(user);
+        projectRepository.delete(projectFollower);
+    }
+
+    @Override
     public void addPayment(Project project, User user, Long amount) {
         Payment payment = new Payment();
         payment.setProject(project);

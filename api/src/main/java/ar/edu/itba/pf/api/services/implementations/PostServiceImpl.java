@@ -67,6 +67,22 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    public void unlikePost(Post post, User user) {
+        PostLike postLike = new PostLike();
+        postLike.setPost(post);
+        postLike.setUser(user);
+        postRepository.delete(postLike);
+    }
+
+    @Override
+    public void unsavePost(Post post, User user) {
+        SavedPost savedPost = new SavedPost();
+        savedPost.setPost(post);
+        savedPost.setUser(user);
+        postRepository.delete(savedPost);
+    }
+
+    @Override
     public Optional<Post> getById(long postId) {
         return postRepository.getById(postId);
     }

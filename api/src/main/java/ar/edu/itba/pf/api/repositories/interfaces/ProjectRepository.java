@@ -9,6 +9,7 @@ public interface ProjectRepository {
     Project save(Project project);
     ProjectMember save(ProjectMember projectMember);
     ProjectFollower save(ProjectFollower projectFollower);
+    void delete(ProjectFollower projectFollower);
     ProjectImage save(ProjectImage projectImage);
     Payment save(Payment payment);
 

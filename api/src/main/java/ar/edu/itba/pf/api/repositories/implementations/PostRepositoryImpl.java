@@ -46,6 +46,22 @@ public class PostRepositoryImpl implements PostRepository {
     }
 
     @Override
+    public void delete(PostLike postLike) {
+        entityManager.createQuery("DELETE FROM PostLike WHERE post.id = :postId AND user.id = :userId")
+                .setParameter("postId", postLike.getPost().getId())
+                .setParameter("userId", postLike.getUser().getId())
+                .executeUpdate();
+    }
+
+    @Override
+    public void delete(SavedPost savedPost) {
+        entityManager.createQuery("DELETE FROM SavedPost WHERE post.id = :postId AND user.id = :userId")
+                .setParameter("postId", savedPost.getPost().getId())
+                .setParameter("userId", savedPost.getUser().getId())
+                .executeUpdate();
+    }
+
+    @Override
     public Optional<Post> getById(long postId) {
         return entityManager.createQuery("FROM Post WHERE id = :id", Post.class)
                 .setParameter("id", postId)

@@ -16,6 +16,7 @@ public interface ProjectService {
     boolean acceptProjectMember(Long projectId, Long userId);
     boolean rejectProjectMember(Long projectId, Long userId);
     void followProject(Project project, User user);
+    void unfollowProject(Project project, User user);
     void addPayment(Project project, User user, Long amount);
 
 

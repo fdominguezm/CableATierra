@@ -31,6 +31,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void unfollowUser(Long userId, Long followerId) {
+        User user = userRepository.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        User follower = userRepository.getUserById(followerId).orElseThrow(() -> new UserNotFoundException(followerId.toString()));
+        userRepository.unfollowUser(user, follower);
+    }
+
+    @Override
     public User saveProfilePicture(User user, byte[] image) {
         user.setProfilePicture(image);
         return userRepository.save(user);

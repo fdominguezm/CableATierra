@@ -122,6 +122,13 @@ export default function ProjectView() {
     }
   })
 
+  const unfollowMutation = useMutation({
+    mutationFn: async () => projectService.unfollowProject(projectData!.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project", "following", projectData?.id] });
+    }
+  })
+
   const { data: isPendingMember } = useQuery({
     queryFn: async () => projectService.isPendingMember(projectData!.id),
     queryKey: ["project", "pending", projectData?.id],
@@ -250,6 +257,8 @@ export default function ProjectView() {
                 :
                 <CatButton
                   size="small"
+                  onClick={() => unfollowMutation.mutate()}
+                  disabled={unfollowMutation.isPending}
                 >
                   {t('project.view.following')}
                 </CatButton>

@@ -49,6 +49,13 @@ export function usePostService() {
         await api.post("/posts/" + postId + "/likes")
     }
 
+    const unsavePost = async (postId: number): Promise<void> => {
+        await api.delete("/posts/" + postId + "/save")
+    }
+
+    const unlikePost = async (postId: number): Promise<void> => {
+        await api.delete("/posts/" + postId + "/likes")
+    }
 
     
     const isSaved = async (postId: number): Promise<boolean> => {
@@ -68,6 +75,8 @@ export function usePostService() {
 
         savePost,
         likePost,
+        unsavePost,
+        unlikePost,
 
         isSaved,
         isLiked

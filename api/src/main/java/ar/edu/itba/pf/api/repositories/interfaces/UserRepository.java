@@ -19,6 +19,7 @@ public interface UserRepository {
     PagedContent<User> getFriends(Long userId, int page, int pageSize);
     PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize);
     void followUser(User user, User follower);
+    void unfollowUser(User user, User follower);
 
     Optional<UserFollower> findUserFollower(Long userId, Long followerId);
 }

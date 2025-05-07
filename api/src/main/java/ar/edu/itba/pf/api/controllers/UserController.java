@@ -73,6 +73,16 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+    @DeleteMapping("/{userId}/follow")
+    public ResponseEntity<?> unfollowUser(@PathVariable Long userId) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (user.getId().equals(userId)){
+            return ResponseEntity.badRequest().build();
+        }
+        userService.unfollowUser(userId, user.getId());
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/picture")
     public ResponseEntity<?> uploadUserPicture(@RequestParam("image") MultipartFile image) throws IOException {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();

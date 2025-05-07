@@ -10,6 +10,7 @@ public interface UserService {
     // Modifiers
     User save(User user);
     void followUser(Long userId, Long followerId);
+    void unfollowUser(Long userId, Long followerId);
     User saveProfilePicture(User user, byte[] image);
     User editUser(User user, String name, String password) ;
 

@@ -12,6 +12,8 @@ public interface PostRepository{
     PostComment save(PostComment postComment);
     PostLike save(PostLike postLike);
     SavedPost save(SavedPost savedPost);
+    void delete(PostLike postLike);
+    void delete(SavedPost savedPost);
 
     // Getters
     Optional<Post> getById(long postId);

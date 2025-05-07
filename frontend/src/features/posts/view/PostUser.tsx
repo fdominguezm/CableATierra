@@ -28,6 +28,13 @@ export default function PostUser({ user, isFollowing, formattedDate }: PostUserP
         }
     })
 
+    const unfollowMutation = useMutation({
+        mutationFn: async () => userService.unfollow(user!.id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["following", user?.id] });
+        }
+    })
+
     return (
         <>
             <Box component={Link} to={`/profile/${user.id}`}>
@@ -87,6 +94,8 @@ export default function PostUser({ user, isFollowing, formattedDate }: PostUserP
                             sx={{
                                 ml: 1,
                             }}
+                            onClick={() => unfollowMutation.mutate()}
+                            disabled={unfollowMutation.isPending}
                         >
                             {t('post.view.following')}
                         </CatButton>
