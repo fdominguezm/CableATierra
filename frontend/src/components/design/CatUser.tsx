@@ -3,9 +3,13 @@ import CatAvatar, { CatAvatarProps } from 'src/components/design/CatAvatar'
 
 export interface CatUserProps extends CatAvatarProps {
     name: string
+    size?: "small" | "medium" | "large";
 }
 
-export default function CatUser({ name, src, ...props }: CatUserProps) {
+export default function CatUser({ name, src, size = "medium", ...props }: CatUserProps) {
+    const avatarSize = size === "small" ? 24 : size === "large" ? 48 : 32;
+    const fontSize = size === "small" ? "caption" : size === "large" ? "h6" : "body1";
+    
     return (
         <Box
             sx={{
@@ -15,8 +19,8 @@ export default function CatUser({ name, src, ...props }: CatUserProps) {
             }}
             {...props}
         >
-            <CatAvatar src={src} />
-            <Typography variant="body1">{name}</Typography>
+            <CatAvatar src={src} sx={{ width: avatarSize, height: avatarSize }} />
+            <Typography variant={fontSize}>{name}</Typography>
         </Box>
     )
 }

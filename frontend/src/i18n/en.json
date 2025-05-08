@@ -157,7 +157,11 @@
       "follow": "+ Follow",
       "following": "Following",
       "like": "Like",
-      "likes": "Likes"
+      "likes": "Likes",
+      "comments": {
+        "load": "Load More",
+        "comment": "Coment this post..."
+      }
     }
   },
   "chats": {

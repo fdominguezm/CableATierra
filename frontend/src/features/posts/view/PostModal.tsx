@@ -13,6 +13,7 @@ import { usePostService } from "src/services/usePostService";
 import PostUser from "src/features/posts/view/PostUser";
 import CatModal from "src/components/design/CatModal";
 import CatBoxOutlined from "src/components/design/CatBoxOutlined";
+import PostChat from "src/features/posts/view/PostChat";
 
 
 interface PostModalProps {
@@ -175,7 +176,7 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                         </>
                     }
                 </Box>
-                <CatBoxOutlined
+                {/* <CatBoxOutlined
                     display="flex"
                     justifyContent="center"
                     alignItems="center"
@@ -183,7 +184,8 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                     height='100%'
                 >
                     Aca Van Los Comentarios
-                </CatBoxOutlined>
+                </CatBoxOutlined> */}
+                <PostChat postId={post.id}/>
             </Box>
         </CatModal>
 

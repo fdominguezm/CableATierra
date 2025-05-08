@@ -100,7 +100,7 @@ public class PostRepositoryImpl implements PostRepository {
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT id FROM post_comments WHERE post_id = :postId";
+        str = "SELECT id FROM post_comments WHERE post_id = :postId ORDER BY time_stamp DESC";
         Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setParameter("postId", post.getId());
         nativeQuery.setMaxResults(pageSize);
@@ -113,7 +113,7 @@ public class PostRepositoryImpl implements PostRepository {
         if (idList.isEmpty())
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        final TypedQuery<PostComment> query = entityManager.createQuery("FROM PostComment WHERE id IN :ids", PostComment.class);
+        final TypedQuery<PostComment> query = entityManager.createQuery("FROM PostComment WHERE id IN :ids ORDER BY timestamp DESC", PostComment.class);
         query.setParameter("ids", idList);
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);

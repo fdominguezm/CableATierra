@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class PostCommentDTO {
     private Long id;
     private Long postId;
-    private Long userId;
+    private UserDTO user;
     private String content;
     private LocalDateTime timestamp;
 
@@ -19,7 +19,7 @@ public class PostCommentDTO {
         PostCommentDTO dto = new PostCommentDTO();
         dto.id = comment.getId();
         dto.postId = comment.getPost().getId();
-        dto.userId = comment.getUser().getId();
+        dto.user = UserDTO.fromUser(comment.getUser());
         dto.content = comment.getContent();
         dto.timestamp = comment.getTimestamp();
         return dto;

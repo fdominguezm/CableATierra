@@ -1,5 +1,6 @@
 import PagedContent from "src/models/PagedContent";
 import Post from "src/models/Post";
+import PostComment from "src/models/PostComment";
 import { useApi } from "src/services/useApi";
 import getPaging from "src/services/utils";
 
@@ -40,7 +41,7 @@ export function usePostService() {
     }
 
 
-    
+
     const savePost = async (postId: number): Promise<void> => {
         await api.post("/posts/" + postId + "/save")
     }
@@ -57,13 +58,25 @@ export function usePostService() {
         await api.delete("/posts/" + postId + "/likes")
     }
 
-    
+
     const isSaved = async (postId: number): Promise<boolean> => {
         return (await api.get("/posts/saved/" + postId)).data
     }
 
     const isLiked = async (postId: number): Promise<boolean> => {
         return (await api.get("/posts/likes/" + postId)).data
+    }
+
+
+    const createPostComment = async (postId: number, content: string): Promise<PostComment> => {
+        const response = await api.post("/posts/" + postId + "/comments", {
+            content: content
+        })
+        return response.data
+    }
+
+    const getPostComments = async (postId: number, page?: number, pageSize?: number): Promise<PagedContent<PostComment>> => {
+        return (await api.get("/posts/" + postId + "/comments" + getPaging(true, page, pageSize))).data
     }
 
     return {
@@ -79,6 +92,9 @@ export function usePostService() {
         unlikePost,
 
         isSaved,
-        isLiked
+        isLiked,
+
+        createPostComment,
+        getPostComments
     }
 }

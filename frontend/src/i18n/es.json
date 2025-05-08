@@ -157,7 +157,11 @@
       "follow": "+ Seguir",
       "following": "Siguiendo",
       "like": "Me Gusta",
-      "likes": "Me Gusta"
+      "likes": "Me Gusta",
+      "comments": {
+        "load": "Cargar Mas",
+        "comment": "Comenta esta publicacion..."
+      }
     }
   },
   "chats": {
