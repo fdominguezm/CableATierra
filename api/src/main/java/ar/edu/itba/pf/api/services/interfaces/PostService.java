@@ -24,6 +24,7 @@ public interface PostService {
     Long getPostLikes(Post post);
     PagedContent<Post> getSavedPosts(User user, int page, int pageSize);
     PagedContent<Post> getProjectPosts(Project project, int page, int pageSize);
+    PagedContent<Post> getPostsByUser(User user, int page, int pageSize);
 
 
     // Checkers

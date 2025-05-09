@@ -6,6 +6,7 @@ import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.PostNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
+import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.forms.PostCommentForm;
 import ar.edu.itba.pf.api.forms.PostFilterForm;
@@ -13,6 +14,7 @@ import ar.edu.itba.pf.api.forms.PostForm;
 import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.PostService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
+import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/posts")
@@ -31,6 +34,7 @@ public class PostController {
 
     private final PostService postService;
     private final ProjectService projectService;
+    private final UserService userService;
 
     @PostMapping
     public ResponseEntity<PostDTO> createPost(@RequestBody @Valid PostForm postForm) {
@@ -151,6 +155,23 @@ public class PostController {
         return ResponseEntity.ok(toReturn);
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<?> getPostsByUser(@PathVariable("userId") Long userId, @Valid @ModelAttribute PageForm pageForm){
+        Optional<User> auxUser = userService.getUserById(userId);
+
+        if (auxUser.isEmpty()){
+            throw new UserNotFoundException("User not found");
+        }
+        
+        User user = auxUser.get();
+        PagedContent<Post> posts = postService.getPostsByUser(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<PostDTO> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
+        PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
+
+        return ResponseEntity.ok(toReturn);
+
+    }
+
 
     @GetMapping("/saved/{postId}")
     public ResponseEntity<?> isSaved (@PathVariable("postId") @Min(1) Long postId) {
@@ -163,5 +184,7 @@ public class PostController {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return ResponseEntity.ok(postService.isPostLiked(postId, user.getId()));
     }
+
+
 }
 

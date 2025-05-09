@@ -24,6 +24,8 @@ import { useProjectService } from 'src/services/useProjectService';
 import { usePostService } from 'src/services/usePostService';
 import User from 'src/models/User';
 import UsersModal from './UsersModal';
+import PostView from '../posts/view/PostView';
+import UserPosts from './UserPosts';
 
 export default function UserProfile() {
   const [tabIndex, setTabIndex] = useState(0);
@@ -121,12 +123,6 @@ export default function UserProfile() {
     }
   }, [userCollaborations]);
 
-  // const { data: userPosts, isLoading: isUserPostsLoading, isError: isUserPostsError, } = useQuery({
-  //   // queryFn: () => postService.getProjectPosts(userProfile!.id),
-
-  //   queryKey: ["userPosts", userId],
-  //   enabled: !!userProfile,
-  // });
 
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabIndex(newValue);
@@ -253,162 +249,129 @@ export default function UserProfile() {
 
       <Divider sx={{ mb: 2 }} />
 
+      <Box
 
-      {tabIndex === 0 && (
-        // userPosts?.totalCount !== 0 ? (
-        //   <>
-        //     {userPosts?.content.map((post) => (
-        //       <Card
-        //         key={post.id}
-        //         sx={{
-        //           mb: 2,
-        //           borderLeft: `4px solid ${theme.palette.primary.main}`,
-        //         }}
-        //       >
-        //         <CardContent>
-        //           <Box display="flex" justifyContent="space-between" alignItems="center">
-        //             <Box>
-        //               <Typography fontWeight="bold">{post.title}</Typography>
-        //               <Typography variant="caption" color="textSecondary">
-        //                 {post.projectTitle} 
-        //               </Typography>
-        //             </Box>
-        //           </Box>
-        //           <Typography variant="body2" sx={{ mt: 0.5 }}>
-        //             {post.content}
-        //           </Typography>
-        //         </CardContent>
-        //       </Card>
-        //     ))}
-        //   </>) :
-        (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              height: '100%',
-            }}
-          >
-            <Typography variant="h6" color="text">
-              {t("profile.posts.noPosts")}
-            </Typography>
-          </Box>
+        sx={{ flexGrow: 1, overflowY: 'auto', maxHeight: 'calc(100vh - 300px)' }}>
+
+        {tabIndex === 0 && (
+          <UserPosts
+            userId={userProfile!.id}
+          />
+        )}
+
+        {tabIndex === 1 && (
+          userProjects?.totalCount !== 0 ? (
+            <>
+              {userProjects?.content.map((project) => (
+                <Card
+                  key={project.id}
+                  sx={{
+                    mb: 2,
+                    borderLeft: `4px solid ${theme.palette.primary.main}`,
+                  }}
+                  onClick={() => navigate(`/project/${project.id}`)}
+                >
+                  <CardContent>
+                    <Box display="flex" justifyContent="space-between" alignItems="center">
+                      <Box>
+                        <Typography fontWeight="bold">{project.title}</Typography>
+                        <Typography variant="caption" color="textSecondary">
+                          {project.currency} {project.minAmount} - {project.maxAmount}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Typography variant="body2" sx={{ mt: 0.5 }}>
+                      {project.content}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              ))}
+              {userProjects?.content.length !== undefined && userProjects?.content.length > 0 && (
+                <Box display="flex" justifyContent="center" mt={1}>
+
+                  <Pagination
+                    count={projectsTotalPages}
+                    page={projectsPage}
+                    onChange={(_, value) => setProjectsPage(value)}
+                    size="small"
+                    color="primary"
+                  />
+                </Box>
+              )}
+            </>) :
+            (
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+
+                  height: '100%',
+                }}
+              >
+                <Typography variant="h6" color="text">
+                  {t("profile.projects.noProjects")}
+                </Typography>
+              </Box>
+            )
+        )}
+        {tabIndex === 2 && (
+          userCollaborations?.totalCount !== 0 ? (
+            <>
+              {userCollaborations?.content.map((project) => (
+                <Card
+                  key={project.id}
+                  sx={{
+                    mb: 2,
+                    borderLeft: `4px solid ${theme.palette.primary.main}`,
+                  }}
+                  onClick={() => navigate(`/project/${project.id}`)}
+                >
+                  <CardContent>
+                    <Box display="flex" justifyContent="space-between" alignItems="center">
+                      <Box>
+                        <Typography fontWeight="bold">{project.title}</Typography>
+                        <Typography variant="caption" color="textSecondary">
+                          {project.currency} {project.minAmount} - {project.maxAmount}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Typography variant="body2" sx={{ mt: 0.5 }}>
+                      {project.content}
+                    </Typography>
+                  </CardContent>
+                </Card>
+
+              ))}
+              {userCollaborations?.content.length !== undefined && userCollaborations?.content.length > 0 && (
+                <Box display="flex" justifyContent="center" mt={1}>
+                  <Pagination
+                    count={collaborationsTotalPages}
+                    page={collaborationsPage}
+                    onChange={(_, value) => setCollaborationsPage(value)}
+                    size="small"
+                    color="primary"
+                  />
+                </Box>
+              )}
+            </>) :
+            (
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  height: '100%',
+                }}
+              >
+                <Typography variant="h6" color="text">
+                  {t("profile.collaborations.noCollaborations")}
+                </Typography>
+              </Box>
+            )
         )
-      )}
-
-      {tabIndex === 1 && (
-        userProjects?.totalCount !== 0 ? (
-          <>
-            {userProjects?.content.map((project) => (
-              <Card
-                key={project.id}
-                sx={{
-                  mb: 2,
-                  borderLeft: `4px solid ${theme.palette.primary.main}`,
-                }}
-                onClick={() => navigate(`/project/${project.id}`)}
-              >
-                <CardContent>
-                  <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Box>
-                      <Typography fontWeight="bold">{project.title}</Typography>
-                      <Typography variant="caption" color="textSecondary">
-                        {project.currency} {project.minAmount} - {project.maxAmount}
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Typography variant="body2" sx={{ mt: 0.5 }}>
-                    {project.content}
-                  </Typography>
-                </CardContent>
-              </Card>
-            ))}
-            {userProjects?.content.length !== undefined && userProjects?.content.length > 0 && (
-              <Box display="flex" justifyContent="center" mt={1}>
-
-                <Pagination
-                  count={projectsTotalPages}
-                  page={projectsPage}
-                  onChange={(_, value) => setProjectsPage(value)}
-                  size="small"
-                  color="primary"
-                />
-              </Box>
-            )}
-          </>) :
-          (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-
-                height: '100%',
-              }}
-            >
-              <Typography variant="h6" color="text">
-                {t("profile.projects.noProjects")}
-              </Typography>
-            </Box>
-          )
-      )}
-      {tabIndex === 2 && (
-        userCollaborations?.totalCount !== 0 ? (
-          <>
-            {userCollaborations?.content.map((project) => (
-              <Card
-                key={project.id}
-                sx={{
-                  mb: 2,
-                  borderLeft: `4px solid ${theme.palette.primary.main}`,
-                }}
-                onClick={() => navigate(`/project/${project.id}`)}
-              >
-                <CardContent>
-                  <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Box>
-                      <Typography fontWeight="bold">{project.title}</Typography>
-                      <Typography variant="caption" color="textSecondary">
-                        {project.currency} {project.minAmount} - {project.maxAmount}
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Typography variant="body2" sx={{ mt: 0.5 }}>
-                    {project.content}
-                  </Typography>
-                </CardContent>
-              </Card>
-
-            ))}
-            {userCollaborations?.content.length !== undefined && userCollaborations?.content.length > 0 && (
-              <Box display="flex" justifyContent="center" mt={1}>
-                <Pagination
-                  count={collaborationsTotalPages}
-                  page={collaborationsPage}
-                  onChange={(_, value) => setCollaborationsPage(value)}
-                  size="small"
-                  color="primary"
-                />
-              </Box>
-            )}
-          </>) :
-          (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                height: '100%',
-              }}
-            >
-              <Typography variant="h6" color="text">
-                {t("profile.collaborations.noCollaborations")}
-              </Typography>
-            </Box>
-          )
-      )
-      }
+        }
+      </Box>
       {openEditModal && (
         <Box
           sx={{

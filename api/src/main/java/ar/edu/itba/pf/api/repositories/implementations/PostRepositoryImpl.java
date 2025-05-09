@@ -185,6 +185,34 @@ public class PostRepositoryImpl implements PostRepository {
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
+    @Override
+    public PagedContent<Post> getPostsByUser(User user, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM posts WHERE user_id = :userId";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM posts WHERE user_id = :userId ORDER BY time_stamp DESC";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Post> query = entityManager.createQuery("FROM Post WHERE id IN :ids ORDER BY timestamp DESC", Post.class);
+        query.setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
 
 
     @Override
