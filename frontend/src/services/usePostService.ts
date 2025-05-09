@@ -40,6 +40,10 @@ export function usePostService() {
         return (await api.get("/posts/" + postId + "/likes")).data
     }
 
+    const getSavedPosts = async (page?: number, pageSize?: number): Promise<PagedContent<Post>> => {
+        return (await api.get("/posts/saved" + getPaging(true, page, pageSize))).data
+    }
+
 
 
     const savePost = async (postId: number): Promise<void> => {
@@ -85,6 +89,7 @@ export function usePostService() {
         getProjectPosts,
         getPostImages,
         getPostLikes,
+        getSavedPosts,
 
         savePost,
         likePost,

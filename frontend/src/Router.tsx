@@ -11,6 +11,7 @@ import RightColumn from "src/features/layouts/RightColumn.tsx";
 import LeftColumn from "src/features/layouts/LeftColumn.tsx";
 import ProjectForm from "src/features/projects/create/ProjectForm.tsx";
 import ProjectView from "src/features/projects/view/ProjectView.tsx";
+import SavedPosts from "src/features/posts/saved/SavedPosts";
 
 const router = createBrowserRouter([
     {
@@ -24,6 +25,18 @@ const router = createBrowserRouter([
                         <ThreeColumnLayout
                             leftContent={<LeftColumn />}
                             centerContent={<App />}
+                            rightContent={<RightColumn></RightColumn>}
+                        />
+                    </ProtectedRoute>
+
+            },
+            {
+                path: "/saved",
+                element:
+                    <ProtectedRoute>
+                        <ThreeColumnLayout
+                            leftContent={<LeftColumn />}
+                            centerContent={<SavedPosts />}
                             rightContent={<RightColumn></RightColumn>}
                         />
                     </ProtectedRoute>
