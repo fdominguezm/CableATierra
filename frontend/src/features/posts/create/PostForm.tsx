@@ -1,6 +1,6 @@
 import { Add, Close } from '@mui/icons-material';
 import { Box, CircularProgress, FormControl, FormHelperText, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from '@mui/material';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormik } from 'formik';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,7 @@ export default function PostForm({ onClose }: PostFormProps) {
     const { postSchema } = usePostSchema();
     const { user } = useAuth();
     const { t } = useTranslation();
+    const queryClient = useQueryClient();
 
     const [imagePreviews, setImagePreviews] = useState<string[]>([])
     const [page, setPage] = useState(1);
@@ -52,6 +53,9 @@ export default function PostForm({ onClose }: PostFormProps) {
             formik.values.images.forEach(async (value) => {
                 await postService.uploadPostImages(response.id, value)
             })
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["posts", "project", Number(formik.values.projectId), 1] });
         }
     })
 
@@ -114,7 +118,17 @@ export default function PostForm({ onClose }: PostFormProps) {
                         >
                             {isLoading && <LoadingComponent message={t("loading")} />}
                             {isError && <ErrorComponent />}
-                            {projectData && page > 1 &&
+                            {projectData && projectData.content.length == 0 &&
+                                <MenuItem
+                                    value=''
+                                    onClick={() => {
+                                        setOpen(false);
+                                    }}
+                                >
+                                    {t('post.create.noProject')}
+                                </MenuItem>
+                            }
+                            {projectData && projectData.content.length != 0 && page > 1 &&
                                 <MenuItem
                                     value=''
                                     onClick={() => {
@@ -124,7 +138,7 @@ export default function PostForm({ onClose }: PostFormProps) {
                                     {t('post.create.previous')}
                                 </MenuItem>
                             }
-                            {projectData && projectData.content.map((project) => (
+                            {projectData && projectData.content.length != 0 && projectData.content.map((project) => (
                                 <MenuItem
                                     onClick={() => setOpen(false)}
                                     key={project.id}
@@ -133,7 +147,7 @@ export default function PostForm({ onClose }: PostFormProps) {
                                 </MenuItem>
                             ))}
 
-                            {projectData && page < (projectData.totalPages ?? 1) &&
+                            {projectData && projectData.content.length != 0 && page < (projectData.totalPages ?? 1) &&
                                 <MenuItem
                                     value=''
                                     onClick={() => {

@@ -93,6 +93,8 @@
       "images": "Images",
       "submit": "Create Project",
       "selectMembers": "Select Members",
+      "selectedMembers": "Selected Members",
+      "emptyMembers": "No Contacts Found",
       "errors": {
         "mainImage": {
           "required": "Project Image is required",
@@ -127,6 +129,7 @@
   "post": {
     "create": {
       "project": "Choose Project",
+      "noProject": "You are not in a proyect",
       "title": "Title",
       "content": "Content",
       "images": "Images",
@@ -160,7 +163,8 @@
       "likes": "Likes",
       "comments": {
         "load": "Load More",
-        "comment": "Coment this post..."
+        "comment": "Coment this post...",
+        "empty": "Be the first to comment!"
       }
     }
   },

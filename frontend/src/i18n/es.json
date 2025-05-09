@@ -93,6 +93,8 @@
       "images": "Imagenes",
       "submit": "Crear Proyecto",
       "selectMembers": "Seleccionar Miembros",
+      "selectedMembers": "Miembros Seleccionados",
+      "emptyMembers": "No Tienes Contactos Aun",
       "errors": {
         "mainImage": {
           "required": "Imagen requerida",
@@ -127,6 +129,7 @@
   "post": {
     "create": {
       "project": "Elija un Proyecto",
+      "noProject": "Aun no estas en un proyecto",
       "title": "Titulo",
       "content": "Contenido",
       "images": "Imagenes",
@@ -160,7 +163,8 @@
       "likes": "Me Gusta",
       "comments": {
         "load": "Cargar Mas",
-        "comment": "Comenta esta publicacion..."
+        "comment": "Comenta esta publicacion...",
+        "empty": "Se el primero en comentar!"
       }
     }
   },

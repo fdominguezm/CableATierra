@@ -111,6 +111,16 @@ export default function PostChat({ postId }: PostChatProps) {
             <Box
                 sx={{ overflowY: "auto", flexGrow: 1, pb: 1 }}
             >
+                {comments.length == 0 &&
+                    <Box
+                        height='100%'
+                        alignContent='center'
+                        p={1}>
+                        <Typography justifySelf='center'>
+                            {t('post.view.comments.empty')}
+                        </Typography>
+                    </Box>
+                }
                 {comments.map((value) => (
                     <CatBoxOutlined key={value.id} p={2} m={2}>
                         <CatUser size="small" name={value.user.name} src={value.user.profilePicture} />

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useFormik } from "formik"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   Box,
   TextField,
@@ -53,6 +53,7 @@ export default function ProjectForm() {
   const { t } = useTranslation();
   const { projectSchema } = useProjectSchema();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
@@ -77,6 +78,7 @@ export default function ProjectForm() {
         await projectService.uploadProjectImage(response.id, value)
       })
 
+      queryClient.invalidateQueries({ queryKey: ["projects", 1] });
       navigate("/project/"+response.id)
     },
   })

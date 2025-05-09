@@ -94,99 +94,181 @@ export default function PostModal({ post, user, images, open, onClose, isFollowi
                 flexDirection: 'row'
             }}
         >
-            <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='70%'>
-                <Box display="flex" width='100%'>
-                    <PostUser user={user} isFollowing={isFollowing} formattedDate={formattedDate} />
-                </Box>
-                {/* Title */}
-                <Typography variant="h6" fontWeight="bold" gutterBottom>
-                    {post.title}
-                </Typography>
-                <Box sx={{ width: '100%', height: '80%', maxHeight: '80%' }} >
-                    <ImageCarousel images={images} />
-                </Box>
-            </Box>
-            <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
-            <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>
-                <CatBoxOutlined
-                    display="flex"
-                    justifyContent="center"
-                    alignItems="center"
-                    sx={{
-                        cursor: 'pointer',
-                        p: 1
-                    }}
-                    onClick={() => navigate(`/project/${post.projectId}`)}
-                >
-                    <Typography fontWeight="bold">
-                        {post.projectTitle}
-                    </Typography>
-                </CatBoxOutlined>
-                <Box
-                    display="flex"
-                    justifyContent="center"
-                    alignItems="center"
-                    width="100%"
-                    mt={2}
-                    mb={2}
-                >
-                    <Typography variant="body1" color="text.primary">
-                        {post.content}
-                    </Typography>
-                </Box>
-                {/* Bookmark icon */}
-                < Box mb={2} display="flex" justifyContent="flex-end" >
-                    {isLiked !== undefined &&
-                        <> {isLiked ?
-                            <IconButton
-                                color='primary'
-                                onClick={() => unlikeMutation.mutate()}
-                                disabled={unlikeMutation.isPending}
-                            >
-                                <FavoriteIcon />
-                            </IconButton> :
-                            <IconButton
-                                onClick={() => likeMutation.mutate()}
-                                disabled={likeMutation.isPending}
-                                color='primary'
-                            >
-                                <FavoriteBorderIcon />
-                            </IconButton>
-                        }
-                        </>
-                    }
-                    {likes && <IconButton>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</IconButton>}
-                    {isSaved !== undefined &&
-                        <> {isSaved ?
-                            <IconButton
-                                color='primary'
-                                onClick={() => unsaveMutation.mutate()}
-                                disabled={unsaveMutation.isPending}
-                            >
-                                <BookmarkIcon />
-                            </IconButton> :
-                            <IconButton
-                                onClick={() => saveMutation.mutate()}
-                                disabled={saveMutation.isPending}
-                                color='primary'
-                            >
-                                <BookmarkBorderIcon />
-                            </IconButton>
-                        }
-                        </>
-                    }
-                </Box>
-                {/* <CatBoxOutlined
-                    display="flex"
-                    justifyContent="center"
-                    alignItems="center"
-                    width="100%"
-                    height='100%'
-                >
-                    Aca Van Los Comentarios
-                </CatBoxOutlined> */}
-                <PostChat postId={post.id}/>
-            </Box>
+            {images.length != 0 ?
+                <>
+                    <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='70%'>
+                        <Box display="flex" width='100%'>
+                            <PostUser user={user} isFollowing={isFollowing} formattedDate={formattedDate} />
+                        </Box>
+                        {/* Title */}
+                        <Typography variant="h6" fontWeight="bold" gutterBottom>
+                            {post.title}
+                        </Typography>
+                        <Box sx={{ width: '100%', height: '80%', maxHeight: '80%' }} >
+                            <ImageCarousel images={images} />
+                        </Box>
+                    </Box>
+                    <Divider orientation="vertical" flexItem sx={{ mx: 2, borderColor: theme.palette.primary.main }} />
+                    <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='25%' pl={4}>
+                        <CatBoxOutlined
+                            display="flex"
+                            justifyContent="center"
+                            alignItems="center"
+                            sx={{
+                                cursor: 'pointer',
+                                p: 1
+                            }}
+                            onClick={() => navigate(`/project/${post.projectId}`)}
+                        >
+                            <Typography fontWeight="bold">
+                                {post.projectTitle}
+                            </Typography>
+                        </CatBoxOutlined>
+                        <Box
+                            display="flex"
+                            justifyContent="center"
+                            alignItems="center"
+                            width="100%"
+                            mt={2}
+                            mb={2}
+                        >
+                            <Typography variant="body1" color="text.primary">
+                                {post.content}
+                            </Typography>
+                        </Box>
+                        {/* Bookmark icon */}
+                        < Box mb={2} display="flex" justifyContent="flex-end" >
+                            {isLiked !== undefined &&
+                                <> {isLiked ?
+                                    <IconButton
+                                        color='primary'
+                                        onClick={() => unlikeMutation.mutate()}
+                                        disabled={unlikeMutation.isPending}
+                                    >
+                                        <FavoriteIcon />
+                                        {likes != undefined && <Typography>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</Typography>}
+                                    </IconButton> :
+                                    <IconButton
+                                        onClick={() => likeMutation.mutate()}
+                                        disabled={likeMutation.isPending}
+                                        color='primary'
+                                    >
+                                        <FavoriteBorderIcon />
+                                        {likes != undefined && <Typography>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</Typography>}
+                                    </IconButton>
+                                }
+                                </>
+                            }
+                            {isSaved !== undefined &&
+                                <> {isSaved ?
+                                    <IconButton
+                                        color='primary'
+                                        onClick={() => unsaveMutation.mutate()}
+                                        disabled={unsaveMutation.isPending}
+                                    >
+                                        <BookmarkIcon />
+                                    </IconButton> :
+                                    <IconButton
+                                        onClick={() => saveMutation.mutate()}
+                                        disabled={saveMutation.isPending}
+                                        color='primary'
+                                    >
+                                        <BookmarkBorderIcon />
+                                    </IconButton>
+                                }
+                                </>
+                            }
+                        </Box>
+                        <PostChat postId={post.id} />
+                    </Box>
+                </> :
+                <>
+                    <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='100%'>
+                        <Box display="flex" width='100%'>
+                            <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='70%'>
+                                <Box display="flex" width='100%'>
+                                    <PostUser user={user} isFollowing={isFollowing} formattedDate={formattedDate} />
+                                </Box>
+                            </Box>
+                            <Box display="flex" flexDirection='column' justifyContent="space-between" alignItems="center" width='30%' pl={4}>
+                                <CatBoxOutlined
+                                    display="flex"
+                                    justifyContent="center"
+                                    alignItems="center"
+                                    sx={{
+                                        cursor: 'pointer',
+                                        p: 1
+                                    }}
+                                    onClick={() => navigate(`/project/${post.projectId}`)}
+                                >
+                                    <Typography fontWeight="bold">
+                                        {post.projectTitle}
+                                    </Typography>
+                                </CatBoxOutlined>
+                            </Box>
+                        </Box>
+                        {/* Title */}
+                        <Typography variant="h6" fontWeight="bold" gutterBottom>
+                            {post.title}
+                        </Typography>
+                        <Box
+                            display="flex"
+                            justifyContent="center"
+                            alignItems="center"
+                            width="100%"
+                            mt={2}
+                            mb={2}
+                        >
+                            <Typography variant="body1" color="text.primary">
+                                {post.content}
+                            </Typography>
+                        </Box>
+                        {/* Bookmark icon */}
+                        < Box mb={2} display="flex" justifyContent="flex-end" >
+                            {isLiked !== undefined &&
+                                <> {isLiked ?
+                                    <IconButton
+                                        color='primary'
+                                        onClick={() => unlikeMutation.mutate()}
+                                        disabled={unlikeMutation.isPending}
+                                    >
+                                        <FavoriteIcon />
+                                        {likes != undefined && <Typography>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</Typography>}
+                                    </IconButton> :
+                                    <IconButton
+                                        onClick={() => likeMutation.mutate()}
+                                        disabled={likeMutation.isPending}
+                                        color='primary'
+                                    >
+                                        <FavoriteBorderIcon />
+                                        {likes != undefined && <Typography>{likes} {likes === 1 ? t('post.view.like') : t('post.view.likes')}</Typography>}
+                                    </IconButton>
+                                }
+                                </>
+                            }
+                            {isSaved !== undefined &&
+                                <> {isSaved ?
+                                    <IconButton
+                                        color='primary'
+                                        onClick={() => unsaveMutation.mutate()}
+                                        disabled={unsaveMutation.isPending}
+                                    >
+                                        <BookmarkIcon />
+                                    </IconButton> :
+                                    <IconButton
+                                        onClick={() => saveMutation.mutate()}
+                                        disabled={saveMutation.isPending}
+                                        color='primary'
+                                    >
+                                        <BookmarkBorderIcon />
+                                    </IconButton>
+                                }
+                                </>
+                            }
+                        </Box>
+                        <PostChat postId={post.id} />
+                    </Box>
+                </>}
         </CatModal>
 
     )

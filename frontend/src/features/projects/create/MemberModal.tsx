@@ -34,15 +34,15 @@ export default function MemberModal({ members, addMember, removeMember, open, on
 
     useEffect(() => {
         if (!!user && dataMembers?.totalPages && currentPage < dataMembers?.totalPages) {
-          const nextPage = currentPage + 1;
-          queryClient.prefetchQuery({
-            queryFn: async () => {
-                return await userService.getFriends(user!.id, nextPage)
-            },
-            queryKey: ["friends", user?.id, nextPage],
-          });
+            const nextPage = currentPage + 1;
+            queryClient.prefetchQuery({
+                queryFn: async () => {
+                    return await userService.getFriends(user!.id, nextPage)
+                },
+                queryKey: ["friends", user?.id, nextPage],
+            });
         }
-      }, [currentPage, dataMembers]);
+    }, [currentPage, dataMembers]);
 
 
     return (
@@ -63,26 +63,27 @@ export default function MemberModal({ members, addMember, removeMember, open, on
 
             <Divider sx={{ mb: 2 }} />
 
-            <Typography>
-                {t('project.create.selectMembers')}
-            </Typography>
 
-            <List sx={{ overflow: "auto" }}>
-                {members.map((user) => (
-                    <ListItem key={user.id} disablePadding sx={{ mb: 0.5 }}>
-                        <ListItemButton
-                            onClick={() => removeMember(user.id)}
-                        >
-                            <CatUser name={user.name} src={user.profilePicture} />
-                        </ListItemButton>
-                    </ListItem>
-                ))}
-            </List>
 
-            <Divider sx={{ mb: 2 }} />
+            {!!dataMembers?.content && dataMembers.content.length != 0 ? <>
+                <Typography>
+                    {t('project.create.selectedMembers')}
+                </Typography>
 
-            <List sx={{ overflow: "auto" }}>
-                {!!dataMembers?.content ? <>
+                <List sx={{ overflow: "auto" }}>
+                    {members.map((user) => (
+                        <ListItem key={user.id} disablePadding sx={{ mb: 0.5 }}>
+                            <ListItemButton
+                                onClick={() => removeMember(user.id)}
+                            >
+                                <CatUser name={user.name} src={user.profilePicture} />
+                            </ListItemButton>
+                        </ListItem>
+                    ))}
+                </List>
+
+                <Divider sx={{ mb: 2 }} />
+                <List sx={{ overflow: "auto" }}>
                     {dataMembers.content
                         .filter((user) => !members.some((member) => member.id === user.id))
                         .map((user) => (
@@ -94,12 +95,12 @@ export default function MemberModal({ members, addMember, removeMember, open, on
                                 </ListItemButton>
                             </ListItem>
                         ))}
-                </> :
-                    <>
-
-                    </>
-                }
-            </List>
+                </List>
+            </> :
+                <Typography>
+                    {t('project.create.emptyMembers')}
+                </Typography>
+            }
 
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                 <Pagination
