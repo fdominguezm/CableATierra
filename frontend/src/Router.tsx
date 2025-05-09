@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import App from "src/features/App.tsx";
 import Error from "src/features/Error.tsx";
 import Login from "src/features/Login.tsx";
-import UserProfile from "src/features/UserProfile.tsx";
+import UserProfile from "src/features/profile/UserProfile";
 import Register from "src/features/register/Register.tsx";
 import ProtectedRoute from "src/components/ProtectedRoute.tsx";
 import MainLayout from "src/features/layouts/MainLayout.tsx";

@@ -13,7 +13,7 @@ import {
   Pagination,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useUserService } from 'src/services/useUserService';
 import LoadingComponent from 'src/components/LoadingComponent';
 import ErrorComponent from 'src/components/ErrorComponent';
@@ -22,8 +22,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from 'src/contexts/AuthContext';
 import { useProjectService } from 'src/services/useProjectService';
 import { usePostService } from 'src/services/usePostService';
+import User from 'src/models/User';
+import UsersModal from './UsersModal';
 
-export default function ProfileCenter() {
+export default function UserProfile() {
   const [tabIndex, setTabIndex] = useState(0);
   const theme = useTheme();
   const { userId } = useParams();
@@ -34,7 +36,7 @@ export default function ProfileCenter() {
   const { user, handleEditProfile, uploadProfilePicture } = useAuth();
   const queryClient = useQueryClient();
 
-  
+
 
   const [openEditModal, setOpenEditModal] = useState(false);
   const [profilePicture, setProfilePicture] = useState(user?.profilePicture || "");
@@ -50,6 +52,13 @@ export default function ProfileCenter() {
   const [projectsTotalPages, setProjectsTotalPages] = useState(1);
   const [collaborationsPage, setCollaborationsPage] = useState(1);
   const [collaborationsTotalPages, setCollaborationsTotalPages] = useState(1);
+
+
+  const [isOpenFollowersModal, setIsOpenFollowersModal] = useState(false);
+  const [isOpenFollowingModal, setIsOpenFollowingModal] = useState(false);
+
+  const navigate = useNavigate();
+
 
   const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -123,11 +132,11 @@ export default function ProfileCenter() {
     setTabIndex(newValue);
   };
 
-  if (isUserProfileLoading || isUserFollowersLoading || isUserFollowingLoading || isUserProjectsLoading  || isUserCollaborationsLoading) {
+  if (isUserProfileLoading || isUserFollowersLoading || isUserFollowingLoading || isUserProjectsLoading || isUserCollaborationsLoading) {
     return <LoadingComponent message={t("loading")} />;
   }
 
-  if (isUserProfileError || isUserFollowersError || isUserFollowingError || isUserProjectsError  || isUserCollaborationsError) {
+  if (isUserProfileError || isUserFollowersError || isUserFollowingError || isUserProjectsError || isUserCollaborationsError) {
     return <ErrorComponent message={t("error")} goBackTo={"/"} />;
   }
 
@@ -177,42 +186,62 @@ export default function ProfileCenter() {
             {t("profile.edit")}
           </Button>
         }
-        <Avatar
-          src={`data:image/jpeg;base64,${user?.profilePicture}`}
-          sx={{ width: 100, height: 100, mb: 1 }}
-        />
-        {userId ? (
-        <Typography variant="h6">{userProfile?.name}</Typography>
 
-        ):(
-          <Typography variant="h6">{user?.name}</Typography>
+        {userId ? (
+          <>
+            <Avatar
+              src={`data:image/jpeg;base64,${userProfile?.profilePicture}`}
+              sx={{ width: 100, height: 100, mb: 1 }}
+            />
+            <Typography variant="h6">{userProfile?.name}</Typography>
+          </>
+
+        ) : (
+          <>
+            <Avatar
+              src={`data:image/jpeg;base64,${user?.profilePicture}`}
+              sx={{ width: 100, height: 100, mb: 1 }}
+            />
+            <Typography variant="h6">{user?.name}</Typography>
+          </>
 
         )
 
         }
-        <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Box
-              key={i}
-              sx={{
-                width: 10,
-                height: 10,
-                borderRadius: '50%',
-                bgcolor: i < 4 ? theme.palette.primary.main : 'lightgray',
-              }}
-            />
-          ))}
-        </Box>
         <Typography color="text" sx={{ mt: 1 }}>
           {userProfile?.email}
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, mt: 1, flexWrap: 'wrap' }}>
-          <Typography >{userFollowers?.totalCount} {t("profile.followers")}</Typography>
-          <Typography >{userFollowing?.totalCount} {t("profile.following")}</Typography>
+          <Typography onClick={(e) => {
+            setIsOpenFollowersModal(true);
+          }} >{userFollowers?.totalCount} {t("profile.followers")}</Typography>
+          <Typography onClick={(e) => {
+            setIsOpenFollowingModal(true);
+          }} >{userFollowing?.totalCount} {t("profile.following")}</Typography>
           <Typography >{userProjects?.totalCount} {t("profile.projects.title")}</Typography>
           <Typography >{userCollaborations?.totalCount} {t("profile.collaborations.title")}</Typography>
         </Box>
+        <UsersModal
+          open={isOpenFollowersModal}
+          onClose={() => setIsOpenFollowersModal(false)}
+          title={t("profile.followers")}
+          user={userProfile!}
+          users={userFollowers?.content!}
+          userFunction={userService.getFollowers}
+          searchFunction={userService.searchFollowers}
+          text={"Followers"}
+        />
 
+        <UsersModal
+          open={isOpenFollowingModal}
+          onClose={() => setIsOpenFollowingModal(false)}
+          title={t("profile.following")}
+          user={userProfile!}
+          users={userFollowing?.content!}
+          userFunction={userService.getFollowing}
+          searchFunction={userService.searchFollowing}
+          text={"Following"}
+        />
       </Box>
 
       {/* Tabs */}
@@ -224,7 +253,7 @@ export default function ProfileCenter() {
 
       <Divider sx={{ mb: 2 }} />
 
-      
+
       {tabIndex === 0 && (
         // userPosts?.totalCount !== 0 ? (
         //   <>
@@ -252,20 +281,20 @@ export default function ProfileCenter() {
         //       </Card>
         //     ))}
         //   </>) :
-          (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                height: '100%',
-              }}
-            >
-              <Typography variant="h6" color="text">
-                {t("profile.posts.noPosts")}
-              </Typography>
-            </Box>
-          )
+        (
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              height: '100%',
+            }}
+          >
+            <Typography variant="h6" color="text">
+              {t("profile.posts.noPosts")}
+            </Typography>
+          </Box>
+        )
       )}
 
       {tabIndex === 1 && (
@@ -278,6 +307,7 @@ export default function ProfileCenter() {
                   mb: 2,
                   borderLeft: `4px solid ${theme.palette.primary.main}`,
                 }}
+                onClick={() => navigate(`/project/${project.id}`)}
               >
                 <CardContent>
                   <Box display="flex" justifyContent="space-between" alignItems="center">
@@ -333,6 +363,7 @@ export default function ProfileCenter() {
                   mb: 2,
                   borderLeft: `4px solid ${theme.palette.primary.main}`,
                 }}
+                onClick={() => navigate(`/project/${project.id}`)}
               >
                 <CardContent>
                   <Box display="flex" justifyContent="space-between" alignItems="center">

@@ -18,6 +18,7 @@ import { useUserService } from '../../services/useUserService';
 import LoadingComponent from '../../components/LoadingComponent';
 import ErrorComponent from '../../components/ErrorComponent';
 import User from '../../models/User';
+import { useNavigate } from 'react-router-dom';
 
 
 export default function RightColumn() {
@@ -28,6 +29,8 @@ export default function RightColumn() {
   const [friendsPage, setFriendsPage] = useState(1);
   const [friends, setFriends] = useState<User[]>([]);
   const [friendsTotalPages, setFriendsTotalPages] = useState(1);
+  const navigate = useNavigate();
+
 
 
   const {
@@ -61,7 +64,7 @@ export default function RightColumn() {
 
   return (
     <>
-      <Box sx={{  display: 'flex', flexDirection: 'column', gap: 2, padding: 2 ,justifyContent: "space-between", pt: 2,maxWidth: 500, }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 2, justifyContent: "space-between", pt: 2, maxWidth: 500, }}>
 
         <Card
           variant="outlined"
@@ -84,7 +87,7 @@ export default function RightColumn() {
               <>
                 < Stack spacing={1} mb={2}>
                   {friends.map((contact) => (
-                    <Box key={contact.name} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box key={contact.name} sx={{ display: 'flex', alignItems: 'center', gap: 1 }} onClick={() => navigate(`/profile/${contact.id}`)}>
                       <Avatar src={`data:image/jpeg;base64,${contact.profilePicture}`} />
                       <Typography variant="body1">{contact.name}</Typography>
                     </Box>

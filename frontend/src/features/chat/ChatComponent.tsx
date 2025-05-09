@@ -11,6 +11,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { MessageForm } from "../../services/useMessageService"; // Ajusta la ruta según sea necesario
 import { useUserService } from "../../services/useUserService";
 import User from "../../models/User";
+import UsersModal from "../profile/UsersModal";
 
 const ChatComponent = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,12 +27,12 @@ const ChatComponent = () => {
   const [chats, setChats] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const chatRef = useRef<HTMLDivElement | null>(null);
-  const [showNewChatMenu, setShowNewChatMenu] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const userService = useUserService();
   const [friendsPage, setFriendsPage] = useState(1);
   const [friends, setFriends] = useState<User[]>([]);
   const [friendsTotalPages, setFriendsTotalPages] = useState(1);
+
+  const [isOpenFriendsModal, setIsOpenFriendsModal] = useState(false);
 
 
 
@@ -83,7 +84,7 @@ const ChatComponent = () => {
     isLoading: isFriendsLoading,
     isError: isFriendsError,
   } = useQuery({
-    queryKey: ['friends', user?.id, friendsPage],
+    queryKey: ['userFriends', user?.id, friendsPage],
     queryFn: () => {
       if (!user?.id) return Promise.resolve(null);
       return userService.getFriends(user.id, friendsPage);
@@ -230,53 +231,21 @@ const ChatComponent = () => {
                     color="primary"
                     startIcon={<Chat />}
                     onClick={(e) => {
-                      setAnchorEl(e.currentTarget);
-                      setShowNewChatMenu(true);
+                      setIsOpenFriendsModal(true);
                     }}
                   >
                     {t("chats.new-message")}
                   </Button>
-                  <Menu
-                    anchorEl={anchorEl}
-                    open={showNewChatMenu}
-                    onClose={() => setShowNewChatMenu(false)}
-                  >
-                    {friends.length === 0 ? (
-                      <MenuItem disabled>{t("chats.no-friends")}</MenuItem>
-                    ) : (
-                      friends.map((user) => (
-                        <MenuItem
-                          key={user.id}
-                          onClick={() => {
-                            setActiveChat(user.id);
-                            setMessages([]);
-                            setMessagesPage(1);
-                            setShowNewChatMenu(false);
-                            setIsOpen(true);
-                          }}
-                        >
-                          <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />
-                          {user.name}
-                        </MenuItem>
-                      ))
-                    )}
-                    {friends.length > 0 && (
-                      <MenuItem divider>
-                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                            <Pagination
-                              count={friendsTotalPages}
-                              page={friendsPage}
-                              onChange={(_, value) => setFriendsPage(value)}
-                              size="small"
-                              color="primary"
-                            />
-                          </Box>
-                        </div>
-                      </MenuItem>
-                    )}
-
-                  </Menu>
+                  <UsersModal
+                    open={isOpenFriendsModal}
+                    onClose={() => setIsOpenFriendsModal(false)}
+                    title={t("profile.following")}
+                    user={user!}
+                    users={friends}
+                    userFunction={userService.getFriends}
+                    searchFunction={userService.searchFriends}
+                    text={"Friends"}
+                  />
                 </div>}
 
 
