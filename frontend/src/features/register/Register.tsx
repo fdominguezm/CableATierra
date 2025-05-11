@@ -94,152 +94,165 @@ export default function Register() {
     </React.Fragment>
   );
 
+  const iconButtonRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleIconButtonClick = () => {
+    iconButtonRef.current?.blur();
+    setModalOpen(true);
+  };
+
   return (
-    <Container maxWidth="xs" sx={{ mt: 10 }}>
-      <form onSubmit={formik.handleSubmit}>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 2,
-            padding: 4,
-            border: "1px solid #ccc",
-            borderRadius: 2,
-            boxShadow: 2,
-          }}
-        >
-
-          <Typography variant="h5" component="h1" sx={{ mb: 2 }} align="center">
-            {t("register.text")}
-          </Typography>
-
-          <Box display="flex" justifyContent="center">
-            <IconButton onClick={() => setModalOpen(true)}>
-              {previewUrl ? (
-                <img
-                  src={previewUrl}
-                  alt="Preview"
-                  style={{ width: 80, height: 80, borderRadius: "50%", objectFit: "cover" }}
-                />
-              ) : (
-                <FileUploadIcon sx={{ fontSize: 80 }} />
-              )}
-            </IconButton>
-          </Box>
-
-          <TextField
-            name="username"
-            label={t("register.username")}
-            variant="outlined"
-            fullWidth
-            value={formik.values.username}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={formik.touched.username && Boolean(formik.errors.username)}
-            helperText={formik.touched.username && formik.errors.username}
-          />
-          <TextField
-            name="email"
-            label={t("register.email")}
-            variant="outlined"
-            fullWidth
-            value={formik.values.email}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={formik.touched.email && Boolean(formik.errors.email)}
-            helperText={formik.touched.email && formik.errors.email}
-          />
-          <TextField
-            name="password"
-            label={t("register.password")}
-            variant="outlined"
-            type="password"
-            fullWidth
-            value={formik.values.password}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={formik.touched.password && Boolean(formik.errors.password)}
-            helperText={formik.touched.password && formik.errors.password}
-          />
-          <TextField
-            name="repeatPassword"
-            label={t("register.repeat-password")}
-            variant="outlined"
-            type="password"
-            fullWidth
-            value={formik.values.repeatPassword}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={formik.touched.repeatPassword && Boolean(formik.errors.repeatPassword)}
-            helperText={formik.touched.repeatPassword && formik.errors.repeatPassword}
-          />
+    <>
+      <Container maxWidth="xs" sx={{ mt: 10 }}>
+        <form onSubmit={formik.handleSubmit}>
           <Box
-            display='flex'
-            flexDirection='row'
-            justifyContent="space-between"
-            alignItems="center"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              padding: 4,
+              border: "1px solid #ccc",
+              borderRadius: 2,
+              boxShadow: 2,
+            }}
           >
+
+            <Typography variant="h5" component="h1" sx={{ mb: 2 }} align="center">
+              {t("register.text")}
+            </Typography>
+
+            <Box display="flex" justifyContent="center">
+              <IconButton
+                ref={iconButtonRef}
+                onClick={handleIconButtonClick}
+              >
+                {previewUrl ? (
+                  <img
+                    src={previewUrl}
+                    alt="Preview"
+                    style={{ width: 80, height: 80, borderRadius: "50%", objectFit: "cover" }}
+                  />
+                ) : (
+                  <FileUploadIcon sx={{ fontSize: 80 }} />
+                )}
+              </IconButton>
+            </Box>
+
+            <TextField
+              name="username"
+              label={t("register.username")}
+              variant="outlined"
+              fullWidth
+              value={formik.values.username}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.username && Boolean(formik.errors.username)}
+              helperText={formik.touched.username && formik.errors.username}
+            />
+            <TextField
+              name="email"
+              label={t("register.email")}
+              variant="outlined"
+              fullWidth
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.email && Boolean(formik.errors.email)}
+              helperText={formik.touched.email && formik.errors.email}
+            />
+            <TextField
+              name="password"
+              label={t("register.password")}
+              variant="outlined"
+              type="password"
+              fullWidth
+              value={formik.values.password}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.password && Boolean(formik.errors.password)}
+              helperText={formik.touched.password && formik.errors.password}
+            />
+            <TextField
+              name="repeatPassword"
+              label={t("register.repeat-password")}
+              variant="outlined"
+              type="password"
+              fullWidth
+              value={formik.values.repeatPassword}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.repeatPassword && Boolean(formik.errors.repeatPassword)}
+              helperText={formik.touched.repeatPassword && formik.errors.repeatPassword}
+            />
             <Box
-              pr={2}
+              display='flex'
+              flexDirection='row'
+              justifyContent="space-between"
+              alignItems="center"
             >
+              <Box
+                pr={2}
+              >
+                <Button
+                  type="submit"
+                  variant="contained"
+                  color="primary"
+                  fullWidth
+                  disabled={!formik.isValid || uploadMutation.isPending}
+                >
+                  {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>{t("register.title")}</>}
+                </Button>
+              </Box>
               <Button
-                type="submit"
-                variant="contained"
+                variant="outlined"
                 color="primary"
                 fullWidth
-                disabled={!formik.isValid || uploadMutation.isPending}
+                component={Link}
+                to="/login"
               >
-                {uploadMutation.isPending ? <CircularProgress size={24} color="inherit" /> : <>{t("register.title")}</>}
+                {t("login.title")}
               </Button>
             </Box>
-            <Button
-              variant="outlined"
-              color="primary"
-              fullWidth
-              component={Link}
-              to="/login"
-            >
-              {t("login.title")}
-            </Button>
           </Box>
-        </Box>
-      </form>
+        </form>
 
-      <Snackbar
-        open={open}
-        autoHideDuration={6000}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={t("register.errors.email.exists")}
-        action={action}
-        sx={{
-          position: "relative",
-          bottom: -40, // Move it below the box
-          "& .MuiSnackbarContent-root": {
-            backgroundColor: "red",
-            color: "white",
-            justifyContent: "center",
-          },
-        }}
-      />
-      <Snackbar
-        open={openUnknownError}
-        autoHideDuration={6000}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={t("register.errors.unknown")}
-        action={action}
-        sx={{
-          position: "relative",
-          bottom: -40, // Move it below the box
-          "& .MuiSnackbarContent-root": {
-            backgroundColor: "red",
-            color: "white",
-            justifyContent: "center",
-          },
-        }}
-      />
+        <Snackbar
+          open={open}
+          autoHideDuration={6000}
+          onClose={handleClose}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+          message={t("register.errors.email.exists")}
+          action={action}
+          sx={{
+            position: "relative",
+            bottom: -40, // Move it below the box
+            "& .MuiSnackbarContent-root": {
+              backgroundColor: "red",
+              color: "white",
+              justifyContent: "center",
+            },
+          }}
+        />
+        <Snackbar
+          open={openUnknownError}
+          autoHideDuration={6000}
+          onClose={handleClose}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+          message={t("register.errors.unknown")}
+          action={action}
+          sx={{
+            position: "relative",
+            bottom: -40, // Move it below the box
+            "& .MuiSnackbarContent-root": {
+              backgroundColor: "red",
+              color: "white",
+              justifyContent: "center",
+            },
+          }}
+        />
+      </Container>
+
       <ImageUploadModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -248,6 +261,6 @@ export default function Register() {
           formik.setFieldValue("profilePicture", file);
         }}
       />
-    </Container>
+    </>
   );
 }

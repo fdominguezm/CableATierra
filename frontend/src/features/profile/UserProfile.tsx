@@ -18,14 +18,12 @@ import { useUserService } from 'src/services/useUserService';
 import LoadingComponent from 'src/components/LoadingComponent';
 import ErrorComponent from 'src/components/ErrorComponent';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from 'src/contexts/AuthContext';
 import { useProjectService } from 'src/services/useProjectService';
-import { usePostService } from 'src/services/usePostService';
-import User from 'src/models/User';
 import UsersModal from './UsersModal';
-import PostView from '../posts/view/PostView';
 import UserPosts from './UserPosts';
+import EditUserModal from 'src/features/profile/EditUserModal';
 
 export default function UserProfile() {
   const [tabIndex, setTabIndex] = useState(0);
@@ -33,21 +31,12 @@ export default function UserProfile() {
   const { userId } = useParams();
   const userService = useUserService();
   const projectService = useProjectService();
-  const postService = usePostService();
   const { t } = useTranslation();
-  const { user, handleEditProfile, uploadProfilePicture } = useAuth();
-  const queryClient = useQueryClient();
+  const { user } = useAuth();
 
 
 
   const [openEditModal, setOpenEditModal] = useState(false);
-  const [profilePicture, setProfilePicture] = useState(user?.profilePicture || "");
-  const [profilePictureFile, setProfilePictureFile] = useState<null | File>(null);
-  const [name, setName] = useState(user?.name || "");
-  const [email] = useState(user?.email || "");
-  const [password, setPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [repeatNewPassword, setRepeatNewPassword] = useState("");
 
 
   const [projectsPage, setProjectsPage] = useState(1);
@@ -60,20 +49,6 @@ export default function UserProfile() {
   const [isOpenFollowingModal, setIsOpenFollowingModal] = useState(false);
 
   const navigate = useNavigate();
-
-
-  const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setProfilePictureFile(file);
-      const reader = new FileReader();
-      reader.onload = () => {
-        const base64 = (reader.result as string).split(',')[1];
-        setProfilePicture(base64);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   const { data: userProfile, isLoading: isUserProfileLoading, isError: isUserProfileError, } = useQuery({
     queryFn: async () => {
@@ -136,20 +111,6 @@ export default function UserProfile() {
     return <ErrorComponent message={t("error")} goBackTo={"/"} />;
   }
 
-  const handleSaveProfile = async () => {
-
-    if (profilePictureFile) {
-      await uploadProfilePicture(profilePictureFile);
-    }
-
-    if (userProfile?.provider === "local") {
-      await handleEditProfile(name, password, newPassword, repeatNewPassword);
-    } else {
-      await handleEditProfile(name);
-    }
-
-  }
-
   return (
     <Box sx={{ flex: 1, p: 2 }}>
       {/* Perfil */}
@@ -208,10 +169,10 @@ export default function UserProfile() {
           {userProfile?.email}
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, mt: 1, flexWrap: 'wrap' }}>
-          <Typography onClick={(e) => {
+          <Typography onClick={() => {
             setIsOpenFollowersModal(true);
           }} >{userFollowers?.totalCount} {t("profile.followers")}</Typography>
-          <Typography onClick={(e) => {
+          <Typography onClick={() => {
             setIsOpenFollowingModal(true);
           }} >{userFollowing?.totalCount} {t("profile.following")}</Typography>
           <Typography >{userProjects?.totalCount} {t("profile.projects.title")}</Typography>
@@ -372,134 +333,13 @@ export default function UserProfile() {
         )
         }
       </Box>
-      {openEditModal && (
-        <Box
-          sx={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
-            bgcolor: 'rgba(0,0,0,0.5)',
-            zIndex: 1300,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          onClick={() => setOpenEditModal(false)}
-        >
-          <Box
-            sx={{
-              backgroundColor: 'white',
-              borderRadius: 3,
-              p: 3,
-              minWidth: 400,
-              maxWidth: '90vw',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Typography variant="h6" gutterBottom>{t("profile.editProfile")}</Typography>
-
-            <Box display="flex" flexDirection="column" gap={2} >
-              <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
-                <Avatar
-                  src={`data:image/jpeg;base64,${profilePicture}`}
-                  sx={{ width: 80, height: 80 }}
-                />
-                <Button variant="outlined" component="label">
-                  {t("profile.changePicture")}
-                  <input type="file" hidden accept="image/*" onChange={handleProfilePictureChange} />
-                </Button>
-              </Box>
-
-
-              <Box>
-                <Typography variant="subtitle2">{t("profile.name")}</Typography>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  style={{ width: '100%', padding: '8px', borderRadius: 4, border: '1px solid #ccc' }}
-                />
-              </Box>
-
-              <Box>
-                <Typography variant="subtitle2">{t("profile.email")}</Typography>
-                <input
-                  type="text"
-                  value={email}
-                  disabled
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    borderRadius: 4,
-                    border: '1px solid #ccc',
-                    backgroundColor: '#f5f5f5',
-                    color: '#888',
-                  }}
-                />
-              </Box>
-              {user?.provider === "local" && (
-                <>
-                  <Box>
-                    <Typography variant="subtitle2">{t("profile.currentPassword")}</Typography>
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      style={{ width: '100%', padding: '8px', borderRadius: 4, border: '1px solid #ccc' }}
-                    />
-                  </Box>
-
-                  <Box>
-                    <Typography variant="subtitle2">{t("profile.newPassword")}</Typography>
-                    <input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      disabled={!password}
-                      style={{
-                        width: '100%',
-                        padding: '8px',
-                        borderRadius: 4,
-                        border: '1px solid #ccc',
-                        backgroundColor: !password ? '#f5f5f5' : '#fff',
-                      }}
-                    />
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2">{t("profile.repeatNewPassword")}</Typography>
-                    <input
-                      type="password"
-                      value={repeatNewPassword}
-                      onChange={(e) => setRepeatNewPassword(e.target.value)}
-                      disabled={!newPassword}
-                      style={{
-                        width: '100%',
-                        padding: '8px',
-                        borderRadius: 4,
-                        border: '1px solid #ccc',
-                        backgroundColor: !password ? '#f5f5f5' : '#fff',
-                      }}
-                    />
-                  </Box>
-                </>
-              )}
-
-              <Box display="flex" justifyContent="flex-end" gap={2} mt={2}>
-                <Button variant="outlined" onClick={() => setOpenEditModal(false)}>{t("common.cancel")}</Button>
-                <Button variant="contained" onClick={() => {
-                  handleSaveProfile();
-                  setOpenEditModal(false);
-                }}>
-                  {t("common.save")}
-                </Button>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-      )}
-
+      <EditUserModal
+        open={openEditModal}
+        onClose={() => setOpenEditModal(false)}
+        sx={{
+          width: '50%'
+        }}
+      />
     </Box>
   );
 }

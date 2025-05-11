@@ -52,10 +52,10 @@ export default function ImageUploadModal({
 
         const { file, previewUrl } = await getCroppedImg(imageSrc, croppedAreaPixels, "profile.jpeg");
         onImageCropped(file, previewUrl);
-        onClose();
         setImageSrc(null);
         setZoom(1);
         setCrop({ x: 0, y: 0 });
+        onClose();
     };
 
     const handleClose = () => {

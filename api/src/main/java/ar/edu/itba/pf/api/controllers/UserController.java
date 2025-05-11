@@ -41,7 +41,7 @@ public class UserController {
     public ResponseEntity<?> editUser(@RequestBody @Valid UserEditForm editForm) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-        if ("local".equals(user.getProvider())) {
+        if ("local".equals(user.getProvider()) && editForm.getPassword() != null) {
             if (!passwordEncoder.matches(editForm.password, user.getPassword())){
                 throw new BadRequest("Incorrect password");
             }
