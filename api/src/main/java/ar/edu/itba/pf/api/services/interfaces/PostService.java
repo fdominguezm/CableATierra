@@ -26,6 +26,7 @@ public interface PostService {
     PagedContent<Post> getProjectPosts(Project project, int page, int pageSize);
     PagedContent<Post> getPostsByUser(User user, int page, int pageSize);
 
+    PagedContent<Post> searchPosts(String query, int page, int pageSize);
 
     // Checkers
     boolean isPostLiked(Long postId, Long userId);

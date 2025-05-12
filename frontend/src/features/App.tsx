@@ -1,5 +1,7 @@
 import { Box } from '@mui/material'
+import { useSearchParams } from 'react-router-dom';
 import PostView from 'src/features/posts/view/PostView'
+import SearchView from 'src/features/search/SearchView';
 import Post from 'src/models/Post'
 
 const post: Post = {
@@ -13,6 +15,14 @@ const post: Post = {
 }
 
 export default function App() {
+
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get('search');
+
+  if (search)
+    return <SearchView value={search} />
+
+
   return (
     <Box sx={{ overflowY: "auto", p: 2 }}>
       <Box p={2}>

@@ -117,6 +117,11 @@ public class PostServiceImpl implements PostService {
         return postRepository.getPostsByUser(user, page, pageSize);
     }
 
+    @Override
+    public PagedContent<Post> searchPosts(String query, int page, int pageSize) {
+        return postRepository.searchPosts(query, page, pageSize);
+    }
+
 
     @Override
     public boolean isPostLiked(Long postId, Long userId) {

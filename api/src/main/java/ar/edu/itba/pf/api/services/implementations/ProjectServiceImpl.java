@@ -184,7 +184,10 @@ public class ProjectServiceImpl implements ProjectService {
         return projectRepository.getProjectPayments(project);
     }
 
-
+    @Override
+    public PagedContent<Project> searchProjects(String query, int page, int pageSize) {
+        return projectRepository.searchProjects(query, page, pageSize);
+    }
 
 
     @Override

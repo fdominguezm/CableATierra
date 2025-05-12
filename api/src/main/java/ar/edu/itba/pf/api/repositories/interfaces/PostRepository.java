@@ -24,6 +24,7 @@ public interface PostRepository{
     PagedContent<Post> getProjectPosts(Project project, int page, int pageSize);
     PagedContent<Post> getPostsByUser(User user, int page, int pageSize);
 
+    PagedContent<Post> searchPosts(String query, int page, int pageSize);
 
     Optional<SavedPost> findSavedPost(Long postId, Long userId);
     Optional<PostLike> findPostLike(Long postId, Long userId);

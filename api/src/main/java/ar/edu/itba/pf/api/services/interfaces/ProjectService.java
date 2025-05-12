@@ -40,6 +40,8 @@ public interface ProjectService {
 
     Long getProjectPayments (Project project);
 
+    PagedContent<Project> searchProjects(String query, int page, int pageSize);
+
 
     // Checkers
     boolean isProjectFollower(Long projectId, Long userId);

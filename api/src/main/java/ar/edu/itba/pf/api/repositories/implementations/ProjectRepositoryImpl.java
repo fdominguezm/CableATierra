@@ -281,6 +281,32 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return ((Number) sumQuery.getSingleResult()).longValue();
     }
 
+    @Override
+    public PagedContent<Project> searchProjects(String query, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM projects WHERE title ILIKE '%" + query + "%' OR content ILIKE '%" + query + "%'";
+        Query countQuery = entityManager.createNativeQuery(str);
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM projects WHERE title ILIKE '%" + query + "%' OR content ILIKE '%" + query + "%'";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Project> typedQuery = entityManager.createQuery("FROM Project WHERE id IN :ids", Project.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(typedQuery.getResultList(), page, pageSize, count);
+    }
 
 
     @Override

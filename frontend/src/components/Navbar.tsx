@@ -4,15 +4,22 @@ import { useTranslation } from 'react-i18next';
 import PublicIcon from '@mui/icons-material/Public';
 import SearchIcon from '@mui/icons-material/Search';
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import CatAvatar from 'src/components/design/CatAvatar';
 
 export default function Navbar() {
 
     const authContext = useAuth();
     const { t } = useTranslation();
     const navigate = useNavigate();
+
+    const [value, setValue] = useState("");
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = e.target;
+        setValue(value);
+    };
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
@@ -56,6 +63,8 @@ export default function Navbar() {
                             <Box sx={{ flexGrow: 1 }} />
 
                             <TextField
+                                value={value}
+                                onChange={handleChange}
                                 placeholder={t('navbar.search')}
                                 size="small"
                                 sx={{
@@ -85,6 +94,15 @@ export default function Navbar() {
                                         </InputAdornment>,
                                     },
                                 }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        if (value.trim() == "") {
+                                            navigate("/")
+                                        } else {
+                                            navigate("/?search="+value.trim())
+                                        }
+                                    }
+                                }}
                             />
 
                             <Box sx={{ flexGrow: 1 }} />
@@ -97,7 +115,7 @@ export default function Navbar() {
                                 color="inherit"
                                 onClick={handleMenuOpen}
                             >
-                                <AccountCircleIcon />
+                                <CatAvatar src={authContext.user.profilePicture} />
                             </IconButton>
                             <Menu
                                 anchorEl={anchorEl}

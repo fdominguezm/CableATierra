@@ -140,6 +140,10 @@ export function useProjectService() {
         return (await api.get("/projects/following/" + projectId)).data
     }
 
+    const searchProjects = async (query: string, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
+        return (await api.get("/projects/search?query=" + query + getPaging(false, page, pageSize))).data
+    }
+
 
     return {
         createProject,
@@ -168,5 +172,7 @@ export function useProjectService() {
 
         isPendingMember,
         isProjectFollower,
+
+        searchProjects
     }
 }

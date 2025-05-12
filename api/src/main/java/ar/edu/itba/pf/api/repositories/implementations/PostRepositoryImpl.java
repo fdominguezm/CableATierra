@@ -214,6 +214,33 @@ public class PostRepositoryImpl implements PostRepository {
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 
+    @Override
+    public PagedContent<Post> searchPosts(String query, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM posts WHERE title ILIKE '%" + query + "%' OR content ILIKE '%" + query + "%'";
+        Query countQuery = entityManager.createNativeQuery(str);
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM posts WHERE title ILIKE '%" + query + "%' OR content ILIKE '%" + query + "%'";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Post> typedQuery = entityManager.createQuery("FROM Post WHERE id IN :ids", Post.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(typedQuery.getResultList(), page, pageSize, count);
+    }
+
 
     @Override
     public Optional<SavedPost> findSavedPost(Long postId, Long userId) {

@@ -1,5 +1,6 @@
 package ar.edu.itba.pf.api.controllers;
 
+import ar.edu.itba.pf.api.dtos.PostDTO;
 import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
@@ -225,6 +226,15 @@ public class ProjectController {
     public ResponseEntity<?> isFollowingProject(@PathVariable Long projectId) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return ResponseEntity.ok(projectService.isProjectFollower(projectId, user.getId()));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<?> searchUsersByName(@RequestParam(name = "query") String query,
+                                               @Valid @ModelAttribute PageForm pageForm) {
+//        PagedContent<Project> projects = ;
+//        List<Project> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
+//        PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
+        return ResponseEntity.ok(projectService.searchProjects(query, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault()));
     }
 
 }

@@ -87,6 +87,10 @@ export function usePostService() {
         return (await api.get("/posts/" + postId + "/comments" + getPaging(true, page, pageSize))).data
     }
 
+    const searchPosts = async (query: string, page?: number, pageSize?: number): Promise<PagedContent<Post>> => {
+        return (await api.get("/posts/search?query=" + query + getPaging(false, page, pageSize))).data
+    }
+
     return {
         createPost,
         uploadPostImages,
@@ -105,6 +109,8 @@ export function usePostService() {
         isLiked,
 
         createPostComment,
-        getPostComments
+        getPostComments,
+
+        searchPosts
     }
 }

@@ -156,21 +156,21 @@ export default function PostChat({ postId }: PostChatProps) {
                 placeholder={t('post.view.comments.comment')}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                onKeyPress={(e) => e.key === "Enter" && commentMutation.mutate(value)}
+                onKeyDown={(e) => e.key === "Enter" && commentMutation.mutate(value)}
                 style={{ backgroundColor: "#f5f5f5", borderRadius: 20 }}
-                InputProps={{
-                    style: { borderRadius: 20 },
-                    endAdornment: (
-                        <InputAdornment position="end">
-                            <IconButton
-                                color="primary"
-                                onClick={() => commentMutation.mutate(value)}
-                                disabled={!/\S/.test(value)}
-                            >
-                                <Send />
-                            </IconButton>
-                        </InputAdornment>
-                    ),
+                slotProps={{
+                    input: {
+                        endAdornment:
+                            <InputAdornment position="end">
+                                <IconButton
+                                    color="primary"
+                                    onClick={() => commentMutation.mutate(value)}
+                                    disabled={!/\S/.test(value)}
+                                >
+                                    <Send />
+                                </IconButton>
+                            </InputAdornment>
+                    },
                 }}
             />
         </CatBoxOutlined>
