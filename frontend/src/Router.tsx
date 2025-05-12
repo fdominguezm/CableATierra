@@ -1,5 +1,5 @@
 import { createBrowserRouter } from "react-router-dom";
-import App from "src/features/App.tsx";
+import Feed from "src/features/Feed";
 import Error from "src/features/Error.tsx";
 import Login from "src/features/Login.tsx";
 import UserProfile from "src/features/profile/UserProfile";
@@ -24,7 +24,7 @@ const router = createBrowserRouter([
                     <ProtectedRoute>
                         <ThreeColumnLayout
                             leftContent={<LeftColumn />}
-                            centerContent={<App />}
+                            centerContent={<Feed />}
                             rightContent={<RightColumn></RightColumn>}
                         />
                     </ProtectedRoute>
