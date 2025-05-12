@@ -87,7 +87,7 @@ export default function RightColumn() {
               <>
                 < Stack spacing={1} mb={2}>
                   {friends.map((contact) => (
-                    <Box key={contact.name} sx={{ display: 'flex', alignItems: 'center', gap: 1 }} onClick={() => navigate(`/profile/${contact.id}`)}>
+                    <Box key={contact.name} sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: "pointer" }} onClick={() => navigate(`/profile/${contact.id}`)}>
                       <Avatar src={`data:image/jpeg;base64,${contact.profilePicture}`} />
                       <Typography variant="body1">{contact.name}</Typography>
                     </Box>
