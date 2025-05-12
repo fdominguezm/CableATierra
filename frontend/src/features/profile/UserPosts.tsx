@@ -50,11 +50,13 @@ export default function UserPosts({ userId }: UserPostsProps) {
                 </Box>
             ))}
             {!isLoading && !isError && page < (data ?? 1) &&
-                <CatButton
-                    onClick={() => setPage(page + 1)}
-                >
-                    {t("profile.view.load")}
-                </CatButton>
+                <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
+                    <CatButton
+                        onClick={() => setPage(page + 1)}
+                    >
+                        {t("project.view.load")}
+                    </CatButton>
+                </Box>
             }
             {posts.length === 0 && !isLoading && !isError &&
                 <Typography> {t("profile.posts.noPosts")}

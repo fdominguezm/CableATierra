@@ -34,8 +34,6 @@ export default function UserProfile() {
   const { t } = useTranslation();
   const { user } = useAuth();
 
-
-
   const [openEditModal, setOpenEditModal] = useState(false);
 
 
@@ -181,6 +179,7 @@ export default function UserProfile() {
         <UsersModal
           open={isOpenFollowersModal}
           onClose={() => setIsOpenFollowersModal(false)}
+          onClickUser={(userId:number) => navigate(`/profile/${userId}`)}
           title={t("profile.followers")}
           user={userProfile!}
           users={userFollowers?.content!}
@@ -192,6 +191,7 @@ export default function UserProfile() {
         <UsersModal
           open={isOpenFollowingModal}
           onClose={() => setIsOpenFollowingModal(false)}
+          onClickUser={(userId:number) => navigate(`/profile/${userId}`)}
           title={t("profile.following")}
           user={userProfile!}
           users={userFollowing?.content!}

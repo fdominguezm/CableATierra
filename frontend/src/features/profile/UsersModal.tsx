@@ -29,6 +29,7 @@ import { useEffect } from 'react';
 type UsersModalProps = {
     open: boolean;
     onClose: () => void;
+    onClickUser: (userId: number) => void;
     title: string;
     user: User;
     users: User[];
@@ -40,6 +41,7 @@ type UsersModalProps = {
 const UsersModal: React.FC<UsersModalProps> = ({
     open,
     onClose,
+    onClickUser,
     title,
     user,
     users,
@@ -49,7 +51,6 @@ const UsersModal: React.FC<UsersModalProps> = ({
 }) => {
     const [search, setSearch] = useState('');
     const [submittedSearch, setSubmittedSearch] = useState('');
-    const navigate = useNavigate();
     const { t } = useTranslation();
 
     const [searchResults, setSearchResults] = useState<User[]>([]);
@@ -146,7 +147,7 @@ const UsersModal: React.FC<UsersModalProps> = ({
                                 {searchResults.map((user) => (
                                     <ListItemButton key={user.id} onClick={() => {
                                         onClose();
-                                        navigate(`/profile/${user.id}`);
+                                        onClickUser(user.id);
                                     }}>
                                         <ListItemAvatar>
                                             <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />
@@ -178,7 +179,7 @@ const UsersModal: React.FC<UsersModalProps> = ({
                             {usersList.map((user) => (
                                 <ListItemButton key={user.id} onClick={() => {
                                     onClose();
-                                    navigate(`/profile/${user.id}`);
+                                    onClickUser(user.id);
                                 }}>
                                     <ListItemAvatar>
                                         <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />

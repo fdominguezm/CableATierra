@@ -228,6 +228,7 @@
   },
   "common": {
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "justNow": "Just now"
   }
 }

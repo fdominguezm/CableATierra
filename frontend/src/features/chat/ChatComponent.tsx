@@ -11,24 +11,31 @@ import { useAuth } from "../../contexts/AuthContext";
 import { MessageForm } from "../../services/useMessageService"; // Ajusta la ruta según sea necesario
 import { useUserService } from "../../services/useUserService";
 import User from "../../models/User";
+import CatButton from "src/components/design/CatButton";
+import ChatMessage from "./ChatMessage";
+import ChatWithUser from "./ChatWithUser";
+import UsersModal from "../profile/UsersModal";
+import CatUser from "src/components/design/CatUser";
+
 
 const ChatComponent = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeChat, setActiveChat] = useState<number | null>(null);
-  const [message, setMessage] = useState("");
   const { t } = useTranslation();
   const messageService = useMessageService();
   const { user } = useAuth();
   const theme = useTheme();
-  const queryClient = useQueryClient();
-  const [chatPage, setChatPage] = useState(1);
-  const [messagesPage, setMessagesPage] = useState(1);
+
   const [chats, setChats] = useState<any[]>([]);
-  const [messages, setMessages] = useState<any[]>([]);
-  const chatRef = useRef<HTMLDivElement | null>(null);
+  const [chatPage, setChatPage] = useState(1);
+  const [chatsTotalPages, setChatsTotalPages] = useState(1);
+
+
+
   const [showNewChatMenu, setShowNewChatMenu] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
   const userService = useUserService();
+
   const [friendsPage, setFriendsPage] = useState(1);
   const [friends, setFriends] = useState<User[]>([]);
   const [friendsTotalPages, setFriendsTotalPages] = useState(1);
@@ -41,10 +48,9 @@ const ChatComponent = () => {
     queryKey: ["chats", chatPage],
   });
 
-  useLayoutEffect(() => {
+  useEffect(() => {
 
     if (!chatsUsersData?.content) return;
-
 
     setChats((prev) => {
       if (chatPage === 1) {
@@ -54,28 +60,9 @@ const ChatComponent = () => {
       }
     });
 
+    setChatsTotalPages(chatsUsersData.totalPages);
+
   }, [chatsUsersData]);
-
-
-  const { data: chatMessages, isLoading: isChatLoading, isError: isChatError, } = useQuery({
-    queryFn: () => messageService.getChat(activeChat!, messagesPage),
-    queryKey: ["chat", activeChat, messagesPage],
-    enabled: !!activeChat,
-  });
-
-  useLayoutEffect(() => {
-    if (activeChat && chatMessages?.content) {
-      setMessages((prev) =>
-        messagesPage === 1 ? chatMessages.content : [...chatMessages.content, ...prev]
-      );
-
-      if (chatRef.current && messagesPage === 1) {
-        setTimeout(() => {
-          chatRef.current!.scrollTop = chatRef.current!.scrollHeight;
-        }, 0);
-      }
-    }
-  }, [chatMessages]);
 
 
   const {
@@ -83,7 +70,7 @@ const ChatComponent = () => {
     isLoading: isFriendsLoading,
     isError: isFriendsError,
   } = useQuery({
-    queryKey: ['friends', user?.id, friendsPage],
+    queryKey: ['userFriends', user?.id, friendsPage],
     queryFn: () => {
       if (!user?.id) return Promise.resolve(null);
       return userService.getFriends(user.id, friendsPage);
@@ -97,74 +84,6 @@ const ChatComponent = () => {
       setFriendsTotalPages(friendsData.totalPages);
     }
   }, [friendsData]);
-
-
-
-  useEffect(() => {
-    if (activeChat && chatRef.current) {
-      setTimeout(() => {
-        chatRef.current!.scrollTop = chatRef.current!.scrollHeight;
-      }, 0);
-    }
-  }, [activeChat, messages]);
-
-
-  const mutation = useMutation({
-    mutationFn: (newMessage: MessageForm) => messageService.createMessage(newMessage),
-    onSuccess: () => {
-      if (activeChat) {
-        queryClient.invalidateQueries({ queryKey: ["chat", activeChat] });
-      }
-    },
-  });
-
-  const handleSendMessage = () => {
-    if (message.trim() === "" || !activeChat || !user?.id) return;
-
-    const newMessage: MessageForm = {
-      senderId: user.id,
-      receiverId: activeChat,
-      content: message,
-    };
-
-    const tempMessage = {
-      ...newMessage,
-      id: Date.now(),
-    };
-
-    setMessages((prev) => [...prev, tempMessage]);
-
-    setTimeout(() => {
-      if (chatRef.current) {
-        chatRef.current.scrollTop = chatRef.current.scrollHeight;
-      }
-    }, 0);
-
-    mutation.mutate(newMessage, {
-      onSuccess: async () => {
-        queryClient.invalidateQueries({ queryKey: ["chat", activeChat] });
-
-        const alreadyInChats = chats.some((chat) => chat.id === activeChat);
-        if (!alreadyInChats) {
-          const userInfo =
-            friends.find((u) => u.id === activeChat) || {
-              id: activeChat,
-              name: "Usuario",
-              profilePicture: "",
-            };
-
-          setChats((prev) => [
-            {
-              ...userInfo,
-            },
-            ...prev,
-          ]);
-        }
-      },
-    });
-
-    setMessage("");
-  };
 
 
 
@@ -204,22 +123,7 @@ const ChatComponent = () => {
           />
           <CardContent
             style={{ flex: 1, overflowY: "auto", padding: 0 }}
-            onScroll={(e) => {
-              const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-              const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10;
 
-              if (activeChat === null) {
-
-                if (isAtBottom && chatsUsersData?.totalPages && chatPage < chatsUsersData.totalPages) {
-                  setChatPage((prev) => prev + 1);
-                }
-              } else {
-
-                if (e.currentTarget.scrollTop === 0 && messagesPage < chatMessages?.totalPages!) {
-                  setMessagesPage((prev) => prev + 1);
-                }
-              }
-            }}
           >
             {activeChat === null ? (
               <>
@@ -230,174 +134,60 @@ const ChatComponent = () => {
                     color="primary"
                     startIcon={<Chat />}
                     onClick={(e) => {
-                      setAnchorEl(e.currentTarget);
                       setShowNewChatMenu(true);
                     }}
                   >
                     {t("chats.new-message")}
                   </Button>
-                  <Menu
-                    anchorEl={anchorEl}
+                  <UsersModal
                     open={showNewChatMenu}
                     onClose={() => setShowNewChatMenu(false)}
-                  >
-                    {friends.length === 0 ? (
-                      <MenuItem disabled>{t("chats.no-friends")}</MenuItem>
-                    ) : (
-                      friends.map((user) => (
-                        <MenuItem
-                          key={user.id}
-                          onClick={() => {
-                            setActiveChat(user.id);
-                            setMessages([]);
-                            setMessagesPage(1);
-                            setShowNewChatMenu(false);
-                            setIsOpen(true);
-                          }}
-                        >
-                          <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />
-                          {user.name}
-                        </MenuItem>
-                      ))
-                    )}
-                    {friends.length > 0 && (
-                      <MenuItem divider>
-                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                            <Pagination
-                              count={friendsTotalPages}
-                              page={friendsPage}
-                              onChange={(_, value) => setFriendsPage(value)}
-                              size="small"
-                              color="primary"
-                            />
-                          </Box>
-                        </div>
-                      </MenuItem>
-                    )}
-
-                  </Menu>
+                    onClickUser={(userId:number) => setActiveChat(userId)}
+                    title={t("contacts.title")}
+                    user={user!}
+                    users={friends}
+                    userFunction={userService.getFriends}
+                    searchFunction={userService.searchFriends}
+                    text="Friends"
+                    
+                  />
                 </div>}
 
 
                 {chats.length ? (
-                  <List>
-                    {chats.map((chat, index) => (
-                      <div key={chat.id}>
-                        <ListItem disablePadding>
-                          <ListItemButton onClick={() => {
-                            setActiveChat(chat.id);
-                            setMessages([]);
-                            setMessagesPage(1);
-                          }
-                          }>
-                            <Avatar src={`data:image/jpeg;base64,${chat.profilePicture}`} style={{ marginRight: 12, width: 40, height: 40 }} />
-                            <ListItemText primary={chat.name} />
-                          </ListItemButton>
-                        </ListItem>
-                        {index < chats.length - 1 && <Divider />}
-                      </div>
-                    ))}
-                  </List>
+                  <>
+                    <List>
+                      {chats.map((chat, index) => (
+                        <div key={chat.id}>
+                          <ListItem disablePadding>
+                            <ListItemButton onClick={() => {
+                              setActiveChat(chat.id);
+                            }
+                            }>
+                              <CatUser src={chat.profilePicture} name={chat.name}/>
+                            </ListItemButton>
+                          </ListItem>
+                          {index < chats.length - 1 && <Divider />}
+                        </div>
+                      ))}
+                    </List>
+                    {chatPage < (chatsTotalPages ?? 1) &&
+                      <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
+                        <CatButton
+                          onClick={() => setChatPage(chatPage + 1)}
+                        >
+                          {t("project.view.load")}
+                        </CatButton>
+                      </Box>
+                    }
+                  </>
                 ) : (
                   <p style={{ textAlign: "center", color: "gray", padding: 16 }}>{t("chats.no-chats")}</p>
                 )}</>
-            ) : isChatLoading ? (
-              <LoadingComponent message={t("chats.loading-messages")} />
-            ) : isChatError ? (
-              <ErrorComponent message={t("chat.error.loading-messages")} goBackTo={"/"} />
-            ) : messages.length ? (
-              <div
-                ref={chatRef}
-                style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-                <div
-
-                  style={{ flex: 1, padding: 8, overflowY: "auto", display: "flex", flexDirection: "column" }}
-                  onScroll={(e) => {
-                    if (e.currentTarget.scrollTop === 0 && messagesPage < chatMessages?.totalPages!) {
-                      setMessagesPage((prev) => prev + 1);
-                    }
-                  }}>
-                  {messages.map((msg, index) => {
-                    const isMine = msg.senderId === user?.id;
-                    return (
-                      <div
-                        key={index}
-                        style={{
-                          padding: "10px 14px",
-                          marginBottom: 6,
-                          borderRadius: 20,
-                          maxWidth: "75%",
-                          alignSelf: isMine ? "flex-end" : "flex-start",
-                          background: isMine ? "#FFA07A" : "#fff",
-                          color: isMine ? "#fff" : "#000",
-                          boxShadow: isMine ? "none" : "0px 2px 5px rgba(0, 0, 0, 0.2)",
-                        }}
-
-                      >
-                        {msg.content}
-
-                      </div>
-                    );
-                  })}
-                </div>
-                <div style={{ display: "flex", alignItems: "center", padding: "8px", borderTop: `1px solid ${theme.palette.divider}` }}>
-                  <TextField
-                    fullWidth
-                    variant="outlined"
-                    placeholder={t("chats.send-message")}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                    style={{ backgroundColor: "#f5f5f5", borderRadius: 20 }}
-                    InputProps={{
-                      style: { borderRadius: 20 },
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            color="primary"
-                            onClick={handleSendMessage}
-                            disabled={!/\S/.test(message)}
-                          >
-                            <Send />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-                <div style={{ flex: 1, padding: 8, overflowY: "auto", display: "flex", flexDirection: "column" }}>
-                  <p style={{ textAlign: "center", color: "gray", padding: 16 }}>No messages yet</p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", padding: "8px", borderTop: `1px solid ${theme.palette.divider}` }}>
-                  <TextField
-                    fullWidth
-                    variant="outlined"
-                    placeholder={t("chats.send-message")}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                    style={{ backgroundColor: "#f5f5f5", borderRadius: 20 }}
-                    InputProps={{
-                      style: { borderRadius: 20 },
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            color="primary"
-                            onClick={handleSendMessage}
-                            disabled={!/\S/.test(message)}
-                          >
-                            <Send />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </div>
-              </div>
+            ):(
+              <ChatWithUser 
+                chatterId={activeChat}
+              />
             )
             }
           </CardContent>

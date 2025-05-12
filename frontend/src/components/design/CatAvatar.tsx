@@ -9,7 +9,6 @@ export interface CatAvatarProps {
 export default function CatAvatar({ src, sx }: CatAvatarProps) {
     return (
         <Avatar
-            alt='avatar'
             src={src ? `data:image/jpeg;base64,${src}` : "/broken-image.jpg"}
             sx={sx}
         />
