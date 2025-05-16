@@ -229,6 +229,8 @@
   "common": {
     "cancel": "Cancel",
     "save": "Save",
-    "justNow": "Just now"
+    "justNow": "Just now",
+    "no-users": "No users here yet",
+    "no-results-search": "No results for this search"
   }
 }

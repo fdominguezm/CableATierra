@@ -18,12 +18,13 @@ import { useUserService } from 'src/services/useUserService';
 import LoadingComponent from 'src/components/LoadingComponent';
 import ErrorComponent from 'src/components/ErrorComponent';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from 'src/contexts/AuthContext';
 import { useProjectService } from 'src/services/useProjectService';
 import UsersModal from './UsersModal';
 import UserPosts from './UserPosts';
 import EditUserModal from 'src/features/profile/EditUserModal';
+import CatButton from 'src/components/design/CatButton';
 
 export default function UserProfile() {
   const [tabIndex, setTabIndex] = useState(0);
@@ -35,7 +36,7 @@ export default function UserProfile() {
   const { user } = useAuth();
 
   const [openEditModal, setOpenEditModal] = useState(false);
-
+  const queryClient = useQueryClient();
 
   const [projectsPage, setProjectsPage] = useState(1);
   const [projectsTotalPages, setProjectsTotalPages] = useState(1);
@@ -96,16 +97,34 @@ export default function UserProfile() {
     }
   }, [userCollaborations]);
 
+  const { data: isFollowing, isLoading: followingLoading, isError: followingError } = useQuery({
+    queryFn: async () => await userService.isFollowing(userProfile?.id!),
+    queryKey: ["following", userProfile?.id],
+    enabled: !!userProfile && !!user && userProfile.id != user.id
+  })
+  const followMutation = useMutation({
+    mutationFn: async () => userService.follow(userProfile?.id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["following", userProfile?.id] });
+    }
+  })
+
+  const unfollowMutation = useMutation({
+    mutationFn: async () => userService.unfollow(userProfile?.id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["following", userProfile?.id] });
+    }
+  })
 
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setTabIndex(newValue);
   };
 
-  if (isUserProfileLoading || isUserFollowersLoading || isUserFollowingLoading || isUserProjectsLoading || isUserCollaborationsLoading) {
+  if (isUserProfileLoading || isUserFollowersLoading || isUserFollowingLoading || isUserProjectsLoading || isUserCollaborationsLoading || followingLoading) {
     return <LoadingComponent message={t("loading")} />;
   }
 
-  if (isUserProfileError || isUserFollowersError || isUserFollowingError || isUserProjectsError || isUserCollaborationsError) {
+  if (isUserProfileError || isUserFollowersError || isUserFollowingError || isUserProjectsError || isUserCollaborationsError || followingError) {
     return <ErrorComponent message={t("error")} goBackTo={"/"} />;
   }
 
@@ -124,7 +143,7 @@ export default function UserProfile() {
           alignItems: 'center',
         }}
       >
-        {!userId &&
+        {!userId ? (
           <Button
             startIcon={<EditIcon />}
             variant="outlined"
@@ -139,7 +158,48 @@ export default function UserProfile() {
             }}
           >
             {t("profile.edit")}
-          </Button>
+          </Button>) :
+          (
+            <>
+              {isFollowing !== undefined &&
+                <>
+                  {!isFollowing ?
+                    <CatButton
+                      size="small"
+                      sx={{
+                        position: 'absolute',
+                        top: 16,
+                        right: 16,
+                        borderRadius: 6,
+                        zIndex: 1,
+                      }}
+                      variant="outlined"
+                      onClick={() => followMutation.mutate()}
+                      disabled={followMutation.isPending}
+
+                    >
+                      {t('post.view.follow')}
+                    </CatButton>
+                    :
+                    <CatButton
+                      size="small"
+                      sx={{
+                        position: 'absolute',
+                        top: 16,
+                        right: 16,
+                        borderRadius: 6,
+                        zIndex: 1,
+                      }}
+                      onClick={() => unfollowMutation.mutate()}
+                      disabled={unfollowMutation.isPending}
+                    >
+                      {t('post.view.following')}
+                    </CatButton>
+                  }
+                </>
+              }
+            </>
+          )
         }
 
         {userId ? (
@@ -179,7 +239,7 @@ export default function UserProfile() {
         <UsersModal
           open={isOpenFollowersModal}
           onClose={() => setIsOpenFollowersModal(false)}
-          onClickUser={(userId:number) => navigate(`/profile/${userId}`)}
+          onClickUser={(userId: number) => navigate(`/profile/${userId}`)}
           title={t("profile.followers")}
           user={userProfile!}
           users={userFollowers?.content!}
@@ -191,7 +251,7 @@ export default function UserProfile() {
         <UsersModal
           open={isOpenFollowingModal}
           onClose={() => setIsOpenFollowingModal(false)}
-          onClickUser={(userId:number) => navigate(`/profile/${userId}`)}
+          onClickUser={(userId: number) => navigate(`/profile/${userId}`)}
           title={t("profile.following")}
           user={userProfile!}
           users={userFollowing?.content!}

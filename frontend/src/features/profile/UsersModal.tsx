@@ -139,7 +139,7 @@ const UsersModal: React.FC<UsersModalProps> = ({
                 {submittedSearch.trim() !== '' ? (
                     searchResults.length === 0 ? (
                         <Box display="flex" justifyContent="center" alignItems="center" py={4}>
-                            {t("No results for this search")}
+                            {t("common.no-results-search")}
                         </Box>
                     ) : (
                         <>
@@ -173,35 +173,41 @@ const UsersModal: React.FC<UsersModalProps> = ({
                         </>
                     )
 
-                ) : (
-                    <>
-                        <List>
-                            {usersList.map((user) => (
-                                <ListItemButton key={user.id} onClick={() => {
-                                    onClose();
-                                    onClickUser(user.id);
-                                }}>
-                                    <ListItemAvatar>
-                                        <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />
-                                    </ListItemAvatar>
-                                    <ListItemText
-                                        primary={user.name}
-                                        secondary={`${user.email}`}
+                ) : (usersList.length === 0 ? (
+                            <Box display="flex" justifyContent="center" alignItems="center" py={4}>
+                                {t("common.no-users")}
+                            </Box>
+                        ) : (
+                            <>
+                                <List>
+                                    {usersList.map((user) => (
+                                        <ListItemButton key={user.id} onClick={() => {
+                                            onClose();
+                                            onClickUser(user.id);
+                                        }}>
+                                            <ListItemAvatar>
+                                                <Avatar src={`data:image/jpeg;base64,${user.profilePicture}`} style={{ marginRight: 8 }} />
+                                            </ListItemAvatar>
+                                            <ListItemText
+                                                primary={user.name}
+                                                secondary={`${user.email}`}
+                                            />
+                                        </ListItemButton>
+                                    ))}
+                                </List>
+                                <Box display="flex" justifyContent="center" mt={1}>
+                                    <Pagination
+                                        id='paginationUsers'
+                                        count={usersTotalPages}
+                                        page={usersPage}
+                                        onChange={(_, value) => setUsersPage(value)}
+                                        size="small"
+                                        color="primary"
                                     />
-                                </ListItemButton>
-                            ))}
-                        </List>
-                        <Box display="flex" justifyContent="center" mt={1}>
-                            <Pagination
-                                id='paginationUsers'
-                                count={usersTotalPages}
-                                page={usersPage}
-                                onChange={(_, value) => setUsersPage(value)}
-                                size="small"
-                                color="primary"
-                            />
-                        </Box>
-                    </>
+                                </Box>
+                            </>
+                        )
+
                 )
 
                 }

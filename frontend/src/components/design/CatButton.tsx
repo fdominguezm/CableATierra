@@ -33,6 +33,7 @@ export default function CatButton({ children, sx, variant = "contained", ...prop
             variant={variant}
             sx={{
                 ...baseSx,
+                borderRadius: 6,
                 ...sx,
             }}
             {...props}
