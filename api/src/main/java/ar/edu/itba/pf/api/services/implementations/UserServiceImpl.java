@@ -71,8 +71,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public PagedContent<User> searchUsersByName(String name, int page, int pageSize) {
-        return userRepository.searchUsersByName(name, page, pageSize);
+    public PagedContent<User> searchUsersByName(User user, String name, int page, int pageSize) {
+        return userRepository.searchUsersByName(user, name, page, pageSize);
     }
 
     @Override

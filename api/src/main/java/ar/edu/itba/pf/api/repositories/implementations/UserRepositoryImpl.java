@@ -39,16 +39,18 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public PagedContent<User> searchUsersByName(String name, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM users WHERE name ILIKE '%" + name + "%'";
+    public PagedContent<User> searchUsersByName(User user, String name, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM users WHERE name ILIKE '%" + name + "%' AND id != :userId";
         Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
         int count = ((Number) countQuery.getSingleResult()).intValue();
 
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT id FROM users WHERE name ILIKE '%" + name + "%'";
+        str = "SELECT id FROM users WHERE name ILIKE '%" + name + "%' AND id != :userId";
         Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
         nativeQuery.setMaxResults(pageSize);
         nativeQuery.setFirstResult((page - 1) * pageSize);
 

@@ -116,7 +116,8 @@ public class UserController {
     @RequestMapping(value = "/search", method = RequestMethod.GET)
     public ResponseEntity<?> searchUsersByName(@RequestParam(name = "name") String name,
                                                @Valid @ModelAttribute PageForm pageForm) {
-        PagedContent<User> users = userService.searchUsersByName(name, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        PagedContent<User> users = userService.searchUsersByName(user, name, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
         List<UserDTO> userDTOs = users.getContent().stream().map(UserDTO::fromUser).toList();
         PagedContent<UserDTO> toReturn = new PagedContent<>(userDTOs, users.getCurrentPage(), users.getPageSize(), users.getTotalCount());
         return ResponseEntity.ok(toReturn);

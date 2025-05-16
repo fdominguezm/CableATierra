@@ -10,7 +10,7 @@ public interface UserRepository {
     User save(User user);
     Optional<User> getUserByEmail(String email);
     Optional<User> getUserById(Long userId);
-    PagedContent<User> searchUsersByName(String name, int page, int pageSize);
+    PagedContent<User> searchUsersByName(User user, String name, int page, int pageSize);
     boolean emailExists(String email);
     PagedContent<User> getFollowers(Long userId, int page, int pageSize);
     PagedContent<User> searchFollowers(Long userId, String name, int page, int pageSize);

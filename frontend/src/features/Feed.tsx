@@ -99,11 +99,11 @@ export default function Feed() {
         </Box>
       ))}
       {!isLoading && !isError && posts.length == 0 &&
-        <Typography>
-          No More Content
+        <Typography justifySelf='center'>
+          Welcome!
         </Typography>
       }
-      {!isLoading && !isError && !lastPage &&
+      {!isLoading && !isError && !lastPage && posts.length != 0 &&
         <CatButton
           onClick={() => setPage(page + 1)}
         >

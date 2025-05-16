@@ -21,7 +21,6 @@ import {
   Folder,
   Bookmark,
   PostAdd,
-  FilterList,
   Add,
   Groups,
 } from "@mui/icons-material";
@@ -111,7 +110,6 @@ export default function LeftColumn() {
             position: "absolute",
             top: 16,
             left: 16,
-            zIndex: 1200,
           }}
         >
           <Button
@@ -284,51 +282,34 @@ export default function LeftColumn() {
             </ListItemButton>
           </List>
 
-          <Divider
-            sx={{
-              my: 2,
-              borderColor: theme.palette.primary.main,
-              boxShadow: theme.shadows[1], // o shadows[2] o shadows[3] si querés más intensidad
-            }}
-          />
-
-          {/* Publicar */}
-          <Button
-            variant="contained"
-            startIcon={<PostAdd />}
-            sx={{
-              backgroundColor: theme.palette.primary.main,
-              color: theme.palette.primary.contrastText,
-              width: "100%",
-              "&:hover": {
-                backgroundColor: theme.palette.primary.dark,
-              },
-            }}
-            onClick={handleOpenPostModal}
-          >
-            {t("leftColumn.post")}
-          </Button>
-
-          {/* Filtrar */}
           {isHomePage && (
-            <Box mt={2} display="flex" justifyContent="center">
-              <Button
-                startIcon={<FilterList />}
-                variant="outlined"
+            <>
+              <Divider
                 sx={{
+                  my: 2,
                   borderColor: theme.palette.primary.main,
-                  color: theme.palette.primary.main,
+                  boxShadow: theme.shadows[1], // o shadows[2] o shadows[3] si querés más intensidad
+                }}
+              />
+
+              {/* Publicar */}
+              <Button
+                variant="contained"
+                startIcon={<PostAdd />}
+                sx={{
+                  backgroundColor: theme.palette.primary.main,
+                  color: theme.palette.primary.contrastText,
+                  width: "100%",
                   "&:hover": {
-                    borderColor: theme.palette.primary.dark,
-                    backgroundColor: theme.palette.action.hover,
+                    backgroundColor: theme.palette.primary.dark,
                   },
                 }}
+                onClick={handleOpenPostModal}
               >
-                {t("leftColumn.filter")}
+                {t("leftColumn.post")}
               </Button>
-            </Box>
+            </>
           )}
-
         </CardContent>
       </Card>
 

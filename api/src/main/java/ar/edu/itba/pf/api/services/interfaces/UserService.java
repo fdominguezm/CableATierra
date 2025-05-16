@@ -18,7 +18,7 @@ public interface UserService {
     boolean emailExists(String email);
     Optional<User> getUserById(Long userId);
     Optional<User> getUserByEmail(String email);
-    PagedContent<User> searchUsersByName(String name, int page, int pageSize);
+    PagedContent<User> searchUsersByName(User user, String name, int page, int pageSize);
     PagedContent<User> getFollowers(Long userId, int page, int pageSize);
     PagedContent<User> searchFollowers(Long userId, String name, int page, int pageSize);
     PagedContent<User> getFollowing(Long userId, int page, int pageSize);
