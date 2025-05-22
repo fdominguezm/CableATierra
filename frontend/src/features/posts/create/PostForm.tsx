@@ -114,7 +114,7 @@ export default function PostForm({ onClose }: PostFormProps) {
                             label="Project"
                             open={open}
                             onOpen={() => setOpen(true)}
-                            onClose={() => { }}
+                            onClose={() => { setOpen(false) }}
                         >
                             {isLoading && <LoadingComponent message={t("loading")} />}
                             {isError && <ErrorComponent />}
@@ -129,13 +129,17 @@ export default function PostForm({ onClose }: PostFormProps) {
                                 </MenuItem>
                             }
                             {projectData && projectData.content.length != 0 && page > 1 &&
-                                <MenuItem
-                                    value=''
-                                    onClick={() => {
-                                        setPage(page - 1);
-                                    }}
-                                >
-                                    {t('post.create.previous')}
+                                <MenuItem>
+                                    <Box
+                                        width='100%'
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            setPage(page - 1);
+                                        }}
+                                    >
+                                        {t('post.create.previous')}
+                                    </Box>
                                 </MenuItem>
                             }
                             {projectData && projectData.content.length != 0 && projectData.content.map((project) => (
@@ -148,13 +152,17 @@ export default function PostForm({ onClose }: PostFormProps) {
                             ))}
 
                             {projectData && projectData.content.length != 0 && page < (projectData.totalPages ?? 1) &&
-                                <MenuItem
-                                    value=''
-                                    onClick={() => {
-                                        setPage(page + 1);
-                                    }}
-                                >
-                                    {t('post.create.next')}
+                                <MenuItem>
+                                    <Box
+                                        width='100%'
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            setPage(page + 1);
+                                        }}
+                                    >
+                                        {t('post.create.next')}
+                                    </Box>
                                 </MenuItem>
                             }
                         </Select>
