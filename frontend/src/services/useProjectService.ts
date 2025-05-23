@@ -3,6 +3,7 @@ import PagedContent from "../models/PagedContent";
 import { useApi } from "./useApi";
 import getPaging from "./utils";
 import User from "../models/User";
+import Tag from "src/models/Tag";
 
 export interface ProjectCreateForm {
     title: string;
@@ -52,6 +53,12 @@ export function useProjectService() {
     const addProjectMembers = async (id: number, members: number[]): Promise<void> => {
         await api.post("/projects/" + id + "/members", {
             memberIds: members
+        })
+    }
+
+    const addProjectTags = async (id: number, tags: number[]): Promise<void> => {
+        await api.post("/projects/" + id + "/tags", {
+            tagIds: tags
         })
     }
 
@@ -112,6 +119,10 @@ export function useProjectService() {
         return (await api.get("/projects/" + id + "/payments")).data
     }
 
+    const getProjectTags = async (id: number): Promise<number> => {
+        return (await api.get("/projects/" + id + "/tags")).data
+    }
+
 
 
 
@@ -129,6 +140,10 @@ export function useProjectService() {
 
     const getUserCollaborationsProjects = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<Project>> => {
         return (await api.get("/users/" + userId + "/projects/collaborations" + getPaging(true, page, pageSize))).data
+    }
+
+    const getAllTags = async ( page?: number, pageSize?: number): Promise<PagedContent<Tag>> => {
+        return (await api.get("/projects/tags" + getPaging(true, page, pageSize))).data
     }
 
 
@@ -155,6 +170,7 @@ export function useProjectService() {
         followProject,
         unfollowProject,
         addPayment,
+        addProjectTags,
 
         getProject,
         getProjects,
@@ -164,6 +180,7 @@ export function useProjectService() {
         getProjectRejectedMembers,
         getProjectFollowers,
         getProjectPayments,
+        getProjectTags,
 
         getUserPendingProjects,
         getUserMemberProjects,
@@ -172,6 +189,8 @@ export function useProjectService() {
 
         isPendingMember,
         isProjectFollower,
+
+        getAllTags,
 
         searchProjects
     }

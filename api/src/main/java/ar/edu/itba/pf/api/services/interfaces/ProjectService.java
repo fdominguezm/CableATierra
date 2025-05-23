@@ -18,6 +18,7 @@ public interface ProjectService {
     void followProject(Project project, User user);
     void unfollowProject(Project project, User user);
     void addPayment(Project project, User user, Long amount);
+    void saveProjectTags( Project project,List<Long> projectTagsIds);
 
 
     boolean isProjectMember(Project project, User user);
@@ -37,11 +38,13 @@ public interface ProjectService {
     PagedContent<Project> getUserPendingProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
     PagedContent<Project> getUserCollaborations(User user, int page, int pageSize);
+    List<Tag> getProjectTags(Project project);
 
     Long getProjectPayments (Project project);
 
     PagedContent<Project> searchProjects(String query, int page, int pageSize);
 
+    PagedContent<Tag> getAllTags(int page, int pageSize);
 
     // Checkers
     boolean isProjectFollower(Long projectId, Long userId);
