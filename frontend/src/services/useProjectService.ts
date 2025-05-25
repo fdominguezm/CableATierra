@@ -119,7 +119,7 @@ export function useProjectService() {
         return (await api.get("/projects/" + id + "/payments")).data
     }
 
-    const getProjectTags = async (id: number): Promise<number> => {
+    const getProjectTags = async (id: number): Promise<Tag[]> => {
         return (await api.get("/projects/" + id + "/tags")).data
     }
 

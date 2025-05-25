@@ -1,6 +1,5 @@
 package ar.edu.itba.pf.api.controllers;
 
-import ar.edu.itba.pf.api.dtos.PostDTO;
 import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
@@ -81,7 +80,7 @@ public class ProjectController {
     }
     @PostMapping("/{projectId}/tags")
     public ResponseEntity<?> addProjectTags(@PathVariable @Min(1) Long projectId,
-                                               @RequestBody @Valid ProjectTagsForm tagsForm) {
+                                               @RequestBody @Valid TagsForm tagsForm) {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = (User) authentication.getPrincipal();

@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface UserRepository {
 
     User save(User user);
+    UserTag save(UserTag tag);
     Optional<User> getUserByEmail(String email);
     Optional<User> getUserById(Long userId);
     PagedContent<User> searchUsersByName(User user, String name, int page, int pageSize);
@@ -17,6 +18,7 @@ public interface UserRepository {
     PagedContent<User> getFollowing(Long userId, int page, int pageSize);
     PagedContent<User> searchFollowing(Long userId, String name, int page, int pageSize);
     PagedContent<User> getFriends(Long userId, int page, int pageSize);
+    List<Tag> getUserTags(Long userId);
     PagedContent<User> searchFriends(Long userId, String name, int page, int pageSize);
     void followUser(User user, User follower);
     void unfollowUser(User user, User follower);

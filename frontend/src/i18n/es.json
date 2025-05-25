@@ -231,6 +231,7 @@
     "save": "Guardar",
     "justNow": "Justo ahora",
     "no-users": "No hay usuarios aqui todavia",
-    "no-results-search": "Esta busqueda no tiene resultados"
+    "no-results-search": "Esta busqueda no tiene resultados",
+    "tags-title": "Por favor seleccione los temas interesantes para usted"
   }
 }

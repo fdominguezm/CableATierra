@@ -9,8 +9,7 @@ import java.util.List;
 
 @Setter
 @Getter
-@FieldsMatch(field = "newPassword", secondField = "repeatNewPassword")
-public class ProjectTagsForm {
+public class TagsForm {
 
     @NotEmpty
     private List<Long> tagIds;

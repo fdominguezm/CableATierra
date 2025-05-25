@@ -16,6 +16,6 @@ public class Tag {
     @Column (name = "tag_es", nullable = false)
     private String tagEs;
 
-    @Column (name = "tag_es", nullable = false)
+    @Column (name = "tag_en", nullable = false)
     private String tagEn;
 }

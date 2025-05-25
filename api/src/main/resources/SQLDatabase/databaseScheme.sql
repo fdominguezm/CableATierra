@@ -55,6 +55,7 @@ CREATE TABLE project_images (
                                 FOREIGN KEY (image_id) REFERENCES images(id)
 );
 
+-- Project tags table
 CREATE TABLE project_tags (
     id SERIAL PRIMARY KEY NOT NULL,
     project_id INTEGER NOT NULL,
@@ -147,6 +148,15 @@ CREATE TABLE tags (
     id SERIAL PRIMARY KEY NOT NULL ,
     tag_es TEXT NOT NULL,
     tag_en TEXT NOT NULL
+);
+
+-- User Tags
+CREATE TABLE user_tags (
+                              id SERIAL PRIMARY KEY NOT NULL,
+                              user_id INTEGER NOT NULL,
+                              tag_id INTEGER NOT NULL,
+                              FOREIGN KEY (user_id) REFERENCES users(id),
+                              FOREIGN KEY (tag_id) REFERENCES tags(id)
 );
 
 
