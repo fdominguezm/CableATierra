@@ -10,6 +10,17 @@ interface Props {
 const ChatApp: React.FC<Props> = ({ userId }) => {
   const [messages, setMessages] = useState<SseMessageDTO[]>([]);
   const [activeChat, setActiveChat] = useState<string | null>(null);
+  const [lastRead, setLastRead] = useState<{ [participantId: string]: Date }>({});
+
+  const handleSelectChat = (participantId: string) => {
+    setActiveChat(participantId);
+    setLastRead((prev) => ({
+      ...prev,
+      [participantId]: new Date(), // mark as read now
+    }));
+  };
+
+
 
   useEffect(() => {
     const es = new EventSource(`http://localhost:8080/api/sse/subscribe?userId=${userId}`);
@@ -30,7 +41,7 @@ const ChatApp: React.FC<Props> = ({ userId }) => {
 
   return (
     <div style={{ display: 'flex', height: '100vh', fontFamily: 'sans-serif' }}>
-      <ChatList userId={userId} messages={messages} onSelect={setActiveChat} />
+      <ChatList userId={userId} messages={messages} lastRead={lastRead} onSelect={handleSelectChat} />
       {activeChat ? (
         <ChatConversation userId={userId} participantId={activeChat} messages={messages} />
       ) : (

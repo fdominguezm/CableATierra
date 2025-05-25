@@ -4,10 +4,11 @@ import { SseMessageDTO } from 'src/features/sse/SseMessageDto';
 interface ChatListProps {
   userId: string;
   messages: SseMessageDTO[];
+  lastRead: { [participantId: string]: Date };
   onSelect: (participantId: string) => void;
 }
 
-export const ChatList: React.FC<ChatListProps> = ({ userId, messages, onSelect }) => {
+export const ChatList: React.FC<ChatListProps> = ({ userId, messages, lastRead, onSelect }) => {
   const messagesBySender: { [participantId: string]: SseMessageDTO[] } = {};
 
   for (const message of messages) {
@@ -30,17 +31,29 @@ export const ChatList: React.FC<ChatListProps> = ({ userId, messages, onSelect }
   return (
     <div style={{ width: '300px', borderRight: '1px solid #ccc', padding: '1rem' }}>
       <h3>Chats</h3>
-      {latestMessages.map(([participantId, msg]) => (
-        <div
-          key={participantId}
-          onClick={() => onSelect(participantId)}
-          style={{ cursor: 'pointer', padding: '0.5rem', marginBottom: '0.5rem', border: '1px solid #ddd' }}
-        >
-          <strong>{participantId}</strong>
-          <p style={{ margin: 0 }}>{msg.content}</p>
-          <small>{new Date(msg.timestamp).toLocaleTimeString()}</small>
-        </div>
-      ))}
+      {latestMessages.map(([participantId, msg]) => {
+        const unreadCount = messagesBySender[participantId].filter((m) =>
+          m.senderId !== userId &&
+          (!lastRead[participantId] || new Date(m.timestamp) > lastRead[participantId])
+        ).length;
+
+        return (
+          <div
+            key={participantId}
+            onClick={() => onSelect(participantId)}
+            style={{ cursor: 'pointer', padding: '0.5rem', marginBottom: '0.5rem', border: '1px solid #ddd' }}
+          >
+            <strong>{participantId}</strong>
+            <p style={{ margin: 0 }}>{msg.content}</p>
+            <small>{new Date(msg.timestamp).toLocaleTimeString()}</small>
+            {unreadCount > 0 && (
+              <div style={{ background: 'red', color: 'white', borderRadius: '12px', padding: '0 6px', display: 'inline-block', marginLeft: '8px' }}>
+                {unreadCount}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
