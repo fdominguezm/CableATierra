@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import React, { ReactNode, useEffect, useState } from 'react'
 import { Box } from "@mui/material";
 import { useUserService } from 'src/services/useUserService';
 import { useAuth } from 'src/contexts/AuthContext';
@@ -23,10 +23,18 @@ const ThreeColumnLayout: React.FC<ThreeColumnLayoutProps> = ({
     const userService = useUserService();
     const { user } = useAuth();
     const { t } = useTranslation();
+    const [isTagModalOpen, setIsTagModalOpen] = useState(false)
+
 
 
     const { data: userTagsData, isLoading: isTagsLoading, isError: isTagsError } = useQuery({
-        queryFn: async () => await userService.getUserTags(user!.id),
+        queryFn: async () => {
+            const response = await userService.getUserTags(user!.id)
+            if (response?.length == 0) {
+                setIsTagModalOpen(true);
+            }
+            return response;
+        },
         queryKey: ["userTags", user!.id],
         enabled: !!user,
     });
@@ -39,36 +47,43 @@ const ThreeColumnLayout: React.FC<ThreeColumnLayoutProps> = ({
         return <ErrorComponent message={t("error")} goBackTo={"/"} />;
     }
 
-    console.log(userTagsData)
-    if (userTagsData?.length == 0) {
-        return <UserTagSelector />;
-    }
 
     return (
-        <Box
-            sx={{ display: "flex" }}
-        >
-            {/* Left Fixed Column */}
+        <>
             <Box
-                sx={{ width: "25%", p: 2 }}
+                sx={{ display: "flex" }}
             >
-                {leftContent}
-            </Box>
+                {/* Left Fixed Column */}
+                <Box
+                    sx={{ width: "25%", p: 2 }}
+                >
+                    {leftContent}
+                </Box>
 
-            {/* Scrollable Center Column */}
-            <Box
-                sx={{ width: "50%", height: '90vh', display: 'flex', flexDirection: 'column', p: 2 }}
-            >
-                {centerContent}
-            </Box>
+                {/* Scrollable Center Column */}
+                <Box
+                    sx={{ width: "50%", height: '90vh', display: 'flex', flexDirection: 'column', p: 2 }}
+                >
+                    {centerContent}
+                </Box>
 
-            {/* Right Fixed Column */}
-            <Box
-                sx={{ width: "25%", p: 2 }}
-            >
-                {rightContent}
+                {/* Right Fixed Column */}
+                <Box
+                    sx={{ width: "25%", p: 2 }}
+                >
+                    {rightContent}
+                </Box>
+
             </Box>
-        </Box>
+            <UserTagSelector
+                open={isTagModalOpen}
+                id={user!.id}
+                onClose={() => setIsTagModalOpen(false)}
+                title={t('common.tags-title')}
+                tagPostFunction={userService.saveUserTags}
+                text="userTags"
+            />
+        </>
     )
 }
 

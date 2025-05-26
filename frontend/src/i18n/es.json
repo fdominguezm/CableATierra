@@ -86,6 +86,8 @@
       "title": "Nombre del Proyecto",
       "description": "Descripcion del Proyecto",
       "members": "Miembros",
+      "tags": "Tags",
+      "selectTags": "Seleccionar lso Tags que mejor describen su proyecto",
       "add": "Agregar",
       "amounts": "Montos",
       "min": "Monto Minimo",
@@ -117,6 +119,9 @@
         },
         "members": {
           "length": "Solo puede agregar hasta 25 miembros"
+        },
+        "tags": {
+          "length": "Solo puede agregar hasta 5 tags"
         },
         "images": {
           "length": "Solo puede subir hasta 5 imagenes",

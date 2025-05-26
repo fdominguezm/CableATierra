@@ -56,9 +56,6 @@ export default function MemberModal({ members, addMember, removeMember, open, on
                 <Typography id="member-modal-title" variant="h6" component="h2">
                     {t('project.create.selectMembers')}
                 </Typography>
-                <IconButton onClick={onClose}>
-                    <Close />
-                </IconButton>
             </Box>
 
             <Divider sx={{ mb: 2 }} />

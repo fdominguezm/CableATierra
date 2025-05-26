@@ -86,6 +86,8 @@
       "title": "Project Name",
       "description": "Project Description",
       "members": "Members",
+      "tags": "Tags",
+      "selectTags": "Select the tags that best describe your project",
       "add": "Add",
       "amounts": "Amounts",
       "min": "Minimum Amount",
@@ -117,6 +119,9 @@
         },
         "members": {
           "length": "You can add up to 25 members"
+        },
+        "tags": {
+          "length": "You can add up to 5 tags"
         },
         "images": {
           "length": "You can upload up to 5 images",
