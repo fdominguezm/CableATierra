@@ -59,6 +59,7 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
       try {
         await tagPostFunction(id, values.tags);
         queryClient.invalidateQueries({ queryKey: [text, id] });
+        queryClient.invalidateQueries({ queryKey: ["feed", 1] });
         onClose();
       } catch (err) {
         console.error("Error uploading user tags", err);
