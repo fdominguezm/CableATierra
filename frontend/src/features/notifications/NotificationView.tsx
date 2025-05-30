@@ -1,16 +1,26 @@
-import { Badge, Box, IconButton, Menu, MenuItem } from '@mui/material';
+import {
+    Badge,
+    Box,
+    Checkbox,
+    IconButton,
+    Menu,
+    MenuItem,
+} from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useAuth } from 'src/contexts/AuthContext';
 import { useApi } from 'src/services/useApi';
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import { Notification, NotificationType } from 'src/features/notifications/models/Notification';
+import {
+    Notification,
+    NotificationType,
+} from 'src/features/notifications/models/Notification';
 import { parseNotificationFromString } from 'src/features/notifications/models/NotificationParser';
 import { useNavigate } from 'react-router-dom';
 
-
 export default function NotificationView() {
-
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
 
     const api = useApi();
     const { user } = useAuth();
@@ -18,26 +28,22 @@ export default function NotificationView() {
 
     useEffect(() => {
         const es = new EventSource(`${api.defaults.baseURL}/notifications/subscribe`, {
-            withCredentials: true
+            withCredentials: true,
         });
 
-        es.onopen = () => console.log(">>> Connection opened!");
+        es.onopen = () => console.log('>>> Connection opened!');
         es.onerror = (e) => {
-            console.log("ERROR!", e);
+            console.log('ERROR!', e);
             es.close();
         };
 
-        es.addEventListener("new-notification", (event: MessageEvent) => {
-            const not = parseNotificationFromString(event.data)
-            setNotifications(prev => [not, ...prev]);
-            console.log(">>>", not);
+        es.addEventListener('new-notification', (event: MessageEvent) => {
+            const not = parseNotificationFromString(event.data);
+            setNotifications((prev) => [not, ...prev]);
         });
 
         return () => es.close();
     }, [user]);
-
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
 
     const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -47,14 +53,20 @@ export default function NotificationView() {
         setAnchorEl(null);
     };
 
-    const unreadCount = notifications.filter(n => !n.read).length;
-    // const visibleNotifications = notifications.slice(0, 10);
+    const unreadCount = notifications.filter((n) => !n.read).length;
 
+    const toggleRead = (id: number) => {
+        setNotifications((prev) =>
+            prev.map((n) =>
+                n.id === id ? { ...n, read: !n.read } : n
+            )
+        );
+    };
 
     return (
         <>
             <IconButton color="inherit" onClick={handleMenuOpen}>
-                <Badge badgeContent={unreadCount} color="error">
+                <Badge badgeContent={unreadCount} color="error" invisible={unreadCount === 0}>
                     <NotificationsIcon />
                 </Badge>
             </IconButton>
@@ -72,49 +84,41 @@ export default function NotificationView() {
                 }}
                 sx={{ maxHeight: 500, overflowY: 'auto' }}
             >
-                {notifications.map((msg, idx) => (
-                    <MenuItem key={idx}>
-                        {msg.type == NotificationType.user ?
-                            <Box width='100%' onClick={() => { navigate("/profile/1") }}>
-                                User followed you
-                            </Box> :
-                            <Box width='100%' onClick={() => { navigate("/project/1") }}>
-                                Project Invitation
-                            </Box>
+                {notifications.length === 0 && (
+                    <MenuItem>No notifications</MenuItem>
+                )}
+
+                {notifications.map((msg) => (
+                    <MenuItem
+                        key={msg.id}
+                        sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                        onClick={() =>
+                            msg.type === NotificationType.user
+                                ? navigate('/profile/1')
+                                : navigate('/project/1')
                         }
-                        {msg.id} {msg.type}
+                    >
+                        <Box width="100%" pr={1}>
+                            {msg.type === NotificationType.user
+                                ? 'User followed you'
+                                : 'Project Invitation'}
+                        </Box>
+                        <Box
+                            onClick={(e) => e.stopPropagation()}
+                            display="flex"
+                            alignItems="center"
+                        >
+                            <Checkbox
+                                checked={msg.read}
+                                onChange={() => toggleRead(msg.id)}
+                                color="primary"
+                                size="small"
+                            />
+                        </Box>
                     </MenuItem>
+
                 ))}
-                {notifications.length == 0 &&
-                    <MenuItem>
-                        No notifications
-                    </MenuItem>
-                }
             </Menu>
         </>
-    )
+    );
 }
-
-{/* {notifications.length > 0 ? (
-
-                    <Box sx={{}}>
-                        
-                        {notifications.length > 10 && (
-                            <>
-                                <Divider />
-                                <MenuItem onClick={() => {
-                                    handleMenuClose();
-                                    // Redirect to full notifications page/modal here
-                                    console.log("Redirect to all notifications");
-                                }}>
-                                    <Typography variant="body2" color="primary">
-                                        Show all notifications
-                                    </Typography>
-                                </MenuItem>
-                            </>
-                        )}
-                    </Box>
-
-                ) : (
-                    <MenuItem>No notifications</MenuItem>
-                )} */}
