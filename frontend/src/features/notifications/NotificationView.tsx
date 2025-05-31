@@ -13,9 +13,11 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import {
     Notification,
     NotificationType,
-} from 'src/features/notifications/models/Notification';
-import { parseNotificationFromString } from 'src/features/notifications/models/NotificationParser';
+} from 'src/models/notifications/Notification';
+import { parseNotificationFromString } from 'src/models/notifications/NotificationParser';
 import { useNavigate } from 'react-router-dom';
+import PagedContent from 'src/models/PagedContent';
+import { useMutation } from '@tanstack/react-query';
 
 export default function NotificationView() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -26,7 +28,19 @@ export default function NotificationView() {
     const { user } = useAuth();
     const navigate = useNavigate();
 
+    const readMutation = useMutation({
+        mutationFn: async (id: number) => api.post("/notifications/read/" + id),
+    })
+
     useEffect(() => {
+        api.get<PagedContent<Notification>>("/notifications")
+            .then(res => {
+                setNotifications(res.data.content);
+            })
+            .catch(err => {
+                console.error("Failed to load notifications", err);
+            });
+
         const es = new EventSource(`${api.defaults.baseURL}/notifications/subscribe`, {
             withCredentials: true,
         });
@@ -38,8 +52,16 @@ export default function NotificationView() {
         };
 
         es.addEventListener('new-notification', (event: MessageEvent) => {
-            const not = parseNotificationFromString(event.data);
-            setNotifications((prev) => [not, ...prev]);
+            try {
+                const newNotification = parseNotificationFromString(event.data);
+
+                setNotifications(prev => {
+                    const exists = prev.some(n => n.id === newNotification.id);
+                    return exists ? prev : [newNotification, ...prev];
+                });
+            } catch (e) {
+                console.error('Failed to parse notification', e);
+            }
         });
 
         return () => es.close();
@@ -56,6 +78,7 @@ export default function NotificationView() {
     const unreadCount = notifications.filter((n) => !n.read).length;
 
     const toggleRead = (id: number) => {
+        readMutation.mutate(id);
         setNotifications((prev) =>
             prev.map((n) =>
                 n.id === id ? { ...n, read: !n.read } : n

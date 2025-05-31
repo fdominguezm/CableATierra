@@ -5,7 +5,7 @@ import {
     ProjectNotificationType,
     UserNotification,
     UserNotificationType
-} from "src/features/notifications/models/Notification";
+} from "src/models/notifications/Notification";
 
 type NotificationContentParser<T> = (json: any) => T;
 

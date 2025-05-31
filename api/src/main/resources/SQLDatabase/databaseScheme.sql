@@ -133,3 +133,12 @@ CREATE TABLE saved_posts (
                              FOREIGN KEY (user_id) REFERENCES users(id),
                              FOREIGN KEY (post_id) REFERENCES posts(id)
 );
+
+CREATE TABLE notifications (
+    id SERIAL PRIMARY KEY NOT NULL,
+    user_id INTEGER NOT NULL,
+    content VARCHAR(255) NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    read BOOL NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

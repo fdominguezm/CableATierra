@@ -1,6 +1,7 @@
 package ar.edu.itba.pf.api.notifications.services;
 
 import ar.edu.itba.pf.api.notifications.models.Notification;
+import ar.edu.itba.pf.api.notifications.models.NotificationDto;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -40,15 +41,20 @@ public class NotificationPushService {
         emitters.remove(userId);
     }
 
-    public void sendMessage(Long userId, Notification notification) {
-        SseEmitter emitter = emitters.get(userId);
+    public void sendMessage(Notification notification) {
+        SseEmitter emitter = emitters.get(notification.getUserId());
         if (emitter != null) {
             try {
+                NotificationDto dto = new NotificationDto(
+                        notification.getId(),
+                        notification.getContent(),
+                        notification.getType(),
+                        notification.getRead());
                 emitter.send(SseEmitter.event()
                         .name("new-notification")
-                        .data(notification));
+                        .data(dto));
             } catch (IOException e) {
-                removeEmitter(userId);
+                removeEmitter(notification.getUserId());
             }
         }
     }
