@@ -1,10 +1,14 @@
 import { Divider, Tab, Tabs, Typography } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import PostSearchTab from "src/features/search/tabs/PostSearchTab";
 import ProjectSearchTab from "src/features/search/tabs/ProjectSearchTab";
 import UserSearchTab from "src/features/search/tabs/UserSearchTab";
-// import { useTranslation } from "react-i18next";
+import { usePostService } from "src/services/usePostService";
+import { useProjectService } from "src/services/useProjectService";
+import { useUserService } from "src/services/useUserService";
+import { useTranslation } from "react-i18next";
 
 export interface SearchProps {
     value: string;
@@ -14,6 +18,11 @@ export default function SearchView({ value }: SearchProps) {
 
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+
+    const userService = useUserService();
+    const postService = usePostService();
+    const projectService = useProjectService();
+    const { t } = useTranslation();
 
     const tabMap = ['users', 'posts', 'projects'];
     const tabIndexMap: Record<string, number> = {
@@ -44,13 +53,37 @@ export default function SearchView({ value }: SearchProps) {
         navigate(`?${params.toString()}`);
     };
 
+    const { data: userCount } = useQuery({
+        queryKey: ["search-count", "users", value],
+        queryFn: async () => {
+            const res = await userService.searchUser(value, 1);
+            return res.totalCount;
+        },
+    });
+
+    const { data: postCount } = useQuery({
+        queryKey: ["search-count", "posts", value],
+        queryFn: async () => {
+            const res = await postService.searchPosts(value, 1);
+            return res.totalCount;
+        },
+    });
+
+    const { data: projectCount } = useQuery({
+        queryKey: ["search-count", "projects", value],
+        queryFn: async () => {
+            const res = await projectService.searchProjects(value, 1);
+            return res.totalCount;
+        },
+    });
+
     return (
         <>
             <Typography align="center">{value}</Typography>
             <Tabs value={tabIndex} onChange={handleChange} centered sx={{ mb: 2 }}>
-                <Tab label="Users" />
-                <Tab label="Posts" />
-                <Tab label="Projects" />
+                <Tab label={`${t('search.users')} (${userCount ?? 0})`} />
+                <Tab label={`${t('search.posts')} (${postCount ?? 0})`} />
+                <Tab label={`${t('search.projects')} (${projectCount ?? 0})`} />
             </Tabs>
             <Divider sx={{ mb: 2 }} />
             {tabIndex === 0 &&

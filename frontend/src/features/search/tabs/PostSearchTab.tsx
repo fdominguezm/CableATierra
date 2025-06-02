@@ -87,7 +87,7 @@ export default function PostSearchTab({ value }: SearchProps) {
             ))}
             {!isLoading && !isError && posts.length == 0 &&
                 <Typography>
-                    No Content
+                    {t('search.empty')}
                 </Typography>
             }
             {!isLoading && !isError && page < (data ?? 1) &&

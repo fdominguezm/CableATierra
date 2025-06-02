@@ -110,7 +110,7 @@ export default function ProjectSearchTab({ value }: SearchProps) {
             ))}
             {!isLoading && !isError && projects.length == 0 &&
                 <Typography>
-                    No Content
+                    {t('search.empty')}
                 </Typography>
             }
             {!isLoading && !isError && page < (data ?? 1) &&

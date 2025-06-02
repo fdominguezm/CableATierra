@@ -240,6 +240,12 @@
       "memberInvitation": "You have been invited to a project"
     }
   },
+  "search": {
+    "empty": "No Results",
+    "users": "Users",
+    "posts": "Posts",
+    "projects": "Projects"
+  },
   "common": {
     "cancel": "Cancel",
     "save": "Save",

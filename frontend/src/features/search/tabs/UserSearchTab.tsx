@@ -96,7 +96,7 @@ export default function UserSearchTab({ value }: SearchProps) {
             {
                 !isLoading && !isError && users.length == 0 &&
                 <Typography>
-                    No Content
+                    {t('search.empty')}
                 </Typography>
             }
             {
