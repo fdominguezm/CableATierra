@@ -77,6 +77,7 @@ export default function SavedPosts() {
             ref={scrollContainerRef}
             sx={{ overflowY: "auto", flexGrow: 1 }}
         >
+            <Typography variant='h4' justifySelf='center' mb={2}>{t('post.saved.title')}</Typography>
             {posts.map((value) => (
                 <Box key={value.id} sx={{ mb: 2 }}>
                     <PostView post={value} />
@@ -84,7 +85,7 @@ export default function SavedPosts() {
             ))}
             {!isLoading && !isError && posts.length == 0 &&
                 <Typography justifySelf='center'>
-                    You have not saved a post.
+                    {t('post.saved.empty')}
                 </Typography>
             }
             {!isLoading && !isError && page < (data ?? 1) &&
