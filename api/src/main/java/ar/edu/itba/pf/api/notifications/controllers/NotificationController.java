@@ -39,14 +39,6 @@ public class NotificationController {
         return ResponseEntity.ok(toReturn);
     }
 
-    @PostMapping("")
-    public ResponseEntity<?> n1 () {
-        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        notificationService.projectMemberInvitation(user.getId(), 1L);
-        notificationService.userFollowing(user.getId(), 1L);
-        return ResponseEntity.ok().build();
-    }
-
     @PostMapping("/read/{notificationId}")
     public ResponseEntity<?> readNotification(@PathVariable Long notificationId) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();

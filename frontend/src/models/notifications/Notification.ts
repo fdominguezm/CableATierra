@@ -17,7 +17,6 @@ export interface ProjectNotification {
 }
 
 export enum ProjectNotificationType {
-    created = "created",
     memberInvitation = "memberInvitation",
 }
 
@@ -28,5 +27,4 @@ export interface UserNotification {
 
 export enum UserNotificationType {
     follow = "follow",
-    unfollow = "unfollow",
 }

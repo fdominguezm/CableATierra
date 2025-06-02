@@ -68,3 +68,31 @@ export function parseNotificationFromString(jsonString: string): Notification<an
         read
     };
 }
+
+export function parseNotification(notification: Notification<any>): Notification<any> {
+    const { id, type, content, read } = notification;
+
+    if (typeof id !== "number" || typeof type !== "string" || typeof content !== "string") {
+        throw new Error("Invalid notification format");
+    }
+
+    const parser = notificationParsers[type];
+    if (!parser) {
+        throw new Error(`No parser registered for notification type: ${type}`);
+    }
+
+    let parsedContent: any;
+    try {
+        parsedContent = JSON.parse(content);
+    } catch {
+        throw new Error("Invalid nested JSON in content");
+    }
+
+    return {
+        id,
+        type: type as NotificationType,
+        content: parser(parsedContent),
+        read
+    };
+}
+

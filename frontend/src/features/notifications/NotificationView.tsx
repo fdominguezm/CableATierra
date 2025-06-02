@@ -13,8 +13,10 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import {
     Notification,
     NotificationType,
+    ProjectNotificationType,
+    UserNotificationType,
 } from 'src/models/notifications/Notification';
-import { parseNotificationFromString } from 'src/models/notifications/NotificationParser';
+import { parseNotification, parseNotificationFromString } from 'src/models/notifications/NotificationParser';
 import { useNavigate } from 'react-router-dom';
 import PagedContent from 'src/models/PagedContent';
 import { useMutation } from '@tanstack/react-query';
@@ -35,7 +37,8 @@ export default function NotificationView() {
     useEffect(() => {
         api.get<PagedContent<Notification>>("/notifications")
             .then(res => {
-                setNotifications(res.data.content);
+                const parsed = res.data.content.map(parseNotification);
+                setNotifications(parsed);
             })
             .catch(err => {
                 console.error("Failed to load notifications", err);
@@ -86,6 +89,37 @@ export default function NotificationView() {
         );
     };
 
+    const handleNotificationClick = (msg: Notification) => {
+        if (msg.type === NotificationType.user) {
+            navigate(`/profile/${msg.content.userId}`);
+        } else if (msg.type === NotificationType.project) {
+            navigate(`/project/${msg.content.projectId}`);
+        }
+    };
+
+    const getNotificationMessage = (msg: Notification): string => {
+        console.log(msg)
+        console.log("msg.type:", msg.type);
+        console.log("msg.content:", msg.content);
+        console.log("msg.content.type:", msg.content?.type);
+
+        if (msg.type === NotificationType.user) {
+            if (msg.content.type === UserNotificationType.follow) {
+                return `New user followed you`;
+            }
+            // else if (msg.content.type === UserNotificationType.unfollow) {
+            //     return `User ${msg.content.userId} unfollowed you`;
+            // }
+        } else if (msg.type === NotificationType.project) {
+            if (msg.content.type === ProjectNotificationType.memberInvitation) {
+                return `You were invited to a project`;
+            }
+        }
+        return 'Unknown notification';
+    };
+
+
+
     return (
         <>
             <IconButton color="inherit" onClick={handleMenuOpen}>
@@ -115,16 +149,10 @@ export default function NotificationView() {
                     <MenuItem
                         key={msg.id}
                         sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                        onClick={() =>
-                            msg.type === NotificationType.user
-                                ? navigate('/profile/1')
-                                : navigate('/project/1')
-                        }
+                        onClick={() => handleNotificationClick(msg)}
                     >
                         <Box width="100%" pr={1}>
-                            {msg.type === NotificationType.user
-                                ? 'User followed you'
-                                : 'Project Invitation'}
+                            {getNotificationMessage(msg)}
                         </Box>
                         <Box
                             onClick={(e) => e.stopPropagation()}
@@ -139,8 +167,8 @@ export default function NotificationView() {
                             />
                         </Box>
                     </MenuItem>
-
                 ))}
+
             </Menu>
         </>
     );
