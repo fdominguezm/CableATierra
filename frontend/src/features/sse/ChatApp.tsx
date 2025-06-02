@@ -46,6 +46,54 @@ export default function ChatApp({ userId }: Props) {
     if (userId) {
       fill();
     }
+
+    const es = new EventSource(`http://localhost:8080/api/sse/subscribe?userId=${userId}`);
+
+    es.onopen = () => console.log(">>> Connection opened!");
+    es.onerror = (e) => {
+      console.log("ERROR!", e);
+      es.close();
+    };
+
+    es.addEventListener("new-message", (event: MessageEvent) => {
+      const message = JSON.parse(event.data) as SseMessage;
+      const otherUserId = message.senderId === userId ? message.receiverId : message.senderId;
+
+      setMessagesByUser(prev => {
+        const existing = prev[otherUserId] || [];
+        return {
+          ...prev,
+          [otherUserId]: [...existing, message],
+        };
+      });
+
+      setChatList(prev => {
+        const existingChat = prev.find(c => c.participantId === otherUserId);
+
+        if (existingChat) {
+          // Update latest message and move to top
+          const updated = prev
+            .map(c => c.participantId === otherUserId ? { ...c, message: message } : c)
+            .sort((a, b) => new Date(b.message.timestamp).getTime() - new Date(a.message.timestamp).getTime());
+          return updated;
+        } else {
+          // New conversation
+          return [
+            { participantId: otherUserId, message: message },
+            ...prev,
+          ];
+        }
+      });
+
+
+      // Optional: Auto-select the chat if it's currently open or a new conversation
+      if (!messagesByUser[otherUserId]) {
+        loadMessages(otherUserId);
+      }
+    });
+
+
+    return () => es.close();
   }, [userId]);
 
   return (
@@ -71,55 +119,3 @@ export default function ChatApp({ userId }: Props) {
     </Box>
   )
 }
-
-
-// const ChatApp: React.FC<Props> = ({ userId }) => {
-//   const [messages, setMessages] = useState<SseMessageDTO[]>([]);
-//   const [activeChat, setActiveChat] = useState<string | null>(null);
-//   const [lastRead, setLastRead] = useState<{ [participantId: string]: Date }>({});
-
-//   const handleSelectChat = (participantId: string) => {
-//     setActiveChat(participantId);
-//     setLastRead((prev) => ({
-//       ...prev,
-//       [participantId]: new Date(), // mark as read now
-//     }));
-//   };
-
-
-
-//   useEffect(() => {
-//     const es = new EventSource(`http://localhost:8080/api/sse/subscribe?userId=${userId}`);
-
-//     es.onopen = () => console.log(">>> Connection opened!");
-//     es.onerror = (e) => {
-//       console.log("ERROR!", e);
-//       es.close();
-//     };
-
-//     es.addEventListener("new-message", (event: MessageEvent) => {
-//       const message = JSON.parse(event.data) as SseMessageDTO;
-//       setMessages((prev) => {
-//         const seen = new Set(prev.map(m => m.id));
-//         return seen.has(message.id) ? prev : [...prev, message];
-//       });
-//     });
-
-//     return () => es.close();
-//   }, [userId]);
-
-//   return (
-//     <div style={{ display: 'flex', height: '100vh', fontFamily: 'sans-serif' }}>
-//       <ChatList userId={userId} messages={messages} lastRead={lastRead} onSelect={handleSelectChat} />
-//       {activeChat ? (
-//         <ChatConversation userId={userId} participantId={activeChat} messages={messages} />
-//       ) : (
-//         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-//           <p>Select a chat to view conversation</p>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ChatApp;
