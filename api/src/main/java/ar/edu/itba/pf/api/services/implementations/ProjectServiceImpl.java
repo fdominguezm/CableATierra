@@ -121,6 +121,18 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.save(payment);
     }
 
+    @Override
+    public void saveProjectTags( Project project, List<Long> projectTagsIds) {
+        for (Long id:
+             projectTagsIds) {
+            ProjectTag projectTag = new ProjectTag();
+            projectTag.setTagId(id);
+            projectTag.setProject(project);
+            projectRepository.save(projectTag);
+        }
+
+    }
+
 
     @Override
     public Optional<Project> getProjectById(Long projectId) {
@@ -177,6 +189,10 @@ public class ProjectServiceImpl implements ProjectService {
         return projectRepository.getUserCollaborations(user, page, pageSize);
     }
 
+    @Override
+    public List<Tag> getProjectTags(Project project) {
+        return projectRepository.getProjectTags(project);
+    }
 
 
     @Override
@@ -187,6 +203,11 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public PagedContent<Project> searchProjects(String query, int page, int pageSize) {
         return projectRepository.searchProjects(query, page, pageSize);
+    }
+
+    @Override
+    public PagedContent<Tag> getAllTags(int page, int pageSize) {
+        return projectRepository.getAllTags(page, pageSize);
     }
 
 

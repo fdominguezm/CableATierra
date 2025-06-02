@@ -55,6 +55,15 @@ CREATE TABLE project_images (
                                 FOREIGN KEY (image_id) REFERENCES images(id)
 );
 
+-- Project tags table
+CREATE TABLE project_tags (
+    id SERIAL PRIMARY KEY NOT NULL,
+    project_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
+    FOREIGN KEY (project_id) REFERENCES projects(id),
+    FOREIGN KEY (tag_id) REFERENCES tags(id)
+);
+
 -- Project followers table
 CREATE TABLE project_followers (
                                    id SERIAL PRIMARY KEY NOT NULL,
@@ -133,6 +142,25 @@ CREATE TABLE saved_posts (
                              FOREIGN KEY (user_id) REFERENCES users(id),
                              FOREIGN KEY (post_id) REFERENCES posts(id)
 );
+
+-- Tags table
+CREATE TABLE tags (
+    id SERIAL PRIMARY KEY NOT NULL ,
+    tag_es TEXT NOT NULL,
+    tag_en TEXT NOT NULL
+);
+
+-- User Tags
+CREATE TABLE user_tags (
+                              id SERIAL PRIMARY KEY NOT NULL,
+                              user_id INTEGER NOT NULL,
+                              tag_id INTEGER NOT NULL,
+                              FOREIGN KEY (user_id) REFERENCES users(id),
+                              FOREIGN KEY (tag_id) REFERENCES tags(id)
+);
+
+
+
 
 CREATE TABLE notifications (
     id SERIAL PRIMARY KEY NOT NULL,

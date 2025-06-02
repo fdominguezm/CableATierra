@@ -32,6 +32,13 @@ public class FeedRepositoryImpl implements FeedRepository {
             SELECT project_id FROM project_followers WHERE user_id = :current_user_id
         )
         OR posts.user_id = :current_user_id
+        OR posts.project_id IN (
+            SELECT DISTINCT project_tags.project_id
+            FROM project_tags
+            INNER JOIN user_tags
+                ON project_tags.tag_id = user_tags.tag_id
+            WHERE user_tags.user_id = :current_user_id
+        )
     ORDER BY posts.time_stamp DESC
     """;
 

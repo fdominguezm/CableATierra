@@ -26,6 +26,8 @@ import ProjectInvitationModal from "src/features/projects/view/ProjectInvitation
 import ProjectPaymentModal from "src/features/projects/view/ProjectPaymentModal"
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import CatButton from "src/components/design/CatButton"
+import UserTagSelector from "src/features/tags/UserTagSelector"
+
 
 
 export default function ProjectView() {
@@ -55,6 +57,8 @@ export default function ProjectView() {
 
   const handleOpenPaymentModal = () => setOpenPayment(true);
   const handleClosePaymentModal = () => setOpenPayment(false);
+
+  const [isTagModalOpen, setIsTagModalOpen] = useState(false)
 
   const { data: projectData, isLoading, isError } = useQuery({
     queryFn: async () => {
@@ -149,7 +153,7 @@ export default function ProjectView() {
     const handleScroll = () => {
       if (scrollContainerRef.current) {
         const currentScrollTop = scrollContainerRef.current.scrollTop;
-        
+
         // Show image if back at top
         if (currentScrollTop === 0) {
           setShowImage(true);
@@ -179,13 +183,28 @@ export default function ProjectView() {
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (isLoading) {
+  const { data: userTagsData, isLoading: isTagsLoading, isError: isTagsError } = useQuery({
+    queryFn: async () => {
+      const response = await projectService.getProjectTags(Number(projectId))
+      if (response?.length == 0) {
+        setIsTagModalOpen(true);
+      }
+      return response;
+    },
+    queryKey: ["projectTags", Number(projectId)],
+    enabled: !!projectId,
+  });
+
+
+  if (isLoading || isTagsLoading) {
     return <LoadingComponent />
   }
 
-  if (isError) {
+  if (isError || isTagsError) {
     return <ErrorComponent />
   }
+
+
 
   return (
     <>
@@ -320,7 +339,7 @@ export default function ProjectView() {
               variant="outlined"
               onClick={handleOpenInvitationModal}
               sx={{
-                ml:2
+                ml: 2
               }}
             > {t('project.view.invitation-btn')}
             </CatButton>
@@ -428,6 +447,16 @@ export default function ProjectView() {
       <ProjectModal images={imagePreviews} open={open} onClose={handleCloseModal} />
       {projectData && <ProjectInvitationModal project={projectData} open={openInvitation} onClose={handleCloseInvitationModal} />}
       {projectData && <ProjectPaymentModal project={projectData} open={openPayment} onClose={handleClosePaymentModal} />}
+
+      <UserTagSelector
+        open={isTagModalOpen}
+        id={Number(projectId)}
+        onClose={() => setIsTagModalOpen(false)}
+        title={t('project.create.selectTags')}
+        tagPostFunction={projectService.addProjectTags}
+        tagLimit={5}
+        text="projectTags"
+      />
     </>
 
   )

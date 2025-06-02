@@ -1,3 +1,4 @@
+import Tag from "src/models/Tag";
 import PagedContent from "../models/PagedContent";
 import User from "../models/User";
 import { useApi } from "./useApi";
@@ -44,6 +45,10 @@ export function useUserService() {
         return (await api.get("/users/" + id + "/friends" + getPaging(true, page, pageSize))).data
     }
 
+    const getUserTags = async (id: number): Promise<Tag[]> => {
+        return (await api.get("/users/" + id + "/tags" )).data
+    }
+
     const searchFriends = async (id: number, name: string, page?: number, pageSize?: number): Promise<PagedContent<User>> => {
         return (await api.get("/users/" + id + "/friends?name=" + name + getPaging(false, page, pageSize))).data
     }
@@ -60,6 +65,12 @@ export function useUserService() {
         return (await api.get("/users/" + userId + "/follow")).data
     }
 
+    const saveUserTags = async (id: number, tags: number[]): Promise<void> => {
+        await api.post("/users/" + id + "/tags", {
+            tagIds: tags
+        })
+    }
+
     return {
         getUserMe,
         getUserByEmail,
@@ -70,10 +81,12 @@ export function useUserService() {
         getFollowing,
         searchFollowing,
         getFriends,
+        getUserTags,
         searchFriends,
         follow,
         unfollow,
-        isFollowing
+        isFollowing,
+        saveUserTags
     }
 
 }

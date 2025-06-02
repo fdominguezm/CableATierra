@@ -52,6 +52,10 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return entityManager.merge(payment);
     }
 
+    @Override
+    public ProjectTag save(ProjectTag tag) {
+        return entityManager.merge(tag);
+    }
 
 
     @Override
@@ -177,6 +181,25 @@ public class ProjectRepositoryImpl implements ProjectRepository {
                 .setParameter("ids", idList);
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
+    public List<Tag> getProjectTags(Project project) {
+        String str = "SELECT tag_id FROM project_tags WHERE project_id = :projectId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("projectId", project.getId());
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return Collections.emptyList();
+
+        final TypedQuery<Tag> query = entityManager.createQuery("FROM Tag WHERE id IN :ids", Tag.class)
+                .setParameter("ids", idList);
+
+        return query.getResultList();
     }
 
     @Override
@@ -316,5 +339,32 @@ public class ProjectRepositoryImpl implements ProjectRepository {
                 .setParameter("projectId", projectId)
                 .setParameter("userId", userId)
                 .getResultStream().findFirst();
+    }
+
+    @Override
+    public PagedContent<Tag> getAllTags(int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM tags";
+        Query countQuery = entityManager.createNativeQuery(str);
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM tags ";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Tag> query = entityManager.createQuery("FROM Tag WHERE id IN :ids", Tag.class)
+                .setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
 }

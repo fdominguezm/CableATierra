@@ -25,6 +25,11 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public UserTag save(UserTag tag) {
+        return entityManager.merge(tag);
+    }
+
+    @Override
     public Optional<User> getUserByEmail(String email) {
         return entityManager.createQuery("SELECT u FROM User u WHERE u.email = :email", User.class)
                 .setParameter("email", email)
@@ -220,6 +225,25 @@ public class UserRepositoryImpl implements UserRepository {
                 .setParameter("ids", idList);
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
+    public List<Tag> getUserTags(Long userId) {
+        String str = "SELECT tag_id FROM user_tags WHERE user_id = :userId";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", userId);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return Collections.emptyList();
+
+        final TypedQuery<Tag> query = entityManager.createQuery("FROM Tag WHERE id IN :ids", Tag.class)
+                .setParameter("ids", idList);
+
+        return query.getResultList();
     }
 
     @Override

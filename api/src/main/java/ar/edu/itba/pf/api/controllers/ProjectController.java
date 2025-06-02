@@ -1,14 +1,10 @@
 package ar.edu.itba.pf.api.controllers;
 
-import ar.edu.itba.pf.api.dtos.PostDTO;
 import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
-import ar.edu.itba.pf.api.forms.PageForm;
-import ar.edu.itba.pf.api.forms.PaymentForm;
-import ar.edu.itba.pf.api.forms.ProjectForm;
-import ar.edu.itba.pf.api.forms.ProjectMembersForm;
+import ar.edu.itba.pf.api.forms.*;
 import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
 import jakarta.validation.Valid;
@@ -80,6 +76,19 @@ public class ProjectController {
         }
 
         projectService.addMembersToProject(project, membersForm.getMemberIds());
+        return ResponseEntity.ok().build();
+    }
+    @PostMapping("/{projectId}/tags")
+    public ResponseEntity<?> addProjectTags(@PathVariable @Min(1) Long projectId,
+                                               @RequestBody @Valid TagsForm tagsForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!project.getCreatorId().equals(user.getId())) {
+            throw new ForbiddenException(projectId.toString());
+        }
+
+        projectService.saveProjectTags(project, tagsForm.getTagIds());
         return ResponseEntity.ok().build();
     }
 
@@ -214,6 +223,16 @@ public class ProjectController {
         return ResponseEntity.ok(projectService.getProjectPayments(project));
     }
 
+    @GetMapping("/{projectId}/tags")
+    public ResponseEntity<?> getProjectTags(@PathVariable @Min(1) Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        return ResponseEntity.ok(projectService.getProjectTags(project));
+    }
+
+    @GetMapping("/tags")
+    public ResponseEntity<?> getAllTags(@Valid @ModelAttribute PageForm pageForm){
+        return ResponseEntity.ok(projectService.getAllTags(pageForm.getPage(), pageForm.getSize()));
+    }
 
 
     @GetMapping("/pending/{projectId}")

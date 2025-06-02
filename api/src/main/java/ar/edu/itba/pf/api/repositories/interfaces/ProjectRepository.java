@@ -2,6 +2,7 @@ package ar.edu.itba.pf.api.repositories.interfaces;
 
 import ar.edu.itba.pf.api.models.*;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ProjectRepository {
@@ -12,6 +13,7 @@ public interface ProjectRepository {
     void delete(ProjectFollower projectFollower);
     ProjectImage save(ProjectImage projectImage);
     Payment save(Payment payment);
+    ProjectTag save(ProjectTag tag);
 
     Optional<ProjectMember> getProjectMember(Long projectId, Long userId);
     Optional<Project> getProjectById(Long projectId);
@@ -20,6 +22,8 @@ public interface ProjectRepository {
 
     PagedContent<User> getProjectMembers(Project project, ProjectMemberRole role, int page, int pageSize);
     PagedContent<User> getFollowers(Project project, int page, int pageSize);
+
+    List<Tag> getProjectTags(Project project);
 
     PagedContent<Project> getUserMemberProjects(User user, ProjectMemberRole role, int page, int pageSize);
     PagedContent<Project> getUserFollowerProjects(User user, int page, int pageSize);
@@ -31,4 +35,5 @@ public interface ProjectRepository {
 
     Optional<ProjectFollower> findProjectFollower(Long projectId, Long userId);
 
+    PagedContent<Tag> getAllTags(int page, int pageSize);
 }

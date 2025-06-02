@@ -5,6 +5,7 @@ import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.PageForm;
+import ar.edu.itba.pf.api.forms.TagsForm;
 import ar.edu.itba.pf.api.forms.UserEditForm;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
@@ -73,6 +74,19 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{userId}/tags")
+    public ResponseEntity<?> saveUserTags(@PathVariable Long userId,
+                                          @RequestBody @Valid TagsForm tagsForm) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!user.getId().equals(userId)){
+            return ResponseEntity.badRequest().build();
+        }
+
+        userService.saveUserTags(user, tagsForm.getTagIds());
+        return ResponseEntity.ok().build();
+    }
+
     @DeleteMapping("/{userId}/follow")
     public ResponseEntity<?> unfollowUser(@PathVariable Long userId) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -105,6 +119,17 @@ public class UserController {
     public ResponseEntity<?> getUserById(@PathVariable @Min(1) Long userId) {
         User user = userService.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
         return ResponseEntity.ok(UserDTO.fromUser(user));
+    }
+
+    @GetMapping("/{userId}/tags")
+    public ResponseEntity<?> getUserTags(@PathVariable @Min(1) Long userId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+        if (!user.getId().equals(userId)){
+            return ResponseEntity.badRequest().build();
+        }
+
+        return ResponseEntity.ok(userService.getUserTags(userId));
     }
 
     @RequestMapping(value = "/email", method = RequestMethod.GET)
