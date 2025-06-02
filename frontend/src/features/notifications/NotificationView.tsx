@@ -20,6 +20,7 @@ import { parseNotification, parseNotificationFromString } from 'src/models/notif
 import { useNavigate } from 'react-router-dom';
 import PagedContent from 'src/models/PagedContent';
 import { useMutation } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 
 export default function NotificationView() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -29,6 +30,7 @@ export default function NotificationView() {
     const api = useApi();
     const { user } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     const readMutation = useMutation({
         mutationFn: async (id: number) => api.post("/notifications/read/" + id),
@@ -98,24 +100,19 @@ export default function NotificationView() {
     };
 
     const getNotificationMessage = (msg: Notification): string => {
-        console.log(msg)
-        console.log("msg.type:", msg.type);
-        console.log("msg.content:", msg.content);
-        console.log("msg.content.type:", msg.content?.type);
-
         if (msg.type === NotificationType.user) {
             if (msg.content.type === UserNotificationType.follow) {
-                return `New user followed you`;
+                return t('notification.user.follow');
             }
             // else if (msg.content.type === UserNotificationType.unfollow) {
             //     return `User ${msg.content.userId} unfollowed you`;
             // }
         } else if (msg.type === NotificationType.project) {
             if (msg.content.type === ProjectNotificationType.memberInvitation) {
-                return `You were invited to a project`;
+                return t('notification.project.memberInvitation');
             }
         }
-        return 'Unknown notification';
+        return t('notification.unknown');
     };
 
 
