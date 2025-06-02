@@ -14,40 +14,57 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Component
 public class SsePushService {
 
-    private final Map<String, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
+    private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
-    public SseEmitter subscribe(String userId) {
+    public SseEmitter subscribe(Long userId) {
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
 
-        emitter.onCompletion(() -> removeEmitter(userId, emitter));
-        emitter.onTimeout(() -> removeEmitter(userId, emitter));
-        emitter.onError((e) -> removeEmitter(userId, emitter));
+        emitter.onCompletion(() -> removeEmitter(userId));
+        emitter.onTimeout(() -> {
+            removeEmitter(userId);
+        });
+        emitter.onError(e -> {
+            removeEmitter(userId);
+        });
 
-        emitters.computeIfAbsent(userId, k -> new CopyOnWriteArrayList<>()).add(emitter);
-        return emitter;
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("new-connection")
+                    .data(""));
+            emitters.put(userId, emitter);
+            return emitter;
+        } catch (IOException e) {
+            return null;
+        }
+
     }
 
-    private void removeEmitter(String userId, SseEmitter emitter) {
-        List<SseEmitter> userEmitters = emitters.get(userId);
-        if (userEmitters != null) {
-            userEmitters.remove(emitter);
-        }
+    private void removeEmitter(Long userId) {
+        emitters.remove(userId);
     }
 
     public void sendMessage(SseMessage message) {
-        List<SseEmitter> userEmitters = emitters.get(message.getReceiverId());
-        if (userEmitters != null) {
-            List<SseEmitter> dead = new ArrayList<>();
-            for (SseEmitter emitter : userEmitters) {
-                try {
-                    emitter.send(SseEmitter.event()
-                            .name("new-message")
-                            .data(message));
-                } catch (IOException e) {
-                    dead.add(emitter);
-                }
+        // Sender
+        SseEmitter emitter = emitters.get(message.getSenderId());
+        if (emitter != null) {
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("new-message")
+                        .data(message));
+            } catch (IOException e) {
+                removeEmitter(message.getSenderId());
             }
-            userEmitters.removeAll(dead);
+        }
+        // Receiver
+        emitter = emitters.get(message.getReceiverId());
+        if (emitter != null) {
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("new-message")
+                        .data(message));
+            } catch (IOException e) {
+                removeEmitter(message.getReceiverId());
+            }
         }
     }
 }

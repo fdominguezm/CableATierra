@@ -1,41 +1,41 @@
 import React from 'react';
-import { SseMessageDTO } from 'src/features/sse/SseMessageDto';
+import { Box, Typography, List, ListItem, ListItemText } from '@mui/material';
+import { SseMessage } from 'src/models/Message';
 
-interface ChatConversationProps {
-  userId: string;
-  participantId: string;
-  messages: SseMessageDTO[];
+interface Props {
+  userId: number;
+  participantId: number;
+  messages: SseMessage[];
 }
 
-export const ChatConversation: React.FC<ChatConversationProps> = ({ userId, participantId, messages }) => {
-  const conversation = messages
-    .filter(
-      (msg) =>
-        (msg.senderId === userId && msg.receiverId === participantId) ||
-        (msg.senderId === participantId && msg.receiverId === userId)
-    )
-    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-
+const ChatConversation: React.FC<Props> = ({ userId, participantId, messages }) => {
   return (
-    <div style={{ flex: 1, padding: '1rem' }}>
-      <h3>Conversation with {participantId}</h3>
-      <ul style={{ listStyle: 'none', padding: 0 }}>
-        {conversation.map((msg) => (
-          <li
+    <Box p={2} height="100%" overflow="auto">
+      <Typography variant="h6">Chat with {participantId}</Typography>
+      <List>
+        {messages.map((msg) => (
+          <ListItem
             key={msg.id}
-            style={{
-              textAlign: msg.senderId === userId ? 'right' : 'left',
-              background: msg.senderId === userId ? '#e1f5fe' : '#fce4ec',
-              marginBottom: '8px',
-              padding: '8px',
-              borderRadius: '8px',
+            sx={{
+              justifyContent: msg.senderId === userId ? 'flex-end' : 'flex-start',
             }}
           >
-            <div>{msg.content}</div>
-            <small>{new Date(msg.timestamp).toLocaleTimeString()}</small>
-          </li>
+            <ListItemText
+              primary={msg.content}
+              secondary={new Date(msg.timestamp).toLocaleTimeString()}
+              sx={{
+                bgcolor: msg.senderId === userId ? '#e3f2fd' : '#fce4ec',
+                px: 2,
+                py: 1,
+                borderRadius: 2,
+                maxWidth: '60%',
+              }}
+            />
+          </ListItem>
         ))}
-      </ul>
-    </div>
+      </List>
+    </Box>
   );
 };
+
+export default ChatConversation;

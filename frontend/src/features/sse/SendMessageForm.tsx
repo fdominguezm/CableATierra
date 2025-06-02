@@ -1,22 +1,25 @@
 import { useState } from "react";
-import axios from "axios";
+import { useMessageService } from "src/services/useMessageService";
 
 interface SseMessageProps {
-    userId: string;
+    userId: number;
 }
 
 export default function SendMessageForm({ userId }: SseMessageProps) {
-    const [senderId, setSenderId] = useState("");
+    const [senderId, setSenderId] = useState(userId.toString());
+    const [receiverId, setReceiverId] = useState("");
     const [content, setContent] = useState("");
 
+    const messageService = useMessageService()
+
     const sendMessage = async () => {
-        if (!senderId || !content) return;
+        if (!senderId || !receiverId || !content) return;
         try {
-            await axios.post("http://localhost:8080/api/sse/send", {
-                senderId,
-                receiverId: userId,
-                content,
-            });
+            messageService.sendMessage({
+                senderId: Number(senderId),
+                receiverId: Number(receiverId),
+                content
+            })
             setContent("");
         } catch (error) {
             console.error("Failed to send message", error);
@@ -33,6 +36,12 @@ export default function SendMessageForm({ userId }: SseMessageProps) {
                 placeholder="Sender ID"
                 value={senderId}
                 onChange={(e) => setSenderId(e.target.value)}
+            />
+            <input
+                type="text"
+                placeholder="Receiver ID"
+                value={receiverId}
+                onChange={(e) => setReceiverId(e.target.value)}
             />
             <input
                 type="text"
