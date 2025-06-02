@@ -2,6 +2,7 @@ package ar.edu.itba.pf.api.services.implementations;
 
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.models.*;
+import ar.edu.itba.pf.api.notifications.services.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.UserRepository;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.transaction.Transactional;
@@ -17,6 +18,7 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Override
     public User save(User user) {
@@ -39,6 +41,9 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.getUserById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
         User follower = userRepository.getUserById(followerId).orElseThrow(() -> new UserNotFoundException(followerId.toString()));
         userRepository.followUser(user, follower);
+
+        // Notification
+        notificationService.userFollowing(userId, followerId);
     }
 
     @Override

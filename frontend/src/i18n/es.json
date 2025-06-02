@@ -231,6 +231,15 @@
     "newPassword": "Nueva contraseña",
     "repeatNewPassword": "Repetir nueva contraseña"
   },
+  "notification": {
+    "unknown": "Notificacion Desconocida",
+    "user": {
+      "follow": "Un nuevo usuario te siguio"
+    },
+    "project": {
+      "memberInvitation": "Te invitaron a formar parte de un proyecto"
+    }
+  },
   "common": {
     "cancel": "Cancelar",
     "save": "Guardar",

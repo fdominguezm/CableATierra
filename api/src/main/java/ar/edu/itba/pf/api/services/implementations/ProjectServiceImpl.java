@@ -3,6 +3,7 @@ package ar.edu.itba.pf.api.services.implementations;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.ProjectForm;
 import ar.edu.itba.pf.api.models.*;
+import ar.edu.itba.pf.api.notifications.services.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.ProjectRepository;
 import ar.edu.itba.pf.api.services.interfaces.ImageService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
@@ -21,6 +22,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final UserService userService;
     private final ImageService imageService;
+    private final NotificationService notificationService;
 
     @Override
     public Project createProject(ProjectForm projectForm, User creator) {
@@ -68,6 +70,9 @@ public class ProjectServiceImpl implements ProjectService {
                     projectMember.setUser(user);
                     projectMember.setRole(ProjectMemberRole.PENDING);
                     projectRepository.save(projectMember);
+
+                    // Notification
+                    notificationService.projectMemberInvitation(memberId, project.getId());
                 }
             }
         }

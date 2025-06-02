@@ -3,10 +3,10 @@ import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from 'react-i18next';
 import PublicIcon from '@mui/icons-material/Public';
 import SearchIcon from '@mui/icons-material/Search';
-import NotificationsIcon from '@mui/icons-material/Notifications';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import CatAvatar from 'src/components/design/CatAvatar';
+import NotificationView from 'src/features/notifications/NotificationView';
 
 export default function Navbar() {
 
@@ -106,9 +106,7 @@ export default function Navbar() {
                             />
 
                             <Box sx={{ flexGrow: 1 }} />
-                            <IconButton color="inherit">
-                                <NotificationsIcon />
-                            </IconButton>
+                            <NotificationView />
 
 
                             <IconButton

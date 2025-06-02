@@ -231,6 +231,15 @@
     "newPassword": "New Password",
     "repeatNewPassword": "Repeat New Password"
   },
+  "notification": {
+    "unknown": "Unknown Notification",
+    "user": {
+      "follow": "New user followed you"
+    },
+    "project": {
+      "memberInvitation": "You have been invited to a project"
+    }
+  },
   "common": {
     "cancel": "Cancel",
     "save": "Save",

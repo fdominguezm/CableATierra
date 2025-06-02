@@ -1,6 +1,6 @@
-import Message from "./Message";
+import { SseMessage } from "src/models/Message";
 
-export default interface Chat {
-    messages: Message[];
-    receiverName: string;
+export default interface ChatSummary {
+    participantId: number;
+    message: SseMessage;
 }

@@ -9,9 +9,9 @@ import ErrorComponent from "src/components/ErrorComponent";
 import { useTranslation } from "react-i18next";
 import CatButton from "src/components/design/CatButton";
 import CatTag from "src/components/design/CatTag";
-import CatModal from "src/components/design/CatModal";
 import { useFormik } from "formik";
 import * as yup from "yup";
+import TagModal from "src/features/tags/TagModal";
 
 type UsersModalProps = {
   open: boolean;
@@ -98,7 +98,7 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
   }
 
   return (
-    <CatModal
+    <TagModal
       sx={{ maxWidth: 1000 }}
       open={open}
       onClose={() => {}}
@@ -143,7 +143,7 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
           </CatButton>
         </Box>
       </Box>
-    </CatModal>
+    </TagModal>
   );
 };
 
