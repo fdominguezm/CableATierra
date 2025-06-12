@@ -43,7 +43,6 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
 
   const [tagsPage] = useState(1);
   const tagsPageSize = 73;
-  // const [tagsTotalPages, setTagsTotalPages] = useState(1);
 
   const formik = useFormik({
     initialValues: {
@@ -71,7 +70,6 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
     queryFn: async () => {
       const response = await projectService.getAllTags(tagsPage, tagsPageSize);
       setTags(response.content);
-      // setTagsTotalPages(response.totalPages);
       return response;
     },
     queryKey: ["allTags", user?.id],
