@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SseMessage } from 'src/models/Message';
 import { useMessageService } from 'src/services/useMessageService';
 import { Box } from '@mui/material';

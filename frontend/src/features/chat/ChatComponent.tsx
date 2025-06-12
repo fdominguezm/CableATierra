@@ -1,18 +1,16 @@
-import { useState, useEffect, useRef, useLayoutEffect } from "react";
-import { Chat, Close, ArrowBack, Send } from "@mui/icons-material";
-import { Card, CardContent, CardHeader, IconButton, Button, TextField, List, ListItem, ListItemText, ListItemButton, Avatar, Divider, InputAdornment, MenuItem, Menu, Pagination, Box } from "@mui/material";
+import { useState, useEffect } from "react";
+import { Chat, Close, ArrowBack } from "@mui/icons-material";
+import { Card, CardContent, CardHeader, IconButton, Button, List, ListItem, ListItemButton, Divider, Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import LoadingComponent from "../../components/LoadingComponent";
 import ErrorComponent from "../../components/ErrorComponent";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMessageService } from "../../services/useMessageService";
 import { useTheme } from "@mui/material/styles";
 import { useAuth } from "../../contexts/AuthContext";
-import { MessageForm } from "../../services/useMessageService"; // Ajusta la ruta según sea necesario
 import { useUserService } from "../../services/useUserService";
 import User from "../../models/User";
 import CatButton from "src/components/design/CatButton";
-import ChatMessage from "./ChatMessage";
 import ChatWithUser from "./ChatWithUser";
 import UsersModal from "../profile/UsersModal";
 import CatUser from "src/components/design/CatUser";
@@ -36,10 +34,8 @@ const ChatComponent = () => {
 
   const userService = useUserService();
 
-  const [friendsPage, setFriendsPage] = useState(1);
+  const [friendsPage] = useState(1);
   const [friends, setFriends] = useState<User[]>([]);
-  const [friendsTotalPages, setFriendsTotalPages] = useState(1);
-
 
 
 
@@ -81,7 +77,6 @@ const ChatComponent = () => {
   useEffect(() => {
     if (friendsData) {
       setFriends(friendsData.content);
-      setFriendsTotalPages(friendsData.totalPages);
     }
   }, [friendsData]);
 
@@ -133,7 +128,7 @@ const ChatComponent = () => {
                     variant="contained"
                     color="primary"
                     startIcon={<Chat />}
-                    onClick={(e) => {
+                    onClick={() => {
                       setShowNewChatMenu(true);
                     }}
                   >

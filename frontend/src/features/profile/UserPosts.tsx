@@ -1,6 +1,6 @@
-import { Box, Collapse, Fab, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CatButton from 'src/components/design/CatButton';
 import ErrorComponent from 'src/components/ErrorComponent';

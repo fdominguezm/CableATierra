@@ -20,7 +20,6 @@ import LoadingComponent from 'src/components/LoadingComponent';
 import ErrorComponent from 'src/components/ErrorComponent';
 import { useTranslation } from 'react-i18next';
 import PagedContent from 'src/models/PagedContent';
-import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 
 

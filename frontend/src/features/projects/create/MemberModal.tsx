@@ -1,5 +1,4 @@
-import { Close } from '@mui/icons-material';
-import { Box, Divider, IconButton, List, ListItem, ListItemButton, Pagination, Typography } from '@mui/material'
+import { Box, Divider, List, ListItem, ListItemButton, Pagination, Typography } from '@mui/material'
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
