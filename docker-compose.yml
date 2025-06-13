@@ -15,14 +15,17 @@ services:
     depends_on:
       - db
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/miapp
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=postgres
+      - DATABASE=jdbc:postgresql://localhost:5432/pf-2024-db
+      - DATABASE_PASSWORD=Franchuleta3010
+      - DATABASE_USER=postgres
+      - FRONTEND_URL=http://54.152.224.224  # actualizar con la ultima IP del EC2
+      - GOOGLE_CLIENT_SECRET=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
+      - GOOGLE_CLIENT_ID=778443576506-dnbsrb6koc0u39vq3k4eooln3qri9tlh.apps.googleusercontent.com
 
   db:
     image: postgres:15
     environment:
-      POSTGRES_DB: miapp
+      POSTGRES_DB: pf-2024-db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
