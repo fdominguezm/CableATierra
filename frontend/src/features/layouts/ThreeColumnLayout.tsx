@@ -1,4 +1,4 @@
-import React, { ReactNode, useEffect, useState } from 'react'
+import React, { ReactNode, useState } from 'react'
 import { Box } from "@mui/material";
 import { useUserService } from 'src/services/useUserService';
 import { useAuth } from 'src/contexts/AuthContext';
@@ -27,7 +27,7 @@ const ThreeColumnLayout: React.FC<ThreeColumnLayoutProps> = ({
 
 
 
-    const { data: userTagsData, isLoading: isTagsLoading, isError: isTagsError } = useQuery({
+    const { isLoading: isTagsLoading, isError: isTagsError } = useQuery({
         queryFn: async () => {
             const response = await userService.getUserTags(user!.id)
             if (response?.length == 0) {

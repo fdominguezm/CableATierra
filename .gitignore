@@ -21,7 +21,6 @@ dist/
 
 # Maven
 target/
-dist/
 
 # JetBrains IDE
 .idea/
@@ -49,4 +48,9 @@ Thumbs.db
 *.wmv
 
 .env
+.env.production
+
+*.pem
+
+deploy-temp/
 
