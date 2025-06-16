@@ -1,6 +1,27 @@
-version: '3.8'
-
 services:
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build: ./backend
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
   frontend:
     build: ./frontend
     ports:
@@ -8,30 +29,5 @@ services:
     depends_on:
       - backend
 
-  backend:
-    build: ./api
-    ports:
-      - "8080:8080"
-    depends_on:
-      - db
-    environment:
-      - DATABASE=jdbc:postgresql://localhost:5432/pf-2024-db
-      - DATABASE_PASSWORD=Franchuleta3010
-      - DATABASE_USER=postgres
-      - FRONTEND_URL=http://54.152.224.224  # actualizar con la ultima IP del EC2
-      - GOOGLE_CLIENT_SECRET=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
-      - GOOGLE_CLIENT_ID=778443576506-dnbsrb6koc0u39vq3k4eooln3qri9tlh.apps.googleusercontent.com
-
-  db:
-    image: postgres:15
-    environment:
-      POSTGRES_DB: pf-2024-db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-
 volumes:
-  pgdata:
+  db-data:
