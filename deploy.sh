@@ -4,7 +4,7 @@
 # === CONFIG ===
 KEY_PATH="pf-key.pem"
 EC2_HOST="ubuntu@ec2-34-201-243-205.compute-1.amazonaws.com"
-IP="34.201.243.205"
+IP="localhost"
 
 
 FRONTEND_DIR="./frontend"
@@ -60,7 +60,7 @@ echo "📁 Preparing deployment package..."
 rm -rf deploy-temp
 mkdir -p deploy-temp/frontend/dist
 mkdir -p deploy-temp/backend
-mkdir -p deploy-temp/db
+#mkdir -p deploy-temp/db
 
 # Copy frontend build
 cp -r $FRONTEND_DIR/dist deploy-temp/frontend/
@@ -72,7 +72,7 @@ cp $BACKEND_DIR/target/*.jar deploy-temp/backend/app.jar
 cp $BACKEND_DIR/Dockerfile deploy-temp/backend/
 
 # Copy db init
-cp $DB_DIR/init.sql deploy-temp/db/
+cp -r $DB_DIR deploy-temp/
 
 #✅ Copy global Docker .env (used by docker-compose)
 cp .env.production deploy-temp/.env
