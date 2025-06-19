@@ -4,6 +4,7 @@ import { useApi } from "./useApi";
 import getPaging from "./utils";
 import User from "../models/User";
 import Tag from "src/models/Tag";
+import Sandbox from "src/models/Sandbox";
 
 export interface ProjectCreateForm {
     title: string;
@@ -142,8 +143,12 @@ export function useProjectService() {
         return (await api.get("/users/" + userId + "/projects/collaborations" + getPaging(true, page, pageSize))).data
     }
 
-    const getAllTags = async ( page?: number, pageSize?: number): Promise<PagedContent<Tag>> => {
+    const getAllTags = async (page?: number, pageSize?: number): Promise<PagedContent<Tag>> => {
         return (await api.get("/projects/tags" + getPaging(true, page, pageSize))).data
+    }
+
+    const getUserSandbox = async (id: number): Promise<Sandbox> => {
+        return (await api.get("/projects/" + id + "/sandbox")).data
     }
 
 
@@ -186,6 +191,7 @@ export function useProjectService() {
         getUserMemberProjects,
         getUserFollowingProjects,
         getUserCollaborationsProjects,
+        getUserSandbox,
 
         isPendingMember,
         isProjectFollower,

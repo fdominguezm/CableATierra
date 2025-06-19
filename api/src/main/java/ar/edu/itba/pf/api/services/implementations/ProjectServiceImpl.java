@@ -232,5 +232,15 @@ public class ProjectServiceImpl implements ProjectService {
         Optional<ProjectMember> projectMember = projectRepository.getProjectMember(projectId, userId);
         return projectMember.isPresent() && projectMember.get().getRole().equals(ProjectMemberRole.PENDING);
     }
+
+    @Override
+    public List<Payment> getProjectPaymentsData(Project project) {
+        return projectRepository.getProjectPaymentsData(project);
+    }
+
+    @Override
+    public List<Payment> getPojectUserDebt(Project project, User user) {
+        return projectRepository.getPojectUserDebt(project, user);
+    }
 }
 

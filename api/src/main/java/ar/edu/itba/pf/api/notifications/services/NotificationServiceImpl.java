@@ -3,6 +3,7 @@ package ar.edu.itba.pf.api.notifications.services;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.NotificationNotFoundException;
 import ar.edu.itba.pf.api.models.PagedContent;
+import ar.edu.itba.pf.api.models.Payment;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.notifications.models.Notification;
 import ar.edu.itba.pf.api.notifications.models.NotificationType;
@@ -60,5 +61,18 @@ public class NotificationServiceImpl implements NotificationService {
         }
         notification.setRead(true);
         notificationRepository.save(notification);
+    }
+
+    @Override
+    public void paymentDueNotification(Payment p) {
+        Notification notification = new Notification();
+        notification.setUserId(p.getUser().getId());
+        notification.setType(NotificationType.project);
+        notification.setRead(false);
+        notification.setContent(new ProjectNotification(p.getProject().getId(), ProjectNotificationType.paymentDue).toString());
+
+        notification = notificationRepository.save(notification);
+
+        notificationPushService.sendMessage(notification);
     }
 }

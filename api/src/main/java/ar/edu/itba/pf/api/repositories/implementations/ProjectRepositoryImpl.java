@@ -367,4 +367,26 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
     }
+
+    @Override
+    public List<Payment> getProjectPaymentsData(Project project){
+
+        String jpql = "FROM Payment WHERE project.id = :projectId";
+        TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
+        query.setParameter("projectId", project.getId());
+
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Payment> getPojectUserDebt(Project project, User user) {
+        String jpql = "FROM Payment WHERE project.id = :projectId AND user.id = :userId";
+        TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
+        query.setParameter("projectId", project.getId());
+        query.setParameter("userId", user.getId());
+
+        return query.getResultList();
+    }
+
+
 }

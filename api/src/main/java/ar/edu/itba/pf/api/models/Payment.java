@@ -24,6 +24,6 @@ public class Payment {
 
     private Long amount;
 
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     private PaymentStatus state;
 }

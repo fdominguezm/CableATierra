@@ -104,12 +104,11 @@ export default function NotificationView() {
             if (msg.content.type === UserNotificationType.follow) {
                 return t('notification.user.follow');
             }
-            // else if (msg.content.type === UserNotificationType.unfollow) {
-            //     return `User ${msg.content.userId} unfollowed you`;
-            // }
         } else if (msg.type === NotificationType.project) {
             if (msg.content.type === ProjectNotificationType.memberInvitation) {
                 return t('notification.project.memberInvitation');
+            } else if (msg.content.type === ProjectNotificationType.paymentDue){
+                return t('notification.project.paymentDue');
             }
         }
         return t('notification.unknown');

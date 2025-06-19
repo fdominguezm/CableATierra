@@ -71,7 +71,8 @@
       "colaborate": "Colaborate",
       "invitation": "You have an invitation to be a member",
       "invitation-btn": "View Invitation",
-      "load": "Load More"
+      "load": "Load More",
+      "payDebt": "Pay Debt"
     },
     "invitation": {
       "title": "You have been invited to the project:",
@@ -241,7 +242,8 @@
       "follow": "New user followed you"
     },
     "project": {
-      "memberInvitation": "You have been invited to a project"
+      "memberInvitation": "You have been invited to a project",
+      "paymentDue": "Payment due for a project you are collaborating on, please pay as soon as possible."
     }
   },
   "search": {
@@ -256,6 +258,22 @@
     "justNow": "Just now",
     "no-users": "No users here yet",
     "no-results-search": "No results for this search",
-    "tags-title": "Please select the topics you are interested in"
+    "tags-title": "Please select the topics you are interested in",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "payment": {
+    "title": "Payment",
+    "description": "You are about to make a collaboration to",
+    "amount": "Amount",
+    "project": "Project",
+    "pay": "Pay",
+    "cancel": "Cancel",
+    "success": "Payment Successful",
+    "confirmation": "Are you sure you want to collaborate with ",
+    "error": {
+      "payment-failed": "Payment failed, please try again later.",
+      "invalid-amount": "Invalid amount, please enter a valid number."
+    }
   }
 }

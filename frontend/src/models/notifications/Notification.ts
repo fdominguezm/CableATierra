@@ -18,6 +18,7 @@ export interface ProjectNotification {
 
 export enum ProjectNotificationType {
     memberInvitation = "memberInvitation",
+    paymentDue = "paymentDue"
 }
 
 export interface UserNotification {

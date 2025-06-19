@@ -7,7 +7,7 @@ import {
   Container,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import * as yup from "yup";
@@ -40,7 +40,7 @@ export default function Login() {
   const navigate = useNavigate();
   const { state: locationState } = useLocation();
 
-  const { handleEmailPasswordLogin } = useAuth();
+  const { handleEmailPasswordLogin, user } = useAuth();
 
   const initiateOAuthLogin = () => {
     window.location.href = `${import.meta.env.VITE_BACKEND_URL}/oauth2/authorization/google`;
@@ -128,6 +128,10 @@ export default function Login() {
       </IconButton>
     </React.Fragment>
   );
+
+  if(user){
+    return <Navigate to={"/"}/>
+  }
 
   return (
     <Container maxWidth="xs" sx={{ mt: 10 }}>

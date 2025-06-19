@@ -49,5 +49,9 @@ public interface ProjectService {
     // Checkers
     boolean isProjectFollower(Long projectId, Long userId);
     boolean isProjectPendingMember(Long projectId, Long userId);
+
+    List<Payment> getProjectPaymentsData(Project project);
+
+    List<Payment> getPojectUserDebt(Project project, User user);
 }
 

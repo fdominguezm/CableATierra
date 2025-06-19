@@ -71,7 +71,8 @@
       "colaborate": "Colaborar",
       "invitation": "Tiene una invitacion para ser miembro",
       "invitation-btn": "Ver Invitacion",
-      "load": "Cargar Mas"
+      "load": "Cargar Mas",
+      "payDebt": "Pagar deuda"
     },
     "invitation": {
       "title": "Fue invitado a formar parte del proyecto:",
@@ -241,7 +242,8 @@
       "follow": "Un nuevo usuario te siguio"
     },
     "project": {
-      "memberInvitation": "Te invitaron a formar parte de un proyecto"
+      "memberInvitation": "Te invitaron a formar parte de un proyecto",
+      "paymentDue": "Tienes un pago pendiente en el proyecto, por favor pague lo antes posible"
     }
   },
   "search": {
@@ -256,6 +258,22 @@
     "justNow": "Justo ahora",
     "no-users": "No hay usuarios aqui todavia",
     "no-results-search": "Esta busqueda no tiene resultados",
-    "tags-title": "Por favor seleccione los temas interesantes para usted"
+    "tags-title": "Por favor seleccione los temas interesantes para usted",
+    "yes": "Si",
+    "no": "No"
+  },
+  "payment": {
+    "title": "Pago",
+    "description": "Estas a punto de realizar una colaboracion a",
+    "amount": "Monto",
+    "project": "Proyectp",
+    "pay": "Pagar",
+    "cancel": "Cancelar",
+    "success": "Pago Realizado",
+    "confirmation": "Esta seguro que quiere colaborar con ",
+    "error": {
+      "payment-failed": "El pago fallo, por favor intente mas tarde.",
+      "invalid-amount": "Monto invalido, por favor ingrese un numero valido."
+    }
   }
 }

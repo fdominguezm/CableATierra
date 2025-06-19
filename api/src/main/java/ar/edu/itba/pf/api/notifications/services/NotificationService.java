@@ -1,6 +1,7 @@
 package ar.edu.itba.pf.api.notifications.services;
 
 import ar.edu.itba.pf.api.models.PagedContent;
+import ar.edu.itba.pf.api.models.Payment;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.notifications.models.Notification;
 
@@ -10,4 +11,6 @@ public interface NotificationService {
     void userFollowing(Long userId, Long followerId);
     PagedContent<Notification> getUnreadNotifications(User user, int page, int pageSize);
     void readNotification(User user, Long notificationId);
+
+    void paymentDueNotification(Payment p);
 }
