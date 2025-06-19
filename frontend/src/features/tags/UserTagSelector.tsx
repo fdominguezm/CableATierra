@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import Tag from "src/models/Tag";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useProjectService } from "src/services/useProjectService";
 import { useAuth } from "src/contexts/AuthContext";
 import LoadingComponent from "src/components/LoadingComponent";
@@ -41,9 +41,8 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
   const getLabel = (tag: Tag) =>
     i18n.language.startsWith("es") ? tag.tagEs : tag.tagEn;
 
-  const [tagsPage, setTagsPage] = useState(1);
+  const [tagsPage] = useState(1);
   const tagsPageSize = 73;
-  const [tagsTotalPages, setTagsTotalPages] = useState(1);
 
   const formik = useFormik({
     initialValues: {
@@ -71,7 +70,6 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
     queryFn: async () => {
       const response = await projectService.getAllTags(tagsPage, tagsPageSize);
       setTags(response.content);
-      setTagsTotalPages(response.totalPages);
       return response;
     },
     queryKey: ["allTags", user?.id],

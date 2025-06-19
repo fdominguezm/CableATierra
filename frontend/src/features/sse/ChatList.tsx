@@ -1,5 +1,5 @@
 import React from 'react';
-import { List, ListItemText, Badge, ListItemButton } from '@mui/material';
+import { List, ListItemText, ListItemButton } from '@mui/material';
 import ChatSummary from 'src/models/Chat';
 
 interface Props {

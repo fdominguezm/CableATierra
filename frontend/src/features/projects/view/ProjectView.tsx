@@ -183,7 +183,7 @@ export default function ProjectView() {
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const { data: userTagsData, isLoading: isTagsLoading, isError: isTagsError } = useQuery({
+  const { isLoading: isTagsLoading, isError: isTagsError } = useQuery({
     queryFn: async () => {
       const response = await projectService.getProjectTags(Number(projectId))
       if (response?.length == 0) {

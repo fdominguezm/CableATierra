@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const instance = axios.create({
-    baseURL: 'http://localhost:8080/api', // Your Spring backend URL
+    baseURL: `${import.meta.env.VITE_BACKEND_URL}/api`, // Your Spring backend URL
     withCredentials: true, // Important for session cookies
 });
 

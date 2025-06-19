@@ -171,6 +171,10 @@
         "comment": "Comenta esta publicacion...",
         "empty": "Se el primero en comentar!"
       }
+    },
+    "saved": {
+      "title": "Posteos Guardados",
+      "empty": "Aun no has guardado un posteo."
     }
   },
   "chats": {
@@ -239,6 +243,12 @@
     "project": {
       "memberInvitation": "Te invitaron a formar parte de un proyecto"
     }
+  },
+  "search": {
+    "empty": "Sin Resultados",
+    "users": "Usuarios",
+    "posts": "Posteos",
+    "projects": "Proyectos"
   },
   "common": {
     "cancel": "Cancelar",

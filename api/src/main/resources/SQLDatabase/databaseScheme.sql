@@ -55,15 +55,6 @@ CREATE TABLE project_images (
                                 FOREIGN KEY (image_id) REFERENCES images(id)
 );
 
--- Project tags table
-CREATE TABLE project_tags (
-    id SERIAL PRIMARY KEY NOT NULL,
-    project_id INTEGER NOT NULL,
-    tag_id INTEGER NOT NULL,
-    FOREIGN KEY (project_id) REFERENCES projects(id),
-    FOREIGN KEY (tag_id) REFERENCES tags(id)
-);
-
 -- Project followers table
 CREATE TABLE project_followers (
                                    id SERIAL PRIMARY KEY NOT NULL,
@@ -159,8 +150,14 @@ CREATE TABLE user_tags (
                               FOREIGN KEY (tag_id) REFERENCES tags(id)
 );
 
-
-
+-- Project tags table
+CREATE TABLE project_tags (
+                              id SERIAL PRIMARY KEY NOT NULL,
+                              project_id INTEGER NOT NULL,
+                              tag_id INTEGER NOT NULL,
+                              FOREIGN KEY (project_id) REFERENCES projects(id),
+                              FOREIGN KEY (tag_id) REFERENCES tags(id)
+);
 
 CREATE TABLE notifications (
     id SERIAL PRIMARY KEY NOT NULL,
@@ -170,3 +167,91 @@ CREATE TABLE notifications (
     read BOOL NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+-- Insertar tags en inglés y español
+
+INSERT INTO tags (tag_es, tag_en) VALUES
+-- Industrias y Sectores Productivos
+('Fintech', 'Fintech'),
+('Agtech', 'Agtech'),
+('Healthtech', 'Healthtech'),
+('Construcción', 'Construction'),
+('Turismo', 'Tourism'),
+('Logística', 'Logistics'),
+('Retail', 'Retail'),
+('Energía', 'Energy'),
+('Bienes Raíces', 'Real Estate'),
+('Servicios Profesionales', 'Professional Services'),
+
+-- Artes y Cultura
+('Cine', 'Cinema'),
+('Teatro', 'Theatre'),
+('Literatura', 'Literature'),
+('Música', 'Music'),
+('Fotografía', 'Photography'),
+('Danza', 'Dance'),
+('Artes Visuales', 'Visual Arts'),
+('Documental', 'Documentary'),
+('Animación', 'Animation'),
+('Performance', 'Performance'),
+('Arte Urbano', 'Street Art'),
+('Patrimonio Cultural', 'Cultural Heritage'),
+
+-- Educación y Conocimiento
+('Educación Formal', 'Formal Education'),
+('Educación No Formal', 'Non-Formal Education'),
+('Educación Popular', 'Popular Education'),
+('Inclusión Educativa', 'Educational Inclusion'),
+('Capacitación Laboral', 'Job Training'),
+('Ciencia y Tecnología', 'Science and Technology'),
+('Alfabetización Digital', 'Digital Literacy'),
+('Formación Docente', 'Teacher Training'),
+('Educación Ambiental', 'Environmental Education'),
+('Divulgación Científica', 'Science Outreach'),
+('Educación STEAM', 'STEAM Education'),
+
+-- Tecnología e Innovación
+('Inteligencia Artificial', 'Artificial Intelligence'),
+('Blockchain', 'Blockchain'),
+('Aprendizaje Automático', 'Machine Learning'),
+('Realidad Aumentada', 'Augmented Reality'),
+('Realidad Virtual', 'Virtual Reality'),
+('Internet de las Cosas', 'IoT'),
+('Ciberseguridad', 'Cybersecurity'),
+('Software como Servicio', 'SaaS'),
+('Web3', 'Web3'),
+('Código Abierto', 'Open Source'),
+('Automatización', 'Automation'),
+('Big Data', 'Big Data'),
+
+-- Impacto Social y Ambiental
+('Sustentabilidad', 'Sustainability'),
+('Energías Renovables', 'Renewable Energy'),
+('Inclusión Social', 'Social Inclusion'),
+('Desarrollo Comunitario', 'Community Development'),
+('Equidad de Género', 'Gender Equity'),
+('Accesibilidad', 'Accessibility'),
+('Economía Circular', 'Circular Economy'),
+('Cambio Climático', 'Climate Change'),
+('Derechos Humanos', 'Human Rights'),
+('Salud Pública', 'Public Health'),
+('Integración Regional', 'Regional Integration'),
+('Ruralidad', 'Rural Development'),
+
+-- Formato o Enfoque del Proyecto
+('Startup', 'Startup'),
+('ONG', 'NGO'),
+('Cooperativa', 'Cooperative'),
+('Fundación', 'Foundation'),
+('Colectivo Artístico', 'Art Collective'),
+('Asociación Civil', 'Civil Association'),
+('Proyecto Independiente', 'Independent Project'),
+('Plataforma', 'Platform'),
+('Aplicación', 'App'),
+('Marketplace', 'Marketplace'),
+('Evento', 'Event'),
+('Taller', 'Workshop'),
+('Serie', 'Series'),
+('Película', 'Film'),
+('Obra', 'Play'),
+('Podcast', 'Podcast');

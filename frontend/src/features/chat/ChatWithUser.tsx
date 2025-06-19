@@ -1,6 +1,6 @@
-import { Box, IconButton, InputAdornment, TextField, useTheme } from '@mui/material';
+import { IconButton, InputAdornment, TextField, useTheme } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import CatButton from 'src/components/design/CatButton';
 import { useAuth } from 'src/contexts/AuthContext';
@@ -126,7 +126,7 @@ export default function ChatWithUser({
                             </CatButton>
                         </div>
                     )}
-                    {messages.map((msg, index) => {
+                    {messages.map((msg) => {
                         const isMine = msg.senderId === user?.id;
                         return (
                             <ChatMessage
