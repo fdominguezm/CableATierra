@@ -97,25 +97,27 @@ export default function ChatApp({ userId }: Props) {
   }, [userId]);
 
   return (
-    <Box display="flex" height="100vh">
-      <ChatList
-        chatList={chatList}
-        activeChat={activeChat}
-        onSelectChat={handleSelectChat}
-      />
-      <Box flex={1}>
-        {activeChat ? (
-          <ChatConversation
-            userId={userId}
-            participantId={activeChat}
-            messages={messagesByUser[activeChat] || []}
-          />
-        ) : (
-          <Box display="flex" justifyContent="center" alignItems="center" height="100%">
-            Select a chat to view messages
-          </Box>
-        )}
-      </Box>
-    </Box>
+    // <Box display="flex" height="100vh">
+    // <Box flex={1}>
+    <>
+      {activeChat ? (
+        <ChatConversation
+          userId={userId}
+          participantId={activeChat}
+          messages={messagesByUser[activeChat] || []}
+        />
+      ) : (
+        <ChatList
+          chatList={chatList}
+          activeChat={activeChat}
+          onSelectChat={handleSelectChat}
+        />
+        // <Box display="flex" justifyContent="center" alignItems="center" height="100%">
+        //   Select a chat to view messages
+        // </Box>
+      )}
+    </>
+    // </Box>
+    // </Box>
   )
 }

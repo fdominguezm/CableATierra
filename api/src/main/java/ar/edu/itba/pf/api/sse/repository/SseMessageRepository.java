@@ -37,10 +37,20 @@ public class SseMessageRepository {
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT DISTINCT ON (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)) id\n" +
+//        str = "SELECT DISTINCT ON (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)) id\n" +
+//                "FROM sse_message\n" +
+//                "WHERE sender_id = :userId OR receiver_id = :userId\n" +
+//                "ORDER BY LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id), timestamp DESC;\n";
+        str = "SELECT id FROM (\n" +
+                "SELECT DISTINCT ON (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)) id, timestamp\n" +
                 "FROM sse_message\n" +
                 "WHERE sender_id = :userId OR receiver_id = :userId\n" +
-                "ORDER BY LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id), timestamp DESC;\n";
+                "ORDER BY\n" +
+                "    LEAST(sender_id, receiver_id),\n" +
+                "    GREATEST(sender_id, receiver_id),\n" +
+                "    timestamp DESC\n" +
+                ") AS aux ORDER BY timestamp DESC;";
+
         Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setParameter("userId", userId);
         nativeQuery.setMaxResults(pageSize);

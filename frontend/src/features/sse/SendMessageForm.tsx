@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useMessageService } from "src/services/useMessageService";
 
 interface SseMessageProps {
-    userId: number;
+    userId: number | null;
 }
 
 export default function SendMessageForm({ userId }: SseMessageProps) {
-    const [senderId, setSenderId] = useState(userId.toString());
+    const [senderId, setSenderId] = useState(userId?.toString() || "");
     const [receiverId, setReceiverId] = useState("");
     const [content, setContent] = useState("");
 

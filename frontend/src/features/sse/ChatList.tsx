@@ -1,5 +1,5 @@
 import React from 'react';
-import { List, ListItemText, ListItemButton } from '@mui/material';
+import { ListItemText, ListItemButton } from '@mui/material';
 import ChatSummary from 'src/models/Chat';
 
 interface Props {
@@ -10,7 +10,8 @@ interface Props {
 
 const ChatList: React.FC<Props> = ({ chatList, activeChat, onSelectChat }) => {
   return (
-    <List sx={{ width: 300, borderRight: '1px solid #ccc' }}>
+    // <List sx={{ width: 300, borderRight: '1px solid #ccc' }}>
+    <>
       {chatList.map((chat, idx) => (
         <ListItemButton
           key={idx}
@@ -23,10 +24,11 @@ const ChatList: React.FC<Props> = ({ chatList, activeChat, onSelectChat }) => {
           />
           {/* {unreadCount > 0 && (
             <Badge color="primary" badgeContent={unreadCount} />
-          )} */}
+            )} */}
         </ListItemButton>
       ))}
-    </List>
+    </>
+    // </List>
   );
 };
 
