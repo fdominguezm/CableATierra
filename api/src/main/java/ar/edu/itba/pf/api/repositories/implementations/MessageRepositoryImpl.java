@@ -4,8 +4,11 @@ import ar.edu.itba.pf.api.models.Message;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.repositories.interfaces.MessageRepository;
+import ar.edu.itba.pf.api.sse.models.SseMessage;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collections;
@@ -15,11 +18,93 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Repository
+@SuppressWarnings({"unchecked", "all"})
 public class MessageRepositoryImpl implements MessageRepository {
 
     @PersistenceContext
     private EntityManager entityManager;
 
+    @Override
+    public PagedContent<Message> getChats(User user, int page, int pageSize) {
+
+        String str = "SELECT COUNT(*) FROM ( " +
+                " SELECT 1 " +
+                " FROM messages " +
+                " WHERE sender_id = :userId OR receiver_id = :userId " +
+                " GROUP BY LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id) " +
+                ") AS sub";
+
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM (\n" +
+                "SELECT DISTINCT ON (LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)) id, time_stamp\n" +
+                "FROM messages\n" +
+                "WHERE sender_id = :userId OR receiver_id = :userId\n" +
+                "ORDER BY\n" +
+                " LEAST(sender_id, receiver_id),\n" +
+                " GREATEST(sender_id, receiver_id),\n" +
+                " time_stamp DESC\n" +
+                ") AS aux ORDER BY time_stamp DESC;";
+
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Message> query = entityManager.createQuery("FROM Message WHERE id IN :ids ORDER BY timestamp DESC", Message.class);
+        query.setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
+    public PagedContent<Message> getMessages(User user, User participant, int page, int pageSize) {
+        String str = "SELECT COUNT(*) FROM messages " +
+                "WHERE (sender_id = :userId AND receiver_id = :receiverId) OR " +
+                "(sender_id = :receiverId AND receiver_id = :userId)";
+        Query countQuery = entityManager.createNativeQuery(str);
+        countQuery.setParameter("userId", user.getId());
+        countQuery.setParameter("receiverId", participant.getId());
+        int count = ((Number) countQuery.getSingleResult()).intValue();
+
+        if (count <= 0)
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        str = "SELECT id FROM messages " +
+                "WHERE (sender_id = :userId AND receiver_id = :receiverId) OR " +
+                "(sender_id = :receiverId AND receiver_id = :userId) ORDER BY time_stamp DESC";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setParameter("receiverId", participant.getId());
+        nativeQuery.setMaxResults(pageSize);
+        nativeQuery.setFirstResult((page - 1) * pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+
+        final TypedQuery<Message> query = entityManager.createQuery("FROM Message WHERE id IN :ids ORDER BY timestamp DESC", Message.class);
+        query.setParameter("ids", idList);
+
+        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    /*
     @Override
     public Message createMessage(Message message) {
         return entityManager.merge(message);
@@ -136,4 +221,5 @@ public class MessageRepositoryImpl implements MessageRepository {
                 totalCount
         );
     }
+     */
 }

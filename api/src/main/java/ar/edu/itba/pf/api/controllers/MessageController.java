@@ -1,40 +1,54 @@
 package ar.edu.itba.pf.api.controllers;
 
+import ar.edu.itba.pf.api.dtos.MessageDTO;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.MessageForm;
 import ar.edu.itba.pf.api.forms.PageForm;
+import ar.edu.itba.pf.api.models.Chat;
 import ar.edu.itba.pf.api.models.Message;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.MessageService;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
-
-import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/messages")
-@Component
-@Slf4j
+@RequiredArgsConstructor
 public class MessageController {
 
     private final MessageService messageService;
     private final UserService userService;
 
-    public MessageController(MessageService messageService, UserService userService) {
-        this.messageService = messageService;
-        this.userService = userService;
+    @GetMapping("/chats")
+    public ResponseEntity<?> getChats(@Valid @ModelAttribute PageForm pageForm) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        PagedContent<Chat> chats = messageService.getChats(user, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        return ResponseEntity.ok(chats);
     }
 
+    @GetMapping("/{participantId}")
+    public ResponseEntity<?> getLastChats(@PathVariable Long participantId,
+                                          @Valid @ModelAttribute PageForm pageForm) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (participantId.equals(user.getId())){
+            throw new ForbiddenException("Users cannot have chats with themselves");
+        }
+        User participant = userService.getUserById(participantId).orElseThrow(() -> new UserNotFoundException(participantId.toString()));
+        PagedContent<Message> messages = messageService.getMessages(user, participant, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
+        List<MessageDTO> dto = messages.getContent().stream().map(MessageDTO::from).toList();
+        return ResponseEntity.ok(new PagedContent<>(dto,messages.getCurrentPage(), messages.getPageSize(),  messages.getTotalPages()));
+    }
+
+    /*
     @GetMapping("/{sender_id}")
     public ResponseEntity< PagedContent<Message>> getChat(@PathVariable("sender_id") Long senderId,
                                                            @Valid @ModelAttribute PageForm pageForm) {
@@ -82,5 +96,6 @@ public class MessageController {
 
         return ResponseEntity.ok(messageService.createMessage(message));
     }
+    */
 }
 
