@@ -1,9 +1,11 @@
 package ar.edu.itba.pf.api.controllers;
 
 import ar.edu.itba.pf.api.dtos.MessageDTO;
+import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
+import ar.edu.itba.pf.api.exceptions.specifics.MessageNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
-import ar.edu.itba.pf.api.forms.MessageForm;
+import ar.edu.itba.pf.api.forms.LastMessageForm;
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.models.Chat;
 import ar.edu.itba.pf.api.models.Message;
@@ -12,13 +14,13 @@ import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.services.interfaces.MessageService;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -37,15 +39,24 @@ public class MessageController {
 
     @GetMapping("/{participantId}")
     public ResponseEntity<?> getLastChats(@PathVariable Long participantId,
-                                          @Valid @ModelAttribute PageForm pageForm) {
+                                          @Valid @ModelAttribute LastMessageForm form) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (participantId.equals(user.getId())){
             throw new ForbiddenException("Users cannot have chats with themselves");
         }
         User participant = userService.getUserById(participantId).orElseThrow(() -> new UserNotFoundException(participantId.toString()));
-        PagedContent<Message> messages = messageService.getMessages(user, participant, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault());
-        List<MessageDTO> dto = messages.getContent().stream().map(MessageDTO::from).toList();
-        return ResponseEntity.ok(new PagedContent<>(dto,messages.getCurrentPage(), messages.getPageSize(),  messages.getTotalPages()));
+        List<Message> messages;
+        if (form.getLast() != null) {
+            Message m = messageService.getMessageById(form.getLast()).orElseThrow(() -> new MessageNotFoundException(form.getLast().toString()));
+            if (m.getSender().getId().equals(user.getId()) || m.getReceiver().getId().equals(user.getId())) {
+                messages = messageService.getMessages(user, participant, m, 10);
+            } else {
+                throw new BadRequest("Invalid last message");
+            }
+        } else {
+            messages = messageService.getMessages(user, participant, 10);
+        }
+        return ResponseEntity.ok(messages.stream().map(MessageDTO::from).toList());
     }
 
     /*

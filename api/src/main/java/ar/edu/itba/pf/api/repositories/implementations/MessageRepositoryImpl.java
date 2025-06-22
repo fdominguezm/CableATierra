@@ -11,10 +11,7 @@ import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Repository
@@ -70,38 +67,57 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
-    public PagedContent<Message> getMessages(User user, User participant, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM messages " +
-                "WHERE (sender_id = :userId AND receiver_id = :receiverId) OR " +
-                "(sender_id = :receiverId AND receiver_id = :userId)";
-        Query countQuery = entityManager.createNativeQuery(str);
-        countQuery.setParameter("userId", user.getId());
-        countQuery.setParameter("receiverId", participant.getId());
-        int count = ((Number) countQuery.getSingleResult()).intValue();
-
-        if (count <= 0)
-            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
-
-        str = "SELECT id FROM messages " +
+    public List<Message> getMessages(User user, User participant, int pageSize) {
+        String str = "SELECT id FROM messages " +
                 "WHERE (sender_id = :userId AND receiver_id = :receiverId) OR " +
                 "(sender_id = :receiverId AND receiver_id = :userId) ORDER BY time_stamp DESC";
         Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setParameter("userId", user.getId());
         nativeQuery.setParameter("receiverId", participant.getId());
         nativeQuery.setMaxResults(pageSize);
-        nativeQuery.setFirstResult((page - 1) * pageSize);
 
         final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
                 .stream()
                 .toList();
 
         if (idList.isEmpty())
-            return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
+            return Collections.emptyList();
 
         final TypedQuery<Message> query = entityManager.createQuery("FROM Message WHERE id IN :ids ORDER BY timestamp DESC", Message.class);
         query.setParameter("ids", idList);
 
-        return new PagedContent<>(query.getResultList(), page, pageSize, count);
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Message> getMessages(User user, User participant, Message lastMessage, int pageSize) {
+        String str = "SELECT id FROM messages " +
+                "WHERE ((sender_id = :userId AND receiver_id = :receiverId) OR (sender_id = :receiverId AND receiver_id = :userId)) " +
+                "AND time_stamp <= :lastMessageTimestamp AND id != :messageId ORDER BY time_stamp DESC";
+        Query nativeQuery = entityManager.createNativeQuery(str);
+        nativeQuery.setParameter("userId", user.getId());
+        nativeQuery.setParameter("receiverId", participant.getId());
+        nativeQuery.setParameter("lastMessageTimestamp", lastMessage.getTimestamp());
+        nativeQuery.setParameter("messageId", lastMessage.getId());
+        nativeQuery.setMaxResults(pageSize);
+
+        final List<Long> idList = ((List<Long>) nativeQuery.getResultList())
+                .stream()
+                .toList();
+
+        if (idList.isEmpty())
+            return Collections.emptyList();
+
+        final TypedQuery<Message> query = entityManager.createQuery("FROM Message WHERE id IN :ids ORDER BY timestamp DESC", Message.class);
+        query.setParameter("ids", idList);
+
+        return query.getResultList();    }
+
+    @Override
+    public Optional<Message> getMessageById(long id) {
+        return entityManager.createQuery("SELECT m FROM Message m WHERE m.id = :mId", Message.class)
+                .setParameter("mId", id)
+                .getResultStream().findFirst();
     }
 
     /*

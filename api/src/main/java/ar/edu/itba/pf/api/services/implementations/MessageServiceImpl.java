@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -38,8 +39,18 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
-    public PagedContent<Message> getMessages(User user, User participant, int page, int pageSize) {
-        return messageRepository.getMessages(user, participant, page, pageSize);
+    public List<Message> getMessages(User user, User participant, int pageSize) {
+        return messageRepository.getMessages(user, participant, pageSize);
+    }
+
+    @Override
+    public List<Message> getMessages(User user, User participant, Message lastMessage, int pageSize) {
+        return messageRepository.getMessages(user, participant, lastMessage, pageSize);
+    }
+
+    @Override
+    public Optional<Message> getMessageById(long id) {
+        return messageRepository.getMessageById(id);
     }
 
 

@@ -23,8 +23,12 @@ export function useMessageService() {
         return (await api.get("/messages/chats" + getPaging(true, page, pageSize))).data
     }
 
-    const getMessages = async (participantId: number, page?: number, pageSize?: number): Promise<PagedContent<Message>> => {
-        return (await api.get(`/messages/${participantId}` + getPaging(true, page, pageSize))).data
+    const getMessages = async (participantId: number, lastMessage?: number): Promise<Message[]> => {
+        if (typeof lastMessage !== 'undefined') {
+            return (await api.get(`/messages/${participantId}?last=${lastMessage}`)).data
+        } else {
+            return (await api.get(`/messages/${participantId}`)).data
+        }
     }
 
     // const sendMessage = async (form: MessageForm): Promise<void> => {

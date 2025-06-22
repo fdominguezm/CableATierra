@@ -3,22 +3,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import CatButton from 'src/components/design/CatButton';
-import { useAuth } from 'src/contexts/AuthContext';
 import { MessageForm, useMessageService } from 'src/services/useMessageService';
 import ChatMessage from './ChatMessage';
 import { Send } from '@mui/icons-material';
-import LoadingComponent from 'src/components/LoadingComponent';
-import ErrorComponent from 'src/components/ErrorComponent';
 import { Message } from 'src/models/Message';
 
 interface ChatWithUserProps {
     userId: number;
-    // participantId: number;
+    participantId: number;
     messages: Message[];
+    lastPage: boolean;
+    loadMore: (user: number, message: number) => void;
 }
 
 export default function ChatWithUser({
-    userId, messages
+    userId, participantId, messages, lastPage, loadMore
 }: ChatWithUserProps) {
 
     const theme = useTheme();
@@ -70,6 +69,13 @@ export default function ChatWithUser({
                         flexDirection: "column"
                     }}
                 >
+                    {!lastPage &&
+                        <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+                            <CatButton onClick={() => loadMore(participantId, sortedMessages[0].id)}>
+                                {t("project.view.load")}
+                            </CatButton>
+                        </div>
+                    }
                     {sortedMessages.map((msg) => {
                         const isMine = msg.senderId === userId;
                         return (

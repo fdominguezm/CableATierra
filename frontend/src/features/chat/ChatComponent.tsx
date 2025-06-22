@@ -29,6 +29,7 @@ const ChatComponent = () => {
   const [chatList, setChatList] = useState<ChatSummary[]>([]);
   const [chatPage, setChatPage] = useState(1);
   const [messagesByUser, setMessagesByUser] = useState<Record<number, Message[]>>({});
+  const [lastPageByUser, setLastPageByUser] = useState<Record<number, boolean>>({});
   const [activeChat, setActiveChat] = useState<number | null>(null);
   const [showNewChatMenu, setShowNewChatMenu] = useState(false);
 
@@ -53,14 +54,30 @@ const ChatComponent = () => {
     enabled: activeChat != null,
   });
 
-  const loadMessages = async (participantId: number, page?: number) => {
-    const msgs = await messageService.getMessages(participantId, page);
-    console.log(msgs)
-    setMessagesByUser((prev) => ({
-      ...prev,
-      [participantId]: msgs.content,
-    }));
+  const loadMessages = async (participantId: number, lastMessage?: number) => {
+    const msgs = await messageService.getMessages(participantId, lastMessage);
+    console.log(msgs);
+
+    setMessagesByUser((prev) => {
+      const existingMessages = prev[participantId] ?? [];
+      const existingIds = new Set(existingMessages.map((msg) => msg.id));
+
+      const newMessages = msgs.filter((msg) => !existingIds.has(msg.id));
+
+      return {
+        ...prev,
+        [participantId]: [...newMessages, ...existingMessages],
+      };
+    });
+
+    if (msgs.length === 0) {
+      setLastPageByUser((prev) => ({
+        ...prev,
+        [participantId]: true,
+      }));
+    }
   };
+
 
   const handleSelectChat = (participantId: number) => {
     setActiveChat(participantId);
@@ -161,7 +178,10 @@ const ChatComponent = () => {
                 {!!user &&
                   <ChatWithUser
                     userId={user?.id}
+                    participantId={activeChat}
                     messages={messagesByUser[activeChat] || []}
+                    lastPage={lastPageByUser[activeChat]}
+                    loadMore={loadMessages}
                   />
                 }
               </>
