@@ -1,18 +1,19 @@
-package ar.edu.itba.pf.api.sse.service;
+package ar.edu.itba.pf.api.services.implementations;
 
-import ar.edu.itba.pf.api.sse.models.SseMessage;
-import org.springframework.stereotype.Component;
+import ar.edu.itba.pf.api.dtos.MessageDTO;
+import ar.edu.itba.pf.api.models.Message;
+import ar.edu.itba.pf.api.services.interfaces.MessagePushService;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
-@Component
-public class SsePushService {
+@Service
+@Transactional
+public class MessagePushServiceImpl implements MessagePushService {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
@@ -39,33 +40,33 @@ public class SsePushService {
 
     }
 
-    private void removeEmitter(Long userId) {
+    public void removeEmitter(Long userId) {
         emitters.remove(userId);
     }
 
-    public void sendMessage(SseMessage message) {
+    public void sendMessage(Message message) {
+        MessageDTO dto = MessageDTO.from(message);
         // Sender
-        SseEmitter emitter = emitters.get(message.getSenderId());
+        SseEmitter emitter = emitters.get(dto.getSenderId());
         if (emitter != null) {
             try {
                 emitter.send(SseEmitter.event()
                         .name("new-message")
-                        .data(message));
+                        .data(dto));
             } catch (IOException e) {
-                removeEmitter(message.getSenderId());
+                removeEmitter(dto.getSenderId());
             }
         }
         // Receiver
-        emitter = emitters.get(message.getReceiverId());
+        emitter = emitters.get(dto.getReceiverId());
         if (emitter != null) {
             try {
                 emitter.send(SseEmitter.event()
                         .name("new-message")
-                        .data(message));
+                        .data(dto));
             } catch (IOException e) {
-                removeEmitter(message.getReceiverId());
+                removeEmitter(dto.getReceiverId());
             }
         }
     }
 }
-
