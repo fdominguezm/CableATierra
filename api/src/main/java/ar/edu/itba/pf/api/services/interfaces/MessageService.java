@@ -16,11 +16,5 @@ public interface MessageService {
     List<Message> getMessages(User user, User participant, int pageSize);
     List<Message> getMessages(User user, User participant, Message lastMessage, int pageSize);
     Optional<Message> getMessageById(long id);
-
-
-//    Message createMessage(Message message);
-//    PagedContent<Message> getChat(Long userId, Long senderId, int page, int pageSize);
-//    PagedContent<User> getUsersThatChatted(Long userId, int page, int pageSize);
-
 }
 

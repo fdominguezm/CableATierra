@@ -82,55 +82,5 @@ public class MessageController {
         messageService.sendMessage(user, receiver, messageForm.getMessage());
         return ResponseEntity.ok().build();
     }
-
-    /*
-    @GetMapping("/{sender_id}")
-    public ResponseEntity< PagedContent<Message>> getChat(@PathVariable("sender_id") Long senderId,
-                                                           @Valid @ModelAttribute PageForm pageForm) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-
-        if (senderId == user.getId()){
-            throw new ForbiddenException("Users cannot have chats with themselves");
-        }
-
-        Optional<User> sender = userService.getUserById(senderId);
-
-        if (sender.isEmpty()){
-            throw new UserNotFoundException("Sender not found");
-        }
-
-        return ResponseEntity.ok(messageService.getChat(user.getId(), senderId, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault()));
-    }
-
-    @GetMapping
-    public ResponseEntity<PagedContent<User>> getUsersThatChatted(@Valid @ModelAttribute PageForm pageForm) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-
-
-        return ResponseEntity.ok(messageService.getUsersThatChatted(user.getId(), pageForm.getPageOrDefault(), pageForm.getSizeOrDefault()));
-    }
-
-    @PostMapping("/chat")
-    public ResponseEntity<Message> getUsersThatChatted(@Valid @RequestBody MessageForm messageForm) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = (User) authentication.getPrincipal();
-
-        if (messageForm.getSenderId() != user.getId()){
-            throw new ForbiddenException("Forbidden user not the same as the message sender.");
-        }
-
-        Message message = new Message();
-        message.setSenderId(messageForm.getSenderId());
-        message.setReceiverId(messageForm.getReceiverId());
-        message.setContent(messageForm.getMessage());
-        message.setTimestamp(LocalDateTime.now());
-
-
-
-        return ResponseEntity.ok(messageService.createMessage(message));
-    }
-    */
 }
 

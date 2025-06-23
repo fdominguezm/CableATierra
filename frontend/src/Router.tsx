@@ -12,7 +12,6 @@ import LeftColumn from "src/features/layouts/LeftColumn.tsx";
 import ProjectForm from "src/features/projects/create/ProjectForm.tsx";
 import ProjectView from "src/features/projects/view/ProjectView.tsx";
 import SavedPosts from "src/features/posts/saved/SavedPosts";
-import SseView from "src/features/sse/SseView";
 
 const router = createBrowserRouter([
     {
@@ -105,10 +104,6 @@ const router = createBrowserRouter([
             {
                 path: "/register",
                 Component: Register
-            },
-            {
-                path: "/sse",
-                Component: SseView
             },
             {
                 path: "*",
