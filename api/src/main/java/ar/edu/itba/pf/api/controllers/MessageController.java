@@ -2,23 +2,24 @@ package ar.edu.itba.pf.api.controllers;
 
 import ar.edu.itba.pf.api.dtos.MessageDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
-import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.MessageNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.LastMessageForm;
+import ar.edu.itba.pf.api.forms.MessageForm;
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.models.Chat;
 import ar.edu.itba.pf.api.models.Message;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
+import ar.edu.itba.pf.api.services.interfaces.MessagePushService;
 import ar.edu.itba.pf.api.services.interfaces.MessageService;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class MessageController {
 
     private final MessageService messageService;
     private final UserService userService;
+    private final MessagePushService messagePushService;
 
     @GetMapping("/chats")
     public ResponseEntity<?> getChats(@Valid @ModelAttribute PageForm pageForm) {
@@ -42,7 +44,7 @@ public class MessageController {
                                           @Valid @ModelAttribute LastMessageForm form) {
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (participantId.equals(user.getId())){
-            throw new ForbiddenException("Users cannot have chats with themselves");
+            throw new BadRequest("Users cannot have chats with themselves");
         }
         User participant = userService.getUserById(participantId).orElseThrow(() -> new UserNotFoundException(participantId.toString()));
         List<Message> messages;
@@ -57,6 +59,28 @@ public class MessageController {
             messages = messageService.getMessages(user, participant, 10);
         }
         return ResponseEntity.ok(messages.stream().map(MessageDTO::from).toList());
+    }
+
+    @GetMapping("/subscribe")
+    public SseEmitter subscribe() {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return messagePushService.subscribe(user.getId());
+    }
+
+    @PostMapping("/send")
+    public ResponseEntity<Void> send(@Valid @RequestBody MessageForm messageForm) {
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (messageForm.getReceiverId().equals(user.getId())){
+            throw new BadRequest("Users cannot have chats with themselves");
+        }
+        User receiver = userService.getUserById(messageForm.getReceiverId()).orElseThrow(() -> new UserNotFoundException(messageForm.getReceiverId().toString()));
+        if (!userService.isUserFollowing(user.getId(), receiver.getId()) || !userService.isUserFollowing(receiver.getId(), user.getId())) {
+            throw new BadRequest("Users can only have chats with friends");
+        }
+
+        messageService.sendMessage(user, receiver, messageForm.getMessage());
+        return ResponseEntity.ok().build();
     }
 
     /*

@@ -1,5 +1,5 @@
 import { IconButton, InputAdornment, TextField, useTheme } from '@mui/material';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import CatButton from 'src/components/design/CatButton';
@@ -31,19 +31,20 @@ export default function ChatWithUser({
         (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
     );
 
-    const sendMessage = async () => {
-        // if (!senderId || !receiverId || !content) return;
-        try {
-            // messageService.sendMessage({
-            //     senderId: Number(userId),
-            //     receiverId: Number(participantId),
-            //     content: value
-            // })
+    const mutation = useMutation({
+        mutationFn: async (content: string) => {
+            if (content.trim() === "") return;
+
+            const newMessage: MessageForm = {
+                receiverId: participantId,
+                content: content.trim(),
+            };
+            return await messageService.sendMessage(newMessage);
+        },
+        onSuccess: () => {
             setValue("");
-        } catch (error) {
-            console.error("Failed to send message", error);
-        }
-    };
+        },
+    });
 
     const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -93,18 +94,19 @@ export default function ChatWithUser({
             <div style={{ display: "flex", alignItems: "center", padding: "8px", borderTop: `1px solid ${theme.palette.divider}` }}>
                 <TextField
                     fullWidth
-                    placeholder={"Send..."}//t('post.view.comments.comment')}
+                    placeholder={t("chats.send-message")}
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && sendMessage()}// && commentMutation.mutate(value)}
+                    onKeyDown={(e) => e.key === "Enter" && mutation.mutate(value)}// && commentMutation.mutate(value)}
                     style={{ backgroundColor: "#f5f5f5", borderRadius: 20 }}
+                    disabled={mutation.isPending}
                     slotProps={{
                         input: {
                             endAdornment:
                                 <InputAdornment position="end">
                                     <IconButton
                                         color="primary"
-                                        onClick={() => sendMessage()}//commentMutation.mutate(value)}
+                                        onClick={() => mutation.mutate(value)}//commentMutation.mutate(value)}
                                         disabled={!/\S/.test(value)}
                                     >
                                         <Send />

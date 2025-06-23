@@ -8,23 +8,35 @@ import ar.edu.itba.pf.api.models.Message;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.repositories.interfaces.MessageRepository;
+import ar.edu.itba.pf.api.services.interfaces.MessagePushService;
 import ar.edu.itba.pf.api.services.interfaces.MessageService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class MessageServiceImpl implements MessageService {
 
     private final MessageRepository messageRepository;
+    private final MessagePushService messagePushService;
 
-    @Autowired
-    public MessageServiceImpl(MessageRepository messageRepository) {
-        this.messageRepository = messageRepository;
+    @Override
+    public void sendMessage(User sender, User receiver, String content) {
+        Message message = new Message();
+        message.setSender(sender);
+        message.setReceiver(receiver);
+        message.setContent(content);
+        message.setTimestamp(LocalDateTime.now());
+
+        message = messageRepository.save(message);
+
+        messagePushService.sendMessage(message);
     }
 
     @Override
@@ -52,21 +64,5 @@ public class MessageServiceImpl implements MessageService {
     public Optional<Message> getMessageById(long id) {
         return messageRepository.getMessageById(id);
     }
-
-
-//    @Override
-//    public Message createMessage(Message message) {
-//        return messageRepository.createMessage(message);
-//    }
-//
-//    @Override
-//    public PagedContent<Message> getChat(Long userId, Long senderId, int page, int pageSize) {
-//        return messageRepository.getChat(userId,senderId,page,pageSize);
-//    }
-//
-//    @Override
-//    public PagedContent<User> getUsersThatChatted(Long userId, int page, int pageSize) {
-//        return messageRepository.getUsersThatChatted(userId,page,pageSize);
-//    }
 }
 

@@ -22,6 +22,11 @@ public class MessageRepositoryImpl implements MessageRepository {
     private EntityManager entityManager;
 
     @Override
+    public Message save(Message message) {
+        return entityManager.merge(message);
+    }
+
+    @Override
     public PagedContent<Message> getChats(User user, int page, int pageSize) {
 
         String str = "SELECT COUNT(*) FROM ( " +

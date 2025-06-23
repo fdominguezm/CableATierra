@@ -9,6 +9,7 @@ import java.util.Optional;
 
 public interface MessageRepository {
 
+    public Message save(Message message);
     PagedContent<Message> getChats(User user, int page, int pageSize);
     List<Message> getMessages(User user, User participant, int pageSize);
     List<Message> getMessages(User user, User participant, Message lastMessage, int pageSize);

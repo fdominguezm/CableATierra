@@ -10,6 +10,8 @@ import java.util.Optional;
 
 
 public interface MessageService {
+
+    void sendMessage(User sender, User receiver, String content);
     PagedContent<Chat> getChats(User user, int page, int pageSize);
     List<Message> getMessages(User user, User participant, int pageSize);
     List<Message> getMessages(User user, User participant, Message lastMessage, int pageSize);

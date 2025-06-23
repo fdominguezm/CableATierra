@@ -5,15 +5,14 @@ import getPaging from "./utils";
 import ChatSummary from "src/models/Chat";
 
 export interface MessageForm {
-    senderId: number;
     receiverId: number;
     content: string;
 }
 
-// export interface PageForm {
-//     page: number;
-//     size: number;
-// }
+export interface PageForm {
+    page: number;
+    size: number;
+}
 
 export function useMessageService() {
 
@@ -31,13 +30,12 @@ export function useMessageService() {
         }
     }
 
-    // const sendMessage = async (form: MessageForm): Promise<void> => {
-    //     await api.post("/sse/send", {
-    //         senderId: form.senderId,
-    //         receiverId: form.receiverId,
-    //         message: form.content
-    //     })
-    // }
+    const sendMessage = async (form: MessageForm): Promise<void> => {
+        await api.post("/messages/send", {
+            receiverId: form.receiverId,
+            message: form.content
+        })
+    }
 
     // const getLastChats = async (userId: number, page?: number, pageSize?: number): Promise<PagedContent<ChatSummary>> => {
     //     return (await api.get("/sse/chats/" + userId + getPaging(true, page, pageSize))).data
@@ -69,7 +67,7 @@ export function useMessageService() {
     return {
         getChats,
         getMessages,
-        // sendMessage,
+        sendMessage,
         // getLastChats,
         // createMessage,
         // getChat,
