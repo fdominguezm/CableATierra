@@ -1,4 +1,4 @@
-package ar.edu.itba.pf.api.notifications.models.types;
+package ar.edu.itba.pf.api.models.notifications.types;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,14 +7,14 @@ import lombok.Setter;
 @Getter
 @Setter
 @AllArgsConstructor
-public class ProjectNotification {
-    Long projectId;
-    ProjectNotificationType type;
+public class UserNotification {
+    Long userId;
+    UserNotificationType type;
 
     @Override
     public String toString() {
         return "{" +
-                "\"projectId\":" + projectId +
+                "\"userId\":" + userId +
                 ", \"type\":\"" + type +
                 "\"}";
     }

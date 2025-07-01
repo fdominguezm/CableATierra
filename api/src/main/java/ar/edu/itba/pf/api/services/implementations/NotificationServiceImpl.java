@@ -1,17 +1,18 @@
-package ar.edu.itba.pf.api.notifications.services;
+package ar.edu.itba.pf.api.services.implementations;
 
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.NotificationNotFoundException;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.Payment;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.notifications.models.Notification;
-import ar.edu.itba.pf.api.notifications.models.NotificationType;
-import ar.edu.itba.pf.api.notifications.models.types.ProjectNotification;
-import ar.edu.itba.pf.api.notifications.models.types.ProjectNotificationType;
-import ar.edu.itba.pf.api.notifications.models.types.UserNotification;
-import ar.edu.itba.pf.api.notifications.models.types.UserNotificationType;
-import ar.edu.itba.pf.api.notifications.repositories.NotificationRepository;
+import ar.edu.itba.pf.api.models.notifications.Notification;
+import ar.edu.itba.pf.api.models.notifications.NotificationType;
+import ar.edu.itba.pf.api.models.notifications.types.ProjectNotification;
+import ar.edu.itba.pf.api.models.notifications.types.ProjectNotificationType;
+import ar.edu.itba.pf.api.models.notifications.types.UserNotification;
+import ar.edu.itba.pf.api.models.notifications.types.UserNotificationType;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
+import ar.edu.itba.pf.api.repositories.interfaces.NotificationRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

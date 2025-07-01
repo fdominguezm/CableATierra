@@ -1,9 +1,9 @@
-package ar.edu.itba.pf.api.notifications.repositories;
+package ar.edu.itba.pf.api.repositories.implementations;
 
 import ar.edu.itba.pf.api.models.PagedContent;
-import ar.edu.itba.pf.api.models.ProjectMember;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.notifications.models.Notification;
+import ar.edu.itba.pf.api.models.notifications.Notification;
+import ar.edu.itba.pf.api.repositories.interfaces.NotificationRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;

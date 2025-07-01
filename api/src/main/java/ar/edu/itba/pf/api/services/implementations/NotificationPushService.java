@@ -1,7 +1,7 @@
-package ar.edu.itba.pf.api.notifications.services;
+package ar.edu.itba.pf.api.services.implementations;
 
-import ar.edu.itba.pf.api.notifications.models.Notification;
-import ar.edu.itba.pf.api.notifications.models.NotificationDto;
+import ar.edu.itba.pf.api.models.notifications.Notification;
+import ar.edu.itba.pf.api.dtos.NotificationDto;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 

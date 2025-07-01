@@ -3,7 +3,7 @@ package ar.edu.itba.pf.api.services.implementations;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.ProjectForm;
 import ar.edu.itba.pf.api.models.*;
-import ar.edu.itba.pf.api.notifications.services.NotificationService;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.ProjectRepository;
 import ar.edu.itba.pf.api.services.interfaces.ImageService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;

@@ -1,4 +1,4 @@
-package ar.edu.itba.pf.api.notifications.models.types;
+package ar.edu.itba.pf.api.models.notifications.types;
 
 public enum ProjectNotificationType {
     memberInvitation,

@@ -1,4 +1,4 @@
-package ar.edu.itba.pf.api.notifications.models;
+package ar.edu.itba.pf.api.models.notifications;
 
 import jakarta.persistence.*;
 import lombok.Getter;

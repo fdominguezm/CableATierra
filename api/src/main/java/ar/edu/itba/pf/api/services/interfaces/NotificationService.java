@@ -1,9 +1,9 @@
-package ar.edu.itba.pf.api.notifications.services;
+package ar.edu.itba.pf.api.services.interfaces;
 
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.Payment;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.notifications.models.Notification;
+import ar.edu.itba.pf.api.models.notifications.Notification;
 
 public interface NotificationService {
 

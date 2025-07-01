@@ -1,8 +1,8 @@
-package ar.edu.itba.pf.api.notifications.repositories;
+package ar.edu.itba.pf.api.repositories.interfaces;
 
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.notifications.models.Notification;
+import ar.edu.itba.pf.api.models.notifications.Notification;
 
 import java.util.Optional;
 

@@ -1,12 +1,12 @@
-package ar.edu.itba.pf.api.notifications.controllers;
+package ar.edu.itba.pf.api.controllers;
 
 import ar.edu.itba.pf.api.forms.PageForm;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.User;
-import ar.edu.itba.pf.api.notifications.models.Notification;
-import ar.edu.itba.pf.api.notifications.models.NotificationDto;
-import ar.edu.itba.pf.api.notifications.services.NotificationPushService;
-import ar.edu.itba.pf.api.notifications.services.NotificationService;
+import ar.edu.itba.pf.api.models.notifications.Notification;
+import ar.edu.itba.pf.api.dtos.NotificationDto;
+import ar.edu.itba.pf.api.services.implementations.NotificationPushService;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

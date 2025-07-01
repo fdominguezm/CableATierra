@@ -6,7 +6,7 @@ import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.forms.*;
 import ar.edu.itba.pf.api.models.*;
-import ar.edu.itba.pf.api.notifications.services.NotificationService;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.services.interfaces.MercadoPagoService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
 import com.mercadopago.exceptions.MPApiException;
