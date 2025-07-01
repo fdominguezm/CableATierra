@@ -2,6 +2,8 @@ package ar.edu.itba.pf.api.services.implementations;
 
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.models.*;
+import ar.edu.itba.pf.api.repositories.interfaces.VerificationTokenRepository;
+import ar.edu.itba.pf.api.services.interfaces.MailingService;
 import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.UserRepository;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
@@ -9,8 +11,10 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -19,6 +23,34 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final MailingService mailingService;
+    private final VerificationTokenRepository verificationTokenRepository;
+
+    @Override
+    public void createUser(User user) {
+        user = userRepository.save(user);
+
+        VerificationToken verificationToken = new VerificationToken();
+        verificationToken.setToken(UUID.randomUUID().toString());
+        verificationToken.setUser(user);
+        verificationToken.setExpiration(LocalDateTime.now().plusMinutes(10));
+        verificationToken = verificationTokenRepository.save(verificationToken);
+
+        mailingService.sendToken(verificationToken);
+    }
+
+    @Override
+    public void resendToken(User user) {
+        verificationTokenRepository.delete(user);
+
+        VerificationToken verificationToken = new VerificationToken();
+        verificationToken.setToken(UUID.randomUUID().toString());
+        verificationToken.setUser(user);
+        verificationToken.setExpiration(LocalDateTime.now().plusMinutes(10));
+        verificationToken = verificationTokenRepository.save(verificationToken);
+
+        mailingService.sendToken(verificationToken);
+    }
 
     @Override
     public User save(User user) {
@@ -70,6 +102,21 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(user);
     }
 
+    @Override
+    public Optional<User> verify(String token) {
+        Optional<VerificationToken> verificationToken = verificationTokenRepository.findByToken(token);
+        if (verificationToken.isEmpty()
+                || verificationToken.get().getExpiration().isBefore(LocalDateTime.now())) {
+            return Optional.empty();
+        }
+
+        verificationTokenRepository.delete(token);
+
+        User user = verificationToken.get().getUser();
+        user.setVerified(true);
+        user = userRepository.save(user);
+        return Optional.of(user);
+    }
 
     @Override
     public boolean emailExists(String email) {

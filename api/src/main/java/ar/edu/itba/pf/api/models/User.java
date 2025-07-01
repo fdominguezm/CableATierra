@@ -29,4 +29,7 @@ public class User {
     @Column(name = "profile_picture")
     private byte[] profilePicture;  // Storing image as BLOB
 
+    @Column(nullable = false)
+    private boolean verified;
+
 }

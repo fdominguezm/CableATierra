@@ -96,6 +96,8 @@ export default function Login() {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
           setOpen(true);
+        } else if (err.response?.status === 403) {
+          navigate("/token");
         } else {
           setOpenUnkownError(true);
         }
@@ -209,7 +211,7 @@ export default function Login() {
         autoHideDuration={6000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={t("register.errors.unknown")}
+        message={t("login.invalid-credentials")}
         action={action}
         sx={{
           position: "relative",
@@ -226,7 +228,7 @@ export default function Login() {
         autoHideDuration={6000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={t("login.invalid-credentials")}
+        message={t("register.errors.unknown")}
         action={action}
         sx={{
           position: "relative",

@@ -275,5 +275,23 @@
       "payment-failed": "El pago fallo, por favor intente mas tarde.",
       "invalid-amount": "Monto invalido, por favor ingrese un numero valido."
     }
+  },
+  "verify": {
+    "token": {
+      "title": "Un token fue enviado",
+      "label": "Token",
+      "button": "Verificar"
+    },
+    "resend": {
+      "success": "Token Enviado",
+      "title": "Reenviar Token",
+      "label": "Email",
+      "button": "Reenviar"
+    },
+    "errors": {
+      "token": "Token Invalido",
+      "email": "Email Invalido",
+      "verified": "User ya verificado"
+    }
   }
 }

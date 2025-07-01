@@ -8,9 +8,11 @@ interface AuthContextType {
     loading: boolean;
     handleLogout: () => Promise<void>;
     handleEmailPasswordLogin: (email: string, password: string) => Promise<void>;
-    handleRegister: (email: string, name: string, password: string, repeatPassword: string) => Promise<void>;
+    handleRegister: (email: string, name: string, password: string, repeatPassword: string, image: File) => Promise<void>;
     uploadProfilePicture: (image: File) => Promise<void>;
     handleEditProfile: (name: string, password?: string, newPassword?: string, repeatNewPassword?: string) => Promise<void>;
+    handleVerify: (token: string) => Promise<void>;
+    handleResend: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -58,13 +60,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             })
     };
 
-    const handleRegister = async (email: string, name: string, password: string, repeatPassword: string): Promise<void> => {
-        const response = await api.post('/auth/register', {
-            email,
-            name,
-            password,
-            repeatPassword
+    const handleVerify = async (token: string): Promise<void> => {
+        await api.post(`/auth/verify?token=${token}`)
+            .then((response) => {
+                setUser(response.data)
+            })
+            .catch((err) => {
+                setUser(null)
+                throw err
+            })
+    };
+
+    const handleResend = async (email: string): Promise<void> => {
+        await api.post(`/auth/resend`, {
+            email
         })
+    };
+
+
+    const handleRegister = async (email: string, name: string, password: string, repeatPassword: string, image: File): Promise<void> => {
+        const formData = new FormData();
+        formData.append("email", email);
+        formData.append("name", name);
+        formData.append("password", password);
+        formData.append("repeatPassword", repeatPassword);
+        if (image) {
+            formData.append("image", image);
+        }
+
+        const response = await api.post("/auth/register", formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        });
         setUser(response.data)
     };
 
@@ -100,7 +128,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         handleEmailPasswordLogin,
         handleRegister,
         uploadProfilePicture,
-        handleEditProfile
+        handleEditProfile,
+        handleVerify,
+        handleResend
     };
 
     return (

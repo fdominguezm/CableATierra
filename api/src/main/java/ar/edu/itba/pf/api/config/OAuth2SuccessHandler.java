@@ -73,6 +73,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
             newUser.setName(name);
             newUser.setProvider(provider);
             newUser.setProfilePicture(profilePictureBytes);
+            newUser.setVerified(true);
             return userService.save(newUser);
         });
 

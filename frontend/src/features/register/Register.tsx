@@ -25,7 +25,7 @@ export default function Register() {
   const { t } = useTranslation();
   const { registerSchema } = useRegisterSchema();
   const navigate = useNavigate();
-  const { handleRegister, uploadProfilePicture } = useAuth();
+  const { handleRegister } = useAuth();
 
   const [open, setOpen] = useState(false);
   const [openUnknownError, setOpenUnknownError] = useState(false);
@@ -35,14 +35,14 @@ export default function Register() {
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
-      await handleRegister(
-        formik.values.email,
-        formik.values.username,
-        formik.values.password,
-        formik.values.repeatPassword
-      )
       if (formik.values.profilePicture)
-        await uploadProfilePicture(formik.values.profilePicture)
+        await handleRegister(
+          formik.values.email,
+          formik.values.username,
+          formik.values.password,
+          formik.values.repeatPassword,
+          formik.values.profilePicture
+        )
     },
     onError: (error: any) => {
       if (error.response && error.response.status === 400) {
@@ -51,7 +51,7 @@ export default function Register() {
         setOpenUnknownError(true);
       }
     },
-    onSuccess: () => navigate("/")
+    onSuccess: () => navigate("/verify")
   })
 
   const formik = useFormik({

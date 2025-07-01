@@ -5,7 +5,8 @@ CREATE TABLE users (
                        email VARCHAR(255) UNIQUE NOT NULL,
                        password VARCHAR(255),
                        provider VARCHAR(50),
-                       profile_picture BYTEA
+                       profile_picture BYTEA,
+                       verified BOOLEAN NOT NULL
 );
 
 -- Images table
@@ -165,6 +166,14 @@ CREATE TABLE notifications (
     content VARCHAR(255) NOT NULL,
     type VARCHAR(50) NOT NULL,
     read BOOL NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE verification_token (
+    id SERIAL PRIMARY KEY NOT NULL,
+    user_id INTEGER NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    expiration TIMESTAMP NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
