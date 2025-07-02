@@ -129,65 +129,18 @@ export default function Password() {
     );
 
     return (
-        <Box
-            sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "flex-start",
-                gap: 4,
-                flexWrap: "wrap", // Allows stacking on small screens
-                mt: 10,
-            }}
-        >
+        <>
             <Box
                 sx={{
                     display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 2,
-                    padding: 4,
-                    border: "1px solid #ccc",
-                    borderRadius: 2,
-                    boxShadow: 2,
-                    flex: 1,
-                    maxWidth: 400,
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    alignItems: "flex-start",
+                    gap: 4,
+                    flexWrap: "wrap", // Allows stacking on small screens
+                    mt: 10,
                 }}
             >
-                <Typography variant="h5" component="h1" align="center">
-                    {t('password.forgot.title')}
-                </Typography>
-                <Typography sx={{ mb: 2 }} align="center">
-                    {t('password.forgot.subtitle')}
-                </Typography>
-                <TextField
-                    label={t('password.forgot.label')}
-                    variant="outlined"
-                    name="email"
-                    fullWidth
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    onClick={handleForgot}
-                    disabled={email.trim() == "" || loadingForgot || loadingReset}
-                >
-                    {!loadingForgot ? t('password.forgot.button') : <CircularProgress />}
-                </Button>
-                <Button
-                    variant="outlined"
-                    color="primary"
-                    fullWidth
-                    component={Link}
-                    to="/login"
-                >
-                    {t("login.title")}
-                </Button>
-            </Box>
-            <form onSubmit={formik.handleSubmit} style={{ flex: 1, maxWidth: 400 }}>
                 <Box
                     sx={{
                         display: "flex",
@@ -198,58 +151,107 @@ export default function Password() {
                         border: "1px solid #ccc",
                         borderRadius: 2,
                         boxShadow: 2,
-                        width: "100%",
+                        flex: 1,
+                        maxWidth: 400,
                     }}
                 >
-                    <Typography variant="h5" component="h1" sx={{ mb: 2 }} align="center">
-                        {t('password.reset.title')}
+                    <Typography variant="h5" component="h1" align="center">
+                        {t('password.forgot.title')}
+                    </Typography>
+                    <Typography sx={{ mb: 2 }} align="center">
+                        {t('password.forgot.subtitle')}
                     </Typography>
                     <TextField
-                        label={t('password.reset.token')}
+                        label={t('password.forgot.label')}
                         variant="outlined"
-                        name="token"
+                        name="email"
                         fullWidth
-                        value={formik.values.token}
-                        onChange={formik.handleChange}
-                        error={formik.touched.token && Boolean(formik.errors.token)}
-                        helperText={formik.touched.token && formik.errors.token}
-                    />
-                    <TextField
-                        label={t('password.reset.password')}
-                        variant="outlined"
-                        name="password"
-                        type="password"
-                        fullWidth
-                        value={formik.values.password}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={formik.touched.password && Boolean(formik.errors.password)}
-                        helperText={formik.touched.password && formik.errors.password}
-                    />
-                    <TextField
-                        label={t('password.reset.repeatPassword')}
-                        variant="outlined"
-                        name="repeatPassword"
-                        type="password"
-                        fullWidth
-                        value={formik.values.repeatPassword}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                        error={formik.touched.repeatPassword && Boolean(formik.errors.repeatPassword)}
-                        helperText={formik.touched.repeatPassword && formik.errors.repeatPassword}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
                     />
                     <Button
-                        type="submit"
                         variant="contained"
                         color="primary"
                         fullWidth
-                        disabled={!formik.isValid || uploadMutation.isPending || loadingForgot
-                        }
+                        onClick={handleForgot}
+                        disabled={email.trim() == "" || loadingForgot || loadingReset}
                     >
-                        {!loadingReset ? t('password.reset.button') : <CircularProgress />}
+                        {!loadingForgot ? t('password.forgot.button') : <CircularProgress />}
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        color="primary"
+                        fullWidth
+                        component={Link}
+                        to="/login"
+                    >
+                        {t("login.title")}
                     </Button>
                 </Box>
-            </form>
+                <form onSubmit={formik.handleSubmit} style={{ flex: 1, maxWidth: 400 }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: 2,
+                            padding: 4,
+                            border: "1px solid #ccc",
+                            borderRadius: 2,
+                            boxShadow: 2,
+                            width: "100%",
+                        }}
+                    >
+                        <Typography variant="h5" component="h1" sx={{ mb: 2 }} align="center">
+                            {t('password.reset.title')}
+                        </Typography>
+                        <TextField
+                            label={t('password.reset.token')}
+                            variant="outlined"
+                            name="token"
+                            fullWidth
+                            value={formik.values.token}
+                            onChange={formik.handleChange}
+                            error={formik.touched.token && Boolean(formik.errors.token)}
+                            helperText={formik.touched.token && formik.errors.token}
+                        />
+                        <TextField
+                            label={t('password.reset.password')}
+                            variant="outlined"
+                            name="password"
+                            type="password"
+                            fullWidth
+                            value={formik.values.password}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
+                            error={formik.touched.password && Boolean(formik.errors.password)}
+                            helperText={formik.touched.password && formik.errors.password}
+                        />
+                        <TextField
+                            label={t('password.reset.repeatPassword')}
+                            variant="outlined"
+                            name="repeatPassword"
+                            type="password"
+                            fullWidth
+                            value={formik.values.repeatPassword}
+                            onChange={formik.handleChange}
+                            onBlur={formik.handleBlur}
+                            error={formik.touched.repeatPassword && Boolean(formik.errors.repeatPassword)}
+                            helperText={formik.touched.repeatPassword && formik.errors.repeatPassword}
+                        />
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            color="primary"
+                            fullWidth
+                            disabled={!formik.isValid || uploadMutation.isPending || loadingForgot
+                            }
+                        >
+                            {!loadingReset ? t('password.reset.button') : <CircularProgress />}
+                        </Button>
+                    </Box>
+                </form>
+            </Box>
             <Snackbar
                 open={open}
                 autoHideDuration={6000}
@@ -258,7 +260,7 @@ export default function Password() {
                 message={snackbarMessage}
                 action={action}
                 sx={{
-                    position: "relative",
+                    position: "absolute",
                     bottom: -40, // Move it below the box
                     "& .MuiSnackbarContent-root": {
                         backgroundColor: success ? "green" : "red",
@@ -275,7 +277,7 @@ export default function Password() {
                 message={t("register.errors.unknown")}
                 action={action}
                 sx={{
-                    position: "relative",
+                    position: "absolute",
                     bottom: -40, // Move it below the box
                     "& .MuiSnackbarContent-root": {
                         backgroundColor: "red",
@@ -284,6 +286,6 @@ export default function Password() {
                     },
                 }}
             />
-        </Box>
+        </>
     )
 }

@@ -1,4 +1,4 @@
-import { Box, Button, CircularProgress, IconButton, Snackbar, SnackbarCloseReason, TextField, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Container, IconButton, Snackbar, SnackbarCloseReason, TextField, Typography } from "@mui/material";
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "src/contexts/AuthContext";
@@ -103,93 +103,95 @@ export default function Verify() {
     );
 
     return (
-        <Box
-            sx={{
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "flex-start",
-                gap: 4,
-                flexWrap: "wrap", // Allows stacking on small screens
-                mt: 10,
-            }}
-        >
+        <Container>
             <Box
                 sx={{
                     display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 2,
-                    padding: 4,
-                    border: "1px solid #ccc",
-                    borderRadius: 2,
-                    boxShadow: 2,
-                    flex: 1,
-                    maxWidth: 400,
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    alignItems: "flex-start",
+                    gap: 4,
+                    flexWrap: "wrap", // Allows stacking on small screens
+                    mt: 10,
                 }}
             >
-                <Typography variant="h5" component="h1" align="center">
-                    {t('verify.token.title')}
-                </Typography>
-                <Typography sx={{ mb: 2 }} align="center">
-                    {t('verify.token.subtitle')}
-                </Typography>
-                <TextField
-                    label={t('verify.token.label')}
-                    variant="outlined"
-                    name="email"
-                    fullWidth
-                    value={token}
-                    onChange={(e) => setToken(e.target.value)}
-                />
-                <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    onClick={handleSendVerify}
-                    disabled={token.trim() == "" || loadingResend || loadingVerify}
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: 2,
+                        padding: 4,
+                        border: "1px solid #ccc",
+                        borderRadius: 2,
+                        boxShadow: 2,
+                        flex: 1,
+                        maxWidth: 400,
+                    }}
                 >
-                    {!loadingVerify ? t('verify.token.button') : <CircularProgress />}
-                </Button>
+                    <Typography variant="h5" component="h1" align="center">
+                        {t('verify.token.title')}
+                    </Typography>
+                    <Typography sx={{ mb: 2 }} align="center">
+                        {t('verify.token.subtitle')}
+                    </Typography>
+                    <TextField
+                        label={t('verify.token.label')}
+                        variant="outlined"
+                        name="email"
+                        fullWidth
+                        value={token}
+                        onChange={(e) => setToken(e.target.value)}
+                    />
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        fullWidth
+                        onClick={handleSendVerify}
+                        disabled={token.trim() == "" || loadingResend || loadingVerify}
+                    >
+                        {!loadingVerify ? t('verify.token.button') : <CircularProgress />}
+                    </Button>
 
-            </Box>
-            <Box
-                sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 2,
-                    padding: 4,
-                    border: "1px solid #ccc",
-                    borderRadius: 2,
-                    boxShadow: 2,
-                    flex: 1,
-                    maxWidth: 400,
-                }}
-            >
-                <Typography variant="h5" component="h1" align="center">
-                    {t('verify.resend.title')}
-                </Typography>
-                <Typography sx={{ mb: 2 }} align="center">
-                    {t('verify.resend.subtitle')}
-                </Typography>
-                <TextField
-                    label={t('verify.resend.label')}
-                    variant="outlined"
-                    name="email"
-                    fullWidth
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
-                <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    onClick={handleReSend}
-                    disabled={email.trim() == "" || loadingResend || loadingVerify}
+                </Box>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: 2,
+                        padding: 4,
+                        border: "1px solid #ccc",
+                        borderRadius: 2,
+                        boxShadow: 2,
+                        flex: 1,
+                        maxWidth: 400,
+                    }}
                 >
-                    {!loadingResend ? t('verify.resend.button') : <CircularProgress />}
-                </Button>
+                    <Typography variant="h5" component="h1" align="center">
+                        {t('verify.resend.title')}
+                    </Typography>
+                    <Typography sx={{ mb: 2 }} align="center">
+                        {t('verify.resend.subtitle')}
+                    </Typography>
+                    <TextField
+                        label={t('verify.resend.label')}
+                        variant="outlined"
+                        name="email"
+                        fullWidth
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        fullWidth
+                        onClick={handleReSend}
+                        disabled={email.trim() == "" || loadingResend || loadingVerify}
+                    >
+                        {!loadingResend ? t('verify.resend.button') : <CircularProgress />}
+                    </Button>
+                </Box>
             </Box>
             <Snackbar
                 open={open}
@@ -199,7 +201,7 @@ export default function Verify() {
                 message={snackbarMessage}
                 action={action}
                 sx={{
-                    position: "relative",
+                    position: "absolute",
                     bottom: -40, // Move it below the box
                     "& .MuiSnackbarContent-root": {
                         backgroundColor: success ? "green" : "red",
@@ -216,7 +218,7 @@ export default function Verify() {
                 message={t("register.errors.unknown")}
                 action={action}
                 sx={{
-                    position: "relative",
+                    position: "absolute",
                     bottom: -40, // Move it below the box
                     "& .MuiSnackbarContent-root": {
                         backgroundColor: "red",
@@ -225,6 +227,6 @@ export default function Verify() {
                     },
                 }}
             />
-        </Box>
+        </Container>
     )
 }
