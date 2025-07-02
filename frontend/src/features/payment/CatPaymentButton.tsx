@@ -1,7 +1,6 @@
 import { initMercadoPago, Wallet } from '@mercadopago/sdk-react'
 import { Button } from '@mui/material';
-import axios from 'axios';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApi } from 'src/services/useApi';
 
 initMercadoPago('APP_USR-9860a445-d463-4ddd-b44f-a0453e4e47d6');

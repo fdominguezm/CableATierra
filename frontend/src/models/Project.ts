@@ -3,6 +3,7 @@ export default interface Project {
     id: number;
     title: string;
     content: string;
+    mercadoPagoUrl: string;
     currency: string;
     minAmount: number;
     maxAmount: number;

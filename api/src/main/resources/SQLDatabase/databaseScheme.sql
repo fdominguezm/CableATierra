@@ -29,6 +29,7 @@ CREATE TABLE projects (
                           id SERIAL PRIMARY KEY NOT NULL,
                           title VARCHAR(255) NOT NULL,
                           content TEXT NOT NULL,
+                          mercado_pago_url VARCHAR(255) NOT NULL,
                           currency VARCHAR(3) NOT NULL,
                           min_amount INTEGER NOT NULL,
                           max_amount INTEGER NOT NULL,
@@ -71,7 +72,8 @@ CREATE TABLE project_payments (
                                   project_id INTEGER NOT NULL,
                                   user_id INTEGER NOT NULL,
                                   amount INTEGER NOT NULL,
-                                  state VARCHAR(20) NOT NULL,
+                                  user_payment_status VARCHAR(20) NOT NULL,
+                                  owner_payment_status VARCHAR(20) NOT NULL,
                                   FOREIGN KEY (project_id) REFERENCES projects(id),
                                   FOREIGN KEY (user_id) REFERENCES users(id)
 );

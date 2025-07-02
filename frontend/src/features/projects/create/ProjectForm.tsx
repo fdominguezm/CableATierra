@@ -60,6 +60,7 @@ export default function ProjectForm() {
       const form: ProjectCreateForm = {
         title: formik.values.projectName,
         content: formik.values.description,
+        mercadoPagoUrl: formik.values.mercadoPagoUrl,
         currency: selectedCurrency.code,
         minAmount: Number(formik.values.minAmount),
         maxAmount: Number(formik.values.maxAmount),
@@ -79,7 +80,7 @@ export default function ProjectForm() {
       })
 
       queryClient.invalidateQueries({ queryKey: ["projects", 1] });
-      navigate("/project/"+response.id)
+      navigate("/project/" + response.id)
     },
   })
 
@@ -88,6 +89,7 @@ export default function ProjectForm() {
       mainImage: null as File | null,
       projectName: "",
       description: "",
+      mercadoPagoUrl: "",
       minAmount: "",
       maxAmount: "",
       members: [] as User[],
@@ -299,6 +301,20 @@ export default function ProjectForm() {
             onBlur={formik.handleBlur}
             error={formik.touched.description && Boolean(formik.errors.description)}
             helperText={formik.touched.description && formik.errors.description}
+            sx={{ mb: 3 }}
+          />
+          <TextField
+            fullWidth
+            id="mercadoPagoUrl"
+            name="mercadoPagoUrl"
+            label={t('project.create.mercadoPagoUrl')}
+            variant="outlined"
+            rows={2}
+            value={formik.values.mercadoPagoUrl}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.mercadoPagoUrl && Boolean(formik.errors.mercadoPagoUrl)}
+            helperText={formik.touched.mercadoPagoUrl && formik.errors.mercadoPagoUrl}
             sx={{ mb: 3 }}
           />
 

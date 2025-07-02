@@ -7,15 +7,13 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class MercadoPagoPaymentForm {
-    @NotNull
-    Long paymentId;
+public class PaymentConfirmationForm {
 
     @NotNull
     @Min(1)
     Long amount;
 
     @NotNull
-    String currency;
+    Long userId;
 
 }

@@ -26,6 +26,7 @@ export function useProjectSchema() {
       }),
     projectName: yup.string().required(`${t('project.create.errors.title.required')}`).max(100, `${t('project.create.errors.title.length')}`),
     description: yup.string().required(`${t('project.create.errors.description.required')}`).max(500, `${t('project.create.errors.description.length')}`),
+    mercadoPagoUrl: yup.string().required(`${t('project.create.errors.mercadoPagoUrl.required')}`).max(255, `${t('project.create.errors.mercadoPagoUrl.length')}`),
     minAmount: yup
       .number()
       .integer(`${t('project.create.errors.amount.int')}`)

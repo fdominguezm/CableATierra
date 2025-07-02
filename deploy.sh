@@ -2,15 +2,15 @@
 
 
 # === CONFIG ===
-KEY_PATH="pf-key.pem"
-EC2_HOST="ubuntu@ec2-34-201-243-205.compute-1.amazonaws.com"
-IP="localhost"
+KEY_PATH="pf-key-pem.pem"
+EC2_HOST="ec2-user@ec2-52-55-172-133.compute-1.amazonaws.com"
+IP="52.55.172.133"
 
 
 FRONTEND_DIR="./frontend"
 BACKEND_DIR="./api"
 DB_DIR="./db"
-REMOTE_PROJECT_DIR="/home/ubuntu/app"
+REMOTE_PROJECT_DIR="~/app"
 
 ENV_FILE="./frontend/.env.production"
 VAR_NAME="VITE_BACKEND_URL"

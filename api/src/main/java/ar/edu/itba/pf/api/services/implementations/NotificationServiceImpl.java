@@ -4,13 +4,11 @@ import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.NotificationNotFoundException;
 import ar.edu.itba.pf.api.models.PagedContent;
 import ar.edu.itba.pf.api.models.Payment;
+import ar.edu.itba.pf.api.models.Project;
 import ar.edu.itba.pf.api.models.User;
 import ar.edu.itba.pf.api.models.notifications.Notification;
 import ar.edu.itba.pf.api.models.notifications.NotificationType;
-import ar.edu.itba.pf.api.models.notifications.types.ProjectNotification;
-import ar.edu.itba.pf.api.models.notifications.types.ProjectNotificationType;
-import ar.edu.itba.pf.api.models.notifications.types.UserNotification;
-import ar.edu.itba.pf.api.models.notifications.types.UserNotificationType;
+import ar.edu.itba.pf.api.models.notifications.types.*;
 import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.NotificationRepository;
 import jakarta.transaction.Transactional;
@@ -71,6 +69,45 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setType(NotificationType.project);
         notification.setRead(false);
         notification.setContent(new ProjectNotification(p.getProject().getId(), ProjectNotificationType.paymentDue).toString());
+
+        notification = notificationRepository.save(notification);
+
+        notificationPushService.sendMessage(notification);
+    }
+
+    @Override
+    public void userConfirmedPayment(Long creatorId, User user, Project project, Long amount) {
+        Notification notification = new Notification();
+        notification.setUserId(creatorId);
+        notification.setType(NotificationType.projectPayment);
+        notification.setRead(false);
+        notification.setContent(new ProjectPaymentNotification(project.getId(),project.getTitle(), ProjectPaymentNotificationType.paymentConfirmationDue, amount, user.getId(), user.getName()).toString());
+
+        notification = notificationRepository.save(notification);
+
+        notificationPushService.sendMessage(notification);
+    }
+
+    @Override
+    public void ownerRejectedPayment(User user, Project project, Long amount) {
+        Notification notification = new Notification();
+        notification.setUserId(user.getId());
+        notification.setType(NotificationType.projectPayment);
+        notification.setRead(false);
+        notification.setContent(new ProjectPaymentNotification(project.getId(), project.getTitle(), ProjectPaymentNotificationType.paymentRejected, amount, user.getId(), user.getName()).toString());
+
+        notification = notificationRepository.save(notification);
+
+        notificationPushService.sendMessage(notification);
+    }
+
+    @Override
+    public void ownerConfirmedPayment(User user, Project project, Long amount) {
+        Notification notification = new Notification();
+        notification.setUserId(user.getId());
+        notification.setType(NotificationType.projectPayment);
+        notification.setRead(false);
+        notification.setContent(new ProjectPaymentNotification(project.getId(), project.getTitle(), ProjectPaymentNotificationType.paymentConfirmed, amount, user.getId(), user.getName()).toString());
 
         notification = notificationRepository.save(notification);
 

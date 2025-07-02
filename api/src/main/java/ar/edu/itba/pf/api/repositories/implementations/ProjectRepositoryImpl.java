@@ -74,6 +74,13 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     }
 
     @Override
+    public Optional<String> getMercadoPagoURL(Long projectId) {
+         return entityManager.createQuery("SELECT mercadoPagoUrl FROM Project WHERE id = :id", String.class)
+                .setParameter("id", projectId)
+                .getResultStream().findFirst();
+    }
+
+    @Override
     public PagedContent<Project> getProjects(int page, int pageSize) {
         String str = "SELECT COUNT(*) FROM projects";
         Query countQuery = entityManager.createNativeQuery(str);

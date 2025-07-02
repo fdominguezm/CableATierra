@@ -1,3 +1,4 @@
+
 export interface Notification<T = any> {
     id: number;
     type: NotificationType;
@@ -7,7 +8,8 @@ export interface Notification<T = any> {
 
 export enum NotificationType {
     project = "project",
-    user = "user",
+    projectPayment = "projectPayment",
+    user = "user"
     // Add new types here in the future
 }
 
@@ -28,4 +30,20 @@ export interface UserNotification {
 
 export enum UserNotificationType {
     follow = "follow",
+}
+
+export interface ProjectPaymentNotification {
+    projectId: number;
+    projectName: string;
+    type: ProjectNotificationType;
+    amount: number;
+    userId: number;
+    userName: string;
+
+}
+
+export enum ProjectPaymentNotificationType {
+    paymentConfirmationDue = "paymentConfirmationDue",
+    paymentRejected = "paymentRejected",
+    paymentConfirmed = "paymentConfirmed"
 }

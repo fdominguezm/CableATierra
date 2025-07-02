@@ -30,6 +30,7 @@ public class ProjectServiceImpl implements ProjectService {
         project.setTitle(projectForm.getTitle());
         project.setContent(projectForm.getContent());
         project.setCurrency(projectForm.getCurrency());
+        project.setMercadoPagoUrl(projectForm.getMercadoPagoUrl());
         project.setMinAmount(projectForm.getMinAmount());
         project.setMaxAmount(projectForm.getMaxAmount());
         project.setCreatorId(creator.getId());
@@ -122,7 +123,8 @@ public class ProjectServiceImpl implements ProjectService {
         payment.setProject(project);
         payment.setUser(user);
         payment.setAmount(amount);
-        payment.setState(PaymentStatus.PENDING);
+        payment.setUserPaymentStatus(PaymentStatus.PENDING);
+        payment.setOwnerPaymentStatus(PaymentStatus.PENDING);
         projectRepository.save(payment);
     }
 
@@ -135,6 +137,54 @@ public class ProjectServiceImpl implements ProjectService {
             projectTag.setProject(project);
             projectRepository.save(projectTag);
         }
+
+    }
+
+    @Override
+    public void setUserPaymentConfirmedStatus(Project project, User user, Long amount) {
+        List<Payment> payments = getPojectUserDebt(project, user);
+
+        for (Payment p:
+                payments) {
+            if (p.getUserPaymentStatus() != PaymentStatus.CONFIRMED){
+                p.setUserPaymentStatus(PaymentStatus.CONFIRMED);
+                projectRepository.save(p);
+            }
+        }
+
+        notificationService.userConfirmedPayment(project.getCreatorId(),user,project,amount);
+
+    }
+
+    @Override
+    public void setOwnerPaymentConfirmedStatus(Project project, User user, Long amount) {
+        List<Payment> payments = getPojectUserDebt(project, user);
+
+        for (Payment p:
+                payments) {
+            if (p.getUserPaymentStatus() == PaymentStatus.CONFIRMED && p.getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
+                p.setOwnerPaymentStatus(PaymentStatus.CONFIRMED);
+                projectRepository.save(p);
+            }
+        }
+
+        notificationService.ownerConfirmedPayment(user,project,amount);
+
+    }
+
+    @Override
+    public void setOwnerPaymentRejectedStatus(Project project, User user, Long amount) {
+        List<Payment> payments = getPojectUserDebt(project, user);
+        for (Payment p:
+                payments) {
+            if (p.getUserPaymentStatus() == PaymentStatus.CONFIRMED && p.getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
+                p.setUserPaymentStatus(PaymentStatus.REJECTED);
+                p.setOwnerPaymentStatus(PaymentStatus.REJECTED);
+                projectRepository.save(p);
+            }
+        }
+
+        notificationService.ownerRejectedPayment(user, project, amount);
 
     }
 
@@ -241,6 +291,11 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<Payment> getPojectUserDebt(Project project, User user) {
         return projectRepository.getPojectUserDebt(project, user);
+    }
+
+    @Override
+    public Optional<String> getMercadoPagoURL(Long projectId) {
+        return projectRepository.getMercadoPagoURL(projectId);
     }
 }
 

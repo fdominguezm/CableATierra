@@ -13,12 +13,12 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import FileUploadIcon from '@mui/icons-material/FileUpload';
 import CloseIcon from "@mui/icons-material/Close";
 import { useFormik } from "formik";
 import { useRegisterSchema } from "src/features/register/useRegisterSchema";
 import { useMutation } from "@tanstack/react-query";
 import ImageUploadModal from "src/features/register/ImageUploadModal";
+import AddAPhotoIcon from '@mui/icons-material/AddAPhoto';
 
 export default function Register() {
 
@@ -134,7 +134,7 @@ export default function Register() {
                     style={{ width: 80, height: 80, borderRadius: "50%", objectFit: "cover" }}
                   />
                 ) : (
-                  <FileUploadIcon sx={{ fontSize: 80 }} />
+                  <AddAPhotoIcon sx={{ fontSize: 80 }} />
                 )}
               </IconButton>
             </Box>

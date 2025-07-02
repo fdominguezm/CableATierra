@@ -25,5 +25,10 @@ public class Payment {
     private Long amount;
 
     @Enumerated(EnumType.STRING)
-    private PaymentStatus state;
+    @JoinColumn(name = "user_payment_state", nullable = false)
+    private PaymentStatus userPaymentStatus;
+
+    @Enumerated(EnumType.STRING)
+    @JoinColumn(name = "owner_payment_state", nullable = false)
+    private PaymentStatus ownerPaymentStatus;
 }

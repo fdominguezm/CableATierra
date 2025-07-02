@@ -16,7 +16,7 @@ public class Notification {
     private Long userId;
     @Column
     private String content;
-    @Column
+    @Enumerated(EnumType.STRING)
     private NotificationType type;
     @Column
     private Boolean read;

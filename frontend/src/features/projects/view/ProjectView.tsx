@@ -31,6 +31,9 @@ import CatButton from "src/components/design/CatButton"
 import UserTagSelector from "src/features/tags/UserTagSelector"
 import CloseIcon from "@mui/icons-material/Close";
 import { useAuth } from "src/contexts/AuthContext"
+import PaymentIcon from '@mui/icons-material/Payment';
+import PaymentConfirmationModal from "./PaymentConfirmationModal"
+import UserDebt from "src/models/UserDebt"
 
 
 export default function ProjectView() {
@@ -64,7 +67,10 @@ export default function ProjectView() {
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
 
   const [openPaymentSnackbar, setOpenPaymentSnackbar] = useState(false);
-  const [sandboxUrl, setSandboxUrl] = useState<string | null>(null);
+  const [openPaymentErrorSnackbar, setOpenPaymentErrorSnackbar] = useState(false);
+  const [openPaymentConfirmationModal, setOpenPaymentConfirmationModal] = useState(false);
+  const [userDebt, setUserDebt] = useState<UserDebt | null>(null);
+
 
   const { user } = useAuth();
 
@@ -72,8 +78,6 @@ export default function ProjectView() {
 
   const { data: projectData, isLoading, isError } = useQuery({
     queryFn: async () => {
-      const response = await projectService.getUserSandbox(Number(projectId))
-      setSandboxUrl(response.url);
 
       return await projectService.getProject(Number(projectId))
     },
@@ -153,7 +157,12 @@ export default function ProjectView() {
   })
 
   const { data: projectPayment } = useQuery({
-    queryFn: async () => projectService.getProjectPayments(projectData!.id),
+    queryFn: async () => {
+      const response = await projectService.getUserDebt(Number(projectId))
+      setUserDebt(response);
+      
+      return projectService.getProjectPayments(projectData!.id)
+    },
     queryKey: ["project", "payment", projectData?.id],
     enabled: !!projectData
   })
@@ -205,8 +214,8 @@ export default function ProjectView() {
       }
       return response;
     },
-    queryKey: ["projectTags", Number(projectId)],
-    enabled: !!projectId,
+    queryKey: ["projectTags", Number(projectId), user?.id],
+    enabled: !!projectId && !!projectData,
   });
 
 
@@ -217,7 +226,6 @@ export default function ProjectView() {
   if (isError || isTagsError) {
     return <ErrorComponent />
   }
-
 
 
   return (
@@ -325,8 +333,9 @@ export default function ProjectView() {
               />
             }
           </Box>
-          {sandboxUrl == undefined?
-            
+          {user?.id != projectData?.creatorId && !!userDebt && ( 
+            userDebt?.debt == 0 ?
+
             <CatButton
               size="small"
               sx={{
@@ -341,15 +350,16 @@ export default function ProjectView() {
             <CatButton
               size="small"
               sx={{
-                backgroundColor: 'blue',
+                backgroundColor: 'lightblue',
                 ml: 2,
               }}
-              onClick={() => window.open(sandboxUrl, '_blank')}
+              onClick={() => setOpenPaymentConfirmationModal(true)}
             >
-              <VolunteerActivismIcon />
+              <PaymentIcon />
               {t('project.view.payDebt')}
             </CatButton>
-          }
+
+          )}
         </Box>
 
         {isPendingMember &&
@@ -512,6 +522,50 @@ export default function ProjectView() {
           },
         }}
       />
+      <Snackbar
+        open={openPaymentErrorSnackbar}
+        autoHideDuration={6000}
+        onClose={() => setOpenPaymentErrorSnackbar(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        message={t("payment.failure")}
+        action={
+          <IconButton
+            size="small"
+            aria-label="close"
+            color="inherit"
+            onClick={() => setOpenPaymentErrorSnackbar(false)}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        }
+        sx={{
+          position: "relative",
+          bottom: -40, // Move it below the box
+          "& .MuiSnackbarContent-root": {
+            backgroundColor: "red",
+            color: "white",
+            justifyContent: "center",
+          },
+        }}
+      />
+      {projectData?.mercadoPagoUrl && !!userDebt &&
+        <PaymentConfirmationModal
+          open={openPaymentConfirmationModal}
+          onClose={() => setOpenPaymentConfirmationModal(false)}
+          onConfirm={() => {
+            projectService.userConfirmedPayment(projectData!.id, userDebt!.debt)
+            setOpenPaymentSnackbar(true);
+          }}
+          onFailed={() => {
+            setOpenPaymentErrorSnackbar(true);
+          }}
+          amount={userDebt!.debt}
+          projectTitle={projectData!.title}
+          currency={projectData!.currency}
+          paymentUrl={projectData!.mercadoPagoUrl}
+        />
+      }
+
     </>
 
   )

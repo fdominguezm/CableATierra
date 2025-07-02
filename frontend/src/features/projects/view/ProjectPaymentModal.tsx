@@ -4,7 +4,6 @@ import { Dispatch, SetStateAction, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import CatButton from 'src/components/design/CatButton'
 import CatModal from 'src/components/design/CatModal'
-import CatPaymentButton from 'src/features/payment/CatPaymentButton'
 import Project from 'src/models/Project'
 import { useProjectService } from 'src/services/useProjectService'
 
@@ -144,7 +143,6 @@ export default function ProjectPaymentModal({ project, open, onClose, openSnackb
                         >
                             {t("common.yes")}
                         </CatButton>
-                        <CatPaymentButton />
                         <CatButton
                             variant="outlined"
                             onClick={handleCancel}

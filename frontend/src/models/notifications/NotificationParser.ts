@@ -3,6 +3,8 @@ import {
     NotificationType,
     ProjectNotification,
     ProjectNotificationType,
+    ProjectPaymentNotification,
+    ProjectPaymentNotificationType,
     UserNotification,
     UserNotificationType
 } from "src/models/notifications/Notification";
@@ -29,6 +31,15 @@ const notificationParsers: Record<string, NotificationContentParser<any>> = {
         }
         throw new Error("Invalid UserNotification");
     },
+    [NotificationType.projectPayment]: (json): ProjectPaymentNotification => {
+        if (
+            typeof json.projectId === "number" &&
+            Object.values(ProjectPaymentNotificationType).includes(json.type)
+        ) {
+            return json;
+        }
+        throw new Error("Invalid ProjectPaymentNotification");
+    }
 };
 
 export function parseNotificationFromString(jsonString: string): Notification<any> {

@@ -4,11 +4,12 @@ import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
+import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.*;
 import ar.edu.itba.pf.api.models.*;
 import ar.edu.itba.pf.api.services.interfaces.NotificationService;
-import ar.edu.itba.pf.api.services.interfaces.MercadoPagoService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
+import ar.edu.itba.pf.api.services.interfaces.UserService;
 import com.mercadopago.exceptions.MPApiException;
 import com.mercadopago.exceptions.MPException;
 import jakarta.validation.Valid;
@@ -21,8 +22,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -31,7 +33,7 @@ public class ProjectController {
 
     private final ProjectService projectService;
     private final NotificationService notificationService;
-    private final MercadoPagoService mercadoPagoService;
+    private final UserService userService;
 
 
 
@@ -147,20 +149,67 @@ public class ProjectController {
 
         if (projectService.getProjectPayments(project) >= project.getMinAmount()){
             List<Payment> projectPayments = projectService.getProjectPaymentsData(project);
-
+            List<User> usersAlreadySent = new ArrayList<>();
             for (Payment p:
                  projectPayments) {
-                notificationService.paymentDueNotification(p);
+                if (!usersAlreadySent.contains(p.getUser())){
+                    notificationService.paymentDueNotification(p);
+                    usersAlreadySent.add(p.getUser());
+                }
+
             }
         }
 
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{projectId}/payment/userconfirmed")
+    public ResponseEntity<?> userConfirmedProjectPayment(@PathVariable @Min(1) Long projectId,
+                                               @RequestBody @Valid PaymentForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        projectService.setUserPaymentConfirmedStatus(project, user, paymentForm.getAmount());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/payment/ownerconfirmed")
+    public ResponseEntity<?> ownerConfirmedProjectPayment(@PathVariable @Min(1) Long projectId,
+                                                         @RequestBody @Valid PaymentConfirmationForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+
+        Optional<User> userThatPaid = userService.getUserById(paymentForm.getUserId());
+
+        if (userThatPaid.isEmpty()){
+            throw new UserNotFoundException("User not found");
+        }
+
+        projectService.setOwnerPaymentConfirmedStatus(project, userThatPaid.get(), paymentForm.getAmount());
 
 
-    @GetMapping("/{project_id}/sandbox")
-    public ResponseEntity<?> getProjectPaymentSandbox(@PathVariable("project_id") @Min(1) Long projectId) throws MPException, MPApiException {
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/payment/ownerrejected")
+    public ResponseEntity<?> ownerRejectedProjectPayment(@PathVariable @Min(1) Long projectId,
+                                                         @RequestBody @Valid PaymentConfirmationForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Optional<User> userThatPaid = userService.getUserById(paymentForm.getUserId());
+
+        if (userThatPaid.isEmpty()){
+            throw new UserNotFoundException("User not found");
+        }
+
+        projectService.setOwnerPaymentRejectedStatus(project, userThatPaid.get(), paymentForm.getAmount());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{project_id}/debt")
+    public ResponseEntity<?> getUserProjectDebt(@PathVariable("project_id") @Min(1) Long projectId) throws MPException, MPApiException {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
@@ -170,19 +219,15 @@ public class ProjectController {
 
         for (Payment p:
              payments) {
-            debt += p.getAmount();
+            if (p.getUserPaymentStatus() != PaymentStatus.CONFIRMED){
+                debt += p.getAmount();
+            }
         }
 
-        Sandbox sandbox = new Sandbox();
-        if (debt > 0){
-            String stringSandbox = mercadoPagoService.getMercadoPagoSandbox(payments.get(0).getId().toString(), project.getCurrency(), new BigDecimal(debt));
+        UserDebt userDebt = new UserDebt();
+        userDebt.setDebt(debt);
 
-            sandbox.setUrl(stringSandbox);
-        }
-
-
-
-        return ResponseEntity.ok(sandbox);
+        return ResponseEntity.ok(userDebt);
     }
 
     @GetMapping
@@ -293,9 +338,6 @@ public class ProjectController {
     @GetMapping("/search")
     public ResponseEntity<?> searchUsersByName(@RequestParam(name = "query") String query,
                                                @Valid @ModelAttribute PageForm pageForm) {
-//        PagedContent<Project> projects = ;
-//        List<Project> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
-//        PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
         return ResponseEntity.ok(projectService.searchProjects(query, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault()));
     }
 
