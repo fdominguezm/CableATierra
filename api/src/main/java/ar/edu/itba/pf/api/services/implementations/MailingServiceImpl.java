@@ -4,6 +4,7 @@ import ar.edu.itba.pf.api.models.Token;
 import ar.edu.itba.pf.api.services.interfaces.MailingService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -17,6 +18,7 @@ import org.thymeleaf.context.Context;
 @Service
 @Async
 @RequiredArgsConstructor
+@Transactional
 public class MailingServiceImpl implements MailingService {
 
     private final JavaMailSender emailSender;

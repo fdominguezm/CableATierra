@@ -3,6 +3,7 @@ package ar.edu.itba.pf.api.services.implementations;
 import ar.edu.itba.pf.api.models.notifications.Notification;
 import ar.edu.itba.pf.api.dtos.NotificationDto;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
+@Transactional
 public class NotificationPushService {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
