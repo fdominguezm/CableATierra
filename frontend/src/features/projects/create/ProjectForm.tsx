@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next"
 import MemberModal from "src/features/projects/create/MemberModal"
 import { useNavigate } from "react-router-dom"
 import CatButton from "src/components/design/CatButton"
+import ConfirmModal from "src/components/ConfirmModal"
 
 // Currency options
 const CURRENCIES = [
@@ -48,6 +49,8 @@ export default function ProjectForm() {
   const [selectedCurrency, setSelectedCurrency] = useState(CURRENCIES[0])
   const [currencyMenuAnchor, setCurrencyMenuAnchor] = useState<null | HTMLElement>(null)
   const [additionalImagePreviews, setAdditionalImagePreviews] = useState<string[]>([])
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+
 
   const projectService = useProjectService();
   const { t } = useTranslation();
@@ -98,7 +101,7 @@ export default function ProjectForm() {
     validationSchema: projectSchema,
     onSubmit: (values) => {
       if (!values.mainImage) return
-      uploadMutation.mutate()
+      setIsConfirmModalOpen(true);
     },
   })
 
@@ -547,6 +550,17 @@ export default function ProjectForm() {
           </CatButton>
         </Box>
       </form>
+
+      <ConfirmModal
+        open={isConfirmModalOpen}
+        message={t("common.confirmationMessage")}
+        onConfirm={() => {
+          setIsConfirmModalOpen(false);
+          uploadMutation.mutate();
+        }}
+        onCancel={() => setIsConfirmModalOpen(false)}
+      />
+
 
       <MemberModal
         sx={{

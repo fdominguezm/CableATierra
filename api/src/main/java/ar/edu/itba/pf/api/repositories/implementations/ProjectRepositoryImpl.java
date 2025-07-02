@@ -272,7 +272,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 
     @Override
     public PagedContent<Project> getUserCollaborations(User user, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM project_payments WHERE user_id = :userId";
+        String str = "SELECT COUNT(Distinct project_id) FROM project_payments WHERE user_id = :userId";
         Query countQuery = entityManager.createNativeQuery(str);
         countQuery.setParameter("userId", user.getId());
         int count = ((Number) countQuery.getSingleResult()).intValue();
@@ -280,7 +280,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT project_id FROM project_payments WHERE user_id = :userId";
+        str = "SELECT DISTINCT project_id FROM project_payments WHERE user_id = :userId";
         Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setParameter("userId", user.getId());
         nativeQuery.setMaxResults(pageSize);

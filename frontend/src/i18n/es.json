@@ -274,7 +274,9 @@
     "tags-title": "Por favor seleccione los temas interesantes para usted",
     "yes": "Si",
     "no": "No",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "confirmation": "¿Estás seguro?",
+    "confirmationMessage": "Esta accion no se puede deshacer ni se puede editar posteriormente. ¿Desea continuar?"
   },
   "payment": {
     "title": "Pago",

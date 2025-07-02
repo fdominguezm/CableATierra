@@ -12,6 +12,7 @@ import CatTag from "src/components/design/CatTag";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import TagModal from "src/features/tags/TagModal";
+import ConfirmModal from "src/components/ConfirmModal";
 
 type UsersModalProps = {
   open: boolean;
@@ -43,6 +44,8 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
 
   const [tagsPage] = useState(1);
   const tagsPageSize = 73;
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
 
   const formik = useFormik({
     initialValues: {
@@ -99,7 +102,7 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
     <TagModal
       sx={{ maxWidth: 1000 }}
       open={open}
-      onClose={() => {}}
+      onClose={() => { }}
       disableEscapeKeyDown
       disableBackdropClick
     >
@@ -132,14 +135,23 @@ const UserTagSelector: React.FC<UsersModalProps> = ({
 
         <Box display="flex" justifyContent="center" mt={3}>
           <CatButton
-            disabled={
-              formik.values.tags.length === 0 || !!formik.errors.tags
-            }
-            onClick={() => formik.handleSubmit()}
+            disabled={formik.values.tags.length === 0 || !!formik.errors.tags}
+            onClick={() => setConfirmOpen(true)}
           >
             {t("common.save")}
           </CatButton>
         </Box>
+        <ConfirmModal
+
+          open={confirmOpen}
+          message={t("common.confirmationMessage")}
+          onConfirm={() => {
+            setConfirmOpen(false);
+            formik.handleSubmit();
+          }}
+          onCancel={() => setConfirmOpen(false)}
+        />
+
       </Box>
     </TagModal>
   );

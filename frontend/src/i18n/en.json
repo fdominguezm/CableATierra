@@ -276,7 +276,9 @@
     "tags-title": "Please select the topics you are interested in",
     "yes": "Yes",
     "no": "No",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "confirmation": "Are you sure?",
+    "confirmationMessage": "This action cannot be undone or edited. Do you want to proceed?"
   },
   "payment": {
     "title": "Payment",
