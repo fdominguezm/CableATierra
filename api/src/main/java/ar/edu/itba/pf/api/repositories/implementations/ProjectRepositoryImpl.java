@@ -6,6 +6,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collections;
@@ -46,7 +47,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     public ProjectImage save(ProjectImage projectImage) {
         return entityManager.merge(projectImage);
     }
-
+    @Modifying
     @Override
     public Payment save(Payment payment) {
         return entityManager.merge(payment);
@@ -386,14 +387,26 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     }
 
     @Override
-    public List<Payment> getPojectUserDebt(Project project, User user) {
-        String jpql = "FROM Payment WHERE project.id = :projectId AND user.id = :userId";
+    public Optional<Payment> getPojectUserDebt(Project project, User user) {
+        String jpql = "FROM Payment WHERE project.id = :projectId AND user.id = :userId AND userPaymentStatus != :statusConfirmed";
+
         TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
         query.setParameter("projectId", project.getId());
         query.setParameter("userId", user.getId());
+        query.setParameter("statusConfirmed", PaymentStatus.CONFIRMED);
 
-        return query.getResultList();
+        return query.getResultStream().findFirst();
     }
 
+    @Override
+    public Optional<Payment> getPojectUserPendingPayment(Project project, User user) {
+        String jpql = "FROM Payment WHERE project.id = :projectId AND user.id = :userId AND userPaymentStatus = :statusConfirmed AND ownerPaymentStatus != :statusConfirmed ";
 
+        TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
+        query.setParameter("projectId", project.getId());
+        query.setParameter("userId", user.getId());
+        query.setParameter("statusConfirmed", PaymentStatus.CONFIRMED);
+
+        return query.getResultStream().findFirst();
+    }
 }

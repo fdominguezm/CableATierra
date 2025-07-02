@@ -34,6 +34,7 @@ import { useAuth } from "src/contexts/AuthContext"
 import PaymentIcon from '@mui/icons-material/Payment';
 import PaymentConfirmationModal from "./PaymentConfirmationModal"
 import UserDebt from "src/models/UserDebt"
+import PendingActionsIcon from '@mui/icons-material/PendingActions';
 
 
 export default function ProjectView() {
@@ -160,7 +161,7 @@ export default function ProjectView() {
     queryFn: async () => {
       const response = await projectService.getUserDebt(Number(projectId))
       setUserDebt(response);
-      
+
       return projectService.getProjectPayments(projectData!.id)
     },
     queryKey: ["project", "payment", projectData?.id],
@@ -333,31 +334,45 @@ export default function ProjectView() {
               />
             }
           </Box>
-          {user?.id != projectData?.creatorId && !!userDebt && ( 
-            userDebt?.debt == 0 ?
+          {user?.id != projectData?.creatorId && !!userDebt && (
+            !userDebt?.paymentPendingConfirmationFromOwner ?
+              userDebt?.debt == 0 ? (
+                <CatButton
+                  size="small"
+                  sx={{
+                    ml: 2,
+                  }}
+                  onClick={handleOpenPaymentModal}
+                >
+                  <VolunteerActivismIcon />
+                  {t('project.view.colaborate')}
+                </CatButton>
+              ) : (
+                <CatButton
+                  size="small"
+                  sx={{
+                    backgroundColor: 'lightblue',
+                    ml: 2,
+                  }}
+                  onClick={() => setOpenPaymentConfirmationModal(true)}
+                >
+                  <PaymentIcon />
+                  {t('project.view.payDebt')}
+                </CatButton>
+              )
+              :
+              <CatButton
+                size="small"
+                sx={{
+                  ml: 2,
+                }}
+                onClick={handleOpenPaymentModal}
+                disabled
+              >
+                <PendingActionsIcon />
+                {t('project.view.pending')}
+              </CatButton>
 
-            <CatButton
-              size="small"
-              sx={{
-                ml: 2,
-              }}
-              onClick={handleOpenPaymentModal}
-            >
-              <VolunteerActivismIcon />
-              {t('project.view.colaborate')}
-            </CatButton>
-            :
-            <CatButton
-              size="small"
-              sx={{
-                backgroundColor: 'lightblue',
-                ml: 2,
-              }}
-              onClick={() => setOpenPaymentConfirmationModal(true)}
-            >
-              <PaymentIcon />
-              {t('project.view.payDebt')}
-            </CatButton>
 
           )}
         </Box>
@@ -555,6 +570,8 @@ export default function ProjectView() {
           onConfirm={() => {
             projectService.userConfirmedPayment(projectData!.id, userDebt!.debt)
             setOpenPaymentSnackbar(true);
+            setUserDebt({ debt: 0, paymentPendingConfirmationFromOwner: true });
+            
           }}
           onFailed={() => {
             setOpenPaymentErrorSnackbar(true);

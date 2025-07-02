@@ -8,4 +8,5 @@ import lombok.Setter;
 public class UserDebt {
 
     Long debt;
+    Boolean paymentPendingConfirmationFromOwner;
 }

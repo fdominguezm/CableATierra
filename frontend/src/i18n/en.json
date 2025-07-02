@@ -73,7 +73,8 @@
       "invitation": "You have an invitation to be a member",
       "invitation-btn": "View Invitation",
       "load": "Load More",
-      "payDebt": "Pay Debt"
+      "payDebt": "Pay Debt",
+      "pending": "Pending confirmation"
     },
     "invitation": {
       "title": "You have been invited to the project:",

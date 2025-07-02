@@ -11,6 +11,7 @@ import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -142,49 +143,39 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public void setUserPaymentConfirmedStatus(Project project, User user, Long amount) {
-        List<Payment> payments = getPojectUserDebt(project, user);
+        Optional<Payment> payment = projectRepository.getPojectUserDebt(project, user);
 
-        for (Payment p:
-                payments) {
-            if (p.getUserPaymentStatus() != PaymentStatus.CONFIRMED){
-                p.setUserPaymentStatus(PaymentStatus.CONFIRMED);
-                projectRepository.save(p);
-            }
+        if (payment.isPresent() && payment.get().getUserPaymentStatus() != PaymentStatus.CONFIRMED){
+            payment.get().setUserPaymentStatus(PaymentStatus.CONFIRMED);
+            projectRepository.save(payment.get());
+            notificationService.userConfirmedPayment(project.getCreatorId(),user,project,amount);
         }
-
-        notificationService.userConfirmedPayment(project.getCreatorId(),user,project,amount);
 
     }
 
     @Override
     public void setOwnerPaymentConfirmedStatus(Project project, User user, Long amount) {
-        List<Payment> payments = getPojectUserDebt(project, user);
+        Optional<Payment> payment = projectRepository.getPojectUserPendingPayment(project, user);
 
-        for (Payment p:
-                payments) {
-            if (p.getUserPaymentStatus() == PaymentStatus.CONFIRMED && p.getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
-                p.setOwnerPaymentStatus(PaymentStatus.CONFIRMED);
-                projectRepository.save(p);
-            }
+        if (payment.isPresent() && payment.get().getUserPaymentStatus() == PaymentStatus.CONFIRMED && payment.get().getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
+            payment.get().setOwnerPaymentStatus(PaymentStatus.CONFIRMED);
+            projectRepository.save(payment.get());
+            notificationService.ownerConfirmedPayment(user,project,amount);
         }
 
-        notificationService.ownerConfirmedPayment(user,project,amount);
 
     }
 
     @Override
     public void setOwnerPaymentRejectedStatus(Project project, User user, Long amount) {
-        List<Payment> payments = getPojectUserDebt(project, user);
-        for (Payment p:
-                payments) {
-            if (p.getUserPaymentStatus() == PaymentStatus.CONFIRMED && p.getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
-                p.setUserPaymentStatus(PaymentStatus.REJECTED);
-                p.setOwnerPaymentStatus(PaymentStatus.REJECTED);
-                projectRepository.save(p);
-            }
-        }
+        Optional<Payment> payment = projectRepository.getPojectUserPendingPayment(project, user);
 
-        notificationService.ownerRejectedPayment(user, project, amount);
+        if (payment.isPresent() && payment.get().getUserPaymentStatus() == PaymentStatus.CONFIRMED && payment.get().getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
+            payment.get().setUserPaymentStatus(PaymentStatus.REJECTED);
+            payment.get().setOwnerPaymentStatus(PaymentStatus.REJECTED);
+            projectRepository.save(payment.get());
+            notificationService.ownerRejectedPayment(user, project, amount);
+        }
 
     }
 
@@ -289,8 +280,13 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<Payment> getPojectUserDebt(Project project, User user) {
+    public Optional<Payment> getPojectUserDebt(Project project, User user) {
         return projectRepository.getPojectUserDebt(project, user);
+    }
+
+    @Override
+    public Optional<Payment> getPojectUserPendingPayment(Project project, User user) {
+        return projectRepository.getPojectUserPendingPayment(project, user);
     }
 
     @Override

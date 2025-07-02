@@ -39,7 +39,8 @@ public interface ProjectRepository {
 
     List<Payment> getProjectPaymentsData(Project project);
 
-    List<Payment> getPojectUserDebt(Project project, User user);
+    Optional<Payment> getPojectUserDebt(Project project, User user);
+    Optional<Payment> getPojectUserPendingPayment(Project project, User user);
 
     Optional<String> getMercadoPagoURL(Long projectId);
 

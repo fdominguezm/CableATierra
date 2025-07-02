@@ -3,6 +3,7 @@ package ar.edu.itba.pf.api.controllers;
 import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
+import ar.edu.itba.pf.api.exceptions.NotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.*;
@@ -209,23 +210,36 @@ public class ProjectController {
     }
 
     @GetMapping("/{project_id}/debt")
-    public ResponseEntity<?> getUserProjectDebt(@PathVariable("project_id") @Min(1) Long projectId) throws MPException, MPApiException {
+    public ResponseEntity<?> getUserProjectDebt(@PathVariable("project_id") @Min(1) Long projectId) {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-        List<Payment> payments = projectService.getPojectUserDebt(project, user);
+        Optional<Payment> pending = projectService.getPojectUserPendingPayment(project, user);
+        UserDebt userDebt = new UserDebt();
 
-        Long debt = 0l;
 
-        for (Payment p:
-             payments) {
-            if (p.getUserPaymentStatus() != PaymentStatus.CONFIRMED){
-                debt += p.getAmount();
+        if (pending.isEmpty()){
+            Optional<Payment> payment = projectService.getPojectUserDebt(project, user);
+
+            if (payment.isEmpty()){
+                userDebt.setDebt(0L);
+            }else{
+                userDebt.setDebt(payment.get().getAmount());
             }
+
+            userDebt.setPaymentPendingConfirmationFromOwner(false);
+        }else{
+            userDebt.setDebt(0L);
+            userDebt.setPaymentPendingConfirmationFromOwner(true);
         }
 
-        UserDebt userDebt = new UserDebt();
-        userDebt.setDebt(debt);
+
+
+
+
+
+
 
         return ResponseEntity.ok(userDebt);
     }

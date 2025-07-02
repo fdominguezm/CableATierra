@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-@Transactional
 public class NotificationPushService {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();

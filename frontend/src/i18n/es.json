@@ -73,7 +73,8 @@
       "invitation": "Tiene una invitacion para ser miembro",
       "invitation-btn": "Ver Invitacion",
       "load": "Cargar Mas",
-      "payDebt": "Pagar deuda"
+      "payDebt": "Pagar deuda",
+      "pending": "Esperando confirmacion"
     },
     "invitation": {
       "title": "Fue invitado a formar parte del proyecto:",
