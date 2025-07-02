@@ -1,4 +1,4 @@
-import { Box, Button, Container, IconButton, Snackbar, SnackbarCloseReason, TextField, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Container, IconButton, Snackbar, SnackbarCloseReason, TextField, Typography } from "@mui/material";
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "src/contexts/AuthContext";
@@ -15,6 +15,8 @@ export default function Verify() {
 
     const [open, setOpen] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [loadingVerify, setLoadingVerify] = useState(false);
+    const [loadingResend, setLoadingResend] = useState(false);
     const [openUnkownError, setOpenUnkownError] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState("");
 
@@ -26,8 +28,10 @@ export default function Verify() {
     const handleSendVerify = async () => {
         if (token.trim() === "") return;
 
+        setLoadingVerify(true);
         try {
             await handleVerify(token);
+            setLoadingVerify(false)
             navigate("/");
         } catch (err: any) {
             if (axios.isAxiosError(err)) {
@@ -39,11 +43,13 @@ export default function Verify() {
                 }
             }
         }
+        setLoadingVerify(false);
     };
 
     const handleReSend = async () => {
         if (email.trim() === "") return;
 
+        setLoadingResend(true);
         try {
             await handleResend(email);
             setSnackbarMessage(t('verify.resend.success'));
@@ -63,6 +69,7 @@ export default function Verify() {
                 }
             }
         }
+        setLoadingResend(false);
     };
 
 
@@ -125,9 +132,9 @@ export default function Verify() {
                     color="primary"
                     fullWidth
                     onClick={handleSendVerify}
-                    disabled={token.trim() == ""}
+                    disabled={token.trim() == "" || loadingResend || loadingVerify}
                 >
-                    {t('verify.token.button')}
+                    {!loadingVerify ? t('verify.token.button') : <CircularProgress/>}
                 </Button>
 
             </Box>
@@ -160,9 +167,9 @@ export default function Verify() {
                     color="primary"
                     fullWidth
                     onClick={handleReSend}
-                    disabled={email.trim() == ""}
+                    disabled={email.trim() == "" || loadingResend || loadingVerify}
                 >
-                    {t('verify.resend.button')}
+                    {!loadingResend ? t('verify.resend.button') : <CircularProgress/>}
                 </Button>
             </Box>
             <Snackbar
