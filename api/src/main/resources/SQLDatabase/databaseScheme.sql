@@ -169,11 +169,12 @@ CREATE TABLE notifications (
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE verification_token (
+CREATE TABLE token (
     id SERIAL PRIMARY KEY NOT NULL,
     user_id INTEGER NOT NULL,
     token VARCHAR(255) NOT NULL,
     expiration TIMESTAMP NOT NULL,
+    type VARCHAR(50) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 

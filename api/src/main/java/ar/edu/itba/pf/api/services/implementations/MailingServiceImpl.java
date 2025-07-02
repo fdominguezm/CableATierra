@@ -1,6 +1,6 @@
 package ar.edu.itba.pf.api.services.implementations;
 
-import ar.edu.itba.pf.api.models.VerificationToken;
+import ar.edu.itba.pf.api.models.Token;
 import ar.edu.itba.pf.api.services.interfaces.MailingService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -41,7 +41,7 @@ public class MailingServiceImpl implements MailingService {
     }
 
     @Override
-    public void sendToken(VerificationToken verificationToken) {
+    public void sendVerificationToken(Token verificationToken) {
 
         Context context = new Context();
         String verificationLink = frontendUrl + "/verify?token=" + verificationToken.getToken();

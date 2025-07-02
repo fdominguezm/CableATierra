@@ -7,10 +7,10 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "verification_token")
+@Table(name = "token")
 @Getter
 @Setter
-public class VerificationToken {
+public class Token {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,9 +22,12 @@ public class VerificationToken {
     @Column(nullable = false)
     private LocalDateTime expiration;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
+
+    @Enumerated(EnumType.STRING)
+    private TokenType type;
 
 }
 

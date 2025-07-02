@@ -97,7 +97,7 @@ export default function Login() {
         if (err.response?.status === 401) {
           setOpen(true);
         } else if (err.response?.status === 403) {
-          navigate("/token");
+          navigate("/verify");
         } else {
           setOpenUnkownError(true);
         }

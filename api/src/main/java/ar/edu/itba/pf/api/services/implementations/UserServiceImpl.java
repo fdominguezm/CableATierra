@@ -2,7 +2,7 @@ package ar.edu.itba.pf.api.services.implementations;
 
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.models.*;
-import ar.edu.itba.pf.api.repositories.interfaces.VerificationTokenRepository;
+import ar.edu.itba.pf.api.repositories.interfaces.TokenRepository;
 import ar.edu.itba.pf.api.services.interfaces.MailingService;
 import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.UserRepository;
@@ -24,32 +24,34 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final NotificationService notificationService;
     private final MailingService mailingService;
-    private final VerificationTokenRepository verificationTokenRepository;
+    private final TokenRepository tokenRepository;
 
     @Override
     public void createUser(User user) {
         user = userRepository.save(user);
 
-        VerificationToken verificationToken = new VerificationToken();
-        verificationToken.setToken(UUID.randomUUID().toString());
-        verificationToken.setUser(user);
-        verificationToken.setExpiration(LocalDateTime.now().plusMinutes(10));
-        verificationToken = verificationTokenRepository.save(verificationToken);
+        Token token = new Token();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiration(LocalDateTime.now().plusMinutes(10));
+        token.setType(TokenType.VERIFY_MAIL);
+        token = tokenRepository.save(token);
 
-        mailingService.sendToken(verificationToken);
+        mailingService.sendVerificationToken(token);
     }
 
     @Override
     public void resendToken(User user) {
-        verificationTokenRepository.delete(user);
+        tokenRepository.delete(user, TokenType.VERIFY_MAIL);
 
-        VerificationToken verificationToken = new VerificationToken();
-        verificationToken.setToken(UUID.randomUUID().toString());
-        verificationToken.setUser(user);
-        verificationToken.setExpiration(LocalDateTime.now().plusMinutes(10));
-        verificationToken = verificationTokenRepository.save(verificationToken);
+        Token token = new Token();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiration(LocalDateTime.now().plusMinutes(10));
+        token.setType(TokenType.VERIFY_MAIL);
+        token = tokenRepository.save(token);
 
-        mailingService.sendToken(verificationToken);
+        mailingService.sendVerificationToken(token);
     }
 
     @Override
@@ -104,13 +106,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> verify(String token) {
-        Optional<VerificationToken> verificationToken = verificationTokenRepository.findByToken(token);
+        Optional<Token> verificationToken = tokenRepository.findByToken(token);
         if (verificationToken.isEmpty()
                 || verificationToken.get().getExpiration().isBefore(LocalDateTime.now())) {
             return Optional.empty();
         }
 
-        verificationTokenRepository.delete(token);
+        tokenRepository.delete(token);
 
         User user = verificationToken.get().getUser();
         user.setVerified(true);
