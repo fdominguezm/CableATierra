@@ -44,7 +44,7 @@ export default function Login() {
 
   const initiateOAuthLogin = () => {
     window.location.href = `${import.meta.env.VITE_BACKEND_URL}/oauth2/authorization/google`;
-    };  
+  };
 
   const userSchema = yup.object().shape({
     email: yup
@@ -131,8 +131,8 @@ export default function Login() {
     </React.Fragment>
   );
 
-  if(user){
-    return <Navigate to={"/"}/>
+  if (user) {
+    return <Navigate to={"/"} />
   }
 
   return (
@@ -194,6 +194,14 @@ export default function Login() {
         >
           {t("register.title")}
         </Button>
+        <Typography variant="body2" align="right">
+          <Link
+            to="/password"
+            color="inherit"
+          >
+            {t('register.forgot')}
+          </Link>
+        </Typography>
         <Button
           variant="contained"
           color="secondary"

@@ -55,6 +55,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void resendPasswordToken(User user) {
+        tokenRepository.delete(user, TokenType.FORGOT_PASSWORD);
+
+        Token token = new Token();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiration(LocalDateTime.now().plusMinutes(10));
+        token.setType(TokenType.FORGOT_PASSWORD);
+        token = tokenRepository.save(token);
+
+        mailingService.sendResetPasswordToken(token);
+    }
+
+    @Override
     public User save(User user) {
         return userRepository.save(user);
     }
@@ -118,6 +132,22 @@ public class UserServiceImpl implements UserService {
         user.setVerified(true);
         user = userRepository.save(user);
         return Optional.of(user);
+    }
+
+    @Override
+    public boolean resetPassword(String token, String password) {
+        Optional<Token> resetToken = tokenRepository.findByToken(token);
+        if (resetToken.isEmpty()
+                || resetToken.get().getExpiration().isBefore(LocalDateTime.now())) {
+            return false;
+        }
+
+        tokenRepository.delete(token);
+
+        User user = resetToken.get().getUser();
+        user.setPassword(password);
+        userRepository.save(user);
+        return true;
     }
 
     @Override

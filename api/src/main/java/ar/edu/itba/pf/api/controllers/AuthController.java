@@ -5,6 +5,7 @@ import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.ResendTokenForm;
+import ar.edu.itba.pf.api.forms.ResetPasswordForm;
 import ar.edu.itba.pf.api.forms.UserLoginForm;
 import ar.edu.itba.pf.api.forms.UserRegisterForm;
 import ar.edu.itba.pf.api.models.User;
@@ -81,7 +82,7 @@ public class AuthController {
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
-    @PostMapping("/verify")
+    @PostMapping("/email/verify")
     public ResponseEntity<?> verify(@RequestParam String token, HttpServletRequest request) {
         User user = userService.verify(token).orElseThrow(() -> new BadRequest("Invalid Token"));
 
@@ -97,13 +98,28 @@ public class AuthController {
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
-    @PostMapping("resend")
+    @PostMapping("/email/resend")
     public ResponseEntity<?> resend(@RequestBody ResendTokenForm tokenForm) {
         User user = userService.getUserByEmail(tokenForm.getEmail()).orElseThrow(() -> new BadRequest("Invalid Mail"));
         if (user.isVerified()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         userService.resendToken(user);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/password/reset")
+    public ResponseEntity<?> resetPass(@RequestBody ResetPasswordForm form) {
+        if (!userService.resetPassword(form.getToken(), passwordEncoder.encode(form.getPassword()))) {
+            throw new BadRequest("Invalid Token");
+        }
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/password/forgot")
+    public ResponseEntity<?> forgotPass(@RequestBody ResendTokenForm tokenForm) {
+        User user = userService.getUserByEmail(tokenForm.getEmail()).orElseThrow(() -> new BadRequest("Invalid Mail"));
+        userService.resendPasswordToken(user);
         return ResponseEntity.ok().build();
     }
 }

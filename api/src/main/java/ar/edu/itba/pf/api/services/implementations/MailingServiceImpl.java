@@ -53,6 +53,18 @@ public class MailingServiceImpl implements MailingService {
         sendHtmlEmail(verificationToken.getUser().getEmail(), subject, htmlContent);
     }
 
+    @Override
+    public void sendResetPasswordToken(Token resetPasswordToken) {
+        Context context = new Context();
+        String passwordLink = frontendUrl + "/password?token=" + resetPasswordToken.getToken();
+        context.setVariable("passwordLink", passwordLink);
+        context.setVariable("token", resetPasswordToken.getToken());
+        String htmlContent =  templateEngine.process("reset-password", context);
+        String subject = "Forgot Password";
+
+        sendHtmlEmail(resetPasswordToken.getUser().getEmail(), subject, htmlContent);
+    }
+
     private void sendHtmlEmail(String to, String subject, String html) {
         try {
             MimeMessage message = emailSender.createMimeMessage();

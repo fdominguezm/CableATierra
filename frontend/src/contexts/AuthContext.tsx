@@ -13,6 +13,8 @@ interface AuthContextType {
     handleEditProfile: (name: string, password?: string, newPassword?: string, repeatNewPassword?: string) => Promise<void>;
     handleVerify: (token: string) => Promise<void>;
     handleResend: (email: string) => Promise<void>;
+    handleResetPassword: (token: string, password: string, repeatPassword: string) => Promise<void>;
+    handleForgotPassword: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -61,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleVerify = async (token: string): Promise<void> => {
-        await api.post(`/auth/verify?token=${token}`)
+        await api.post(`/auth/email/verify?token=${token}`)
             .then((response) => {
                 setUser(response.data)
             })
@@ -72,7 +74,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleResend = async (email: string): Promise<void> => {
-        await api.post(`/auth/resend`, {
+        await api.post(`/auth/email/resend`, {
+            email
+        })
+    };
+
+    const handleResetPassword = async (token: string, password: string, repeatPassword: string): Promise<void> => {
+        await api.post(`/auth/password/reset`, {
+            token,
+            password,
+            repeatPassword
+        })
+    };
+
+    const handleForgotPassword = async (email: string): Promise<void> => {
+        await api.post(`/auth/password/forgot`, {
             email
         })
     };
@@ -130,7 +146,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         uploadProfilePicture,
         handleEditProfile,
         handleVerify,
-        handleResend
+        handleResend,
+        handleForgotPassword,
+        handleResetPassword
     };
 
     return (

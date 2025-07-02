@@ -29,6 +29,7 @@
     "email": "E-mail",
     "password": "Contraseña",
     "repeat-password": "Repita su contraseña",
+    "forgot": "¿Olvido su contraseña?",
     "profilePicture": {
       "title": "Subir Foto de Perfil",
       "select": "Seleccionar Imagen",
@@ -278,20 +279,43 @@
   },
   "verify": {
     "token": {
-      "title": "Un token fue enviado",
+      "title": "Su cuenta no esta verificada",
+      "subtitle": "Un token fue enviado a su mail",
       "label": "Token",
       "button": "Verificar"
     },
     "resend": {
       "success": "Token Enviado",
       "title": "Reenviar Token",
+      "subtitle": "Si no recibio un token, reenvie el mail",
       "label": "Email",
       "button": "Reenviar"
     },
     "errors": {
       "token": "Token Invalido",
+      "required": "Token Requerido",
       "email": "Email Invalido",
       "verified": "User ya verificado"
+    }
+  },
+    "password": {
+    "reset": {
+      "success": "Contraseña cambiada",
+      "error": "Token invalido",
+      "title": "Cambia tu contraseña",
+      "token": "Token",
+      "required": "Token Requerido",
+      "password": "Contraseña",
+      "repeatPassword": "Repetir Contraseña",
+      "button": "Cambiar Contraseña"
+    },
+    "forgot": {
+      "success": "Token Enviado",
+      "error": "Email Invalido",
+      "title": "Email",
+      "subtitle": "Envie un token para cambiar su contraseña",
+      "label": "Email",
+      "button": "Enviar"
     }
   }
 }

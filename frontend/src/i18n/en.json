@@ -29,6 +29,7 @@
     "email": "E-mail",
     "password": "Password",
     "repeat-password": "Repeat your password",
+    "forgot": "Forgot your password?",
     "profilePicture": {
       "title": "Upload Profile Picture",
       "select": "Select Image",
@@ -278,20 +279,43 @@
   },
   "verify": {
     "token": {
-      "title": "A token was sent to your mail",
+      "title": "Your email is not verified",
+      "subtitle": "Check your email for a token",
       "label": "Token",
       "button": "Verify"
     },
     "resend": {
       "success": "Token Sent",
       "title": "Resend Token",
+      "subtitle": "If you have not received a token resend it",
       "label": "Email",
       "button": "Resend"
     },
     "errors": {
       "token": "Invalid Token",
+      "required": "Token Required",
       "email": "Invalid Email",
       "verified": "User already verified"
+    }
+  },
+  "password": {
+    "reset": {
+      "success": "Password set succesfully",
+      "error": "Invalid Token",
+      "title": "Set your new password",
+      "token": "Token",
+      "required": "Token Required",
+      "password": "Password",
+      "repeatPassword": "Repeat Password",
+      "button": "Reset Password"
+    },
+    "forgot": {
+      "success": "Token Sent",
+      "error": "Invalid Email",
+      "title": "Forgot password",
+      "subtitle": "Send a token to iniciate your new password",
+      "label": "Email",
+      "button": "Send"
     }
   }
 }
