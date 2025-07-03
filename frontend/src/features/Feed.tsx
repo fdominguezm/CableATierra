@@ -98,11 +98,6 @@ export default function Feed() {
           <PostView post={value} />
         </Box>
       ))}
-      {!isLoading && !isError && posts.length == 0 &&
-        <Typography justifySelf='center'>
-          Welcome!
-        </Typography>
-      }
       {!isLoading && !isError && !lastPage && posts.length != 0 &&
         <CatButton
           onClick={() => setPage(page + 1)}
