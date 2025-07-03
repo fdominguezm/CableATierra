@@ -1,4 +1,4 @@
-import { Box, Collapse, Fab, Typography } from '@mui/material'
+import { Box, Collapse, Fab } from '@mui/material'
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -98,11 +98,6 @@ export default function Feed() {
           <PostView post={value} />
         </Box>
       ))}
-      {!isLoading && !isError && posts.length == 0 &&
-        <Typography justifySelf='center'>
-          Welcome!
-        </Typography>
-      }
       {!isLoading && !isError && !lastPage && posts.length != 0 &&
         <CatButton
           onClick={() => setPage(page + 1)}

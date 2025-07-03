@@ -15,7 +15,6 @@ import Snackbar, { SnackbarCloseReason } from "@mui/material/Snackbar";
 import * as React from "react";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
-import GoogleIcon from '@mui/icons-material/Google';
 import axios from "axios";
 
 type RedirectLocationState = {
@@ -42,9 +41,6 @@ export default function Login() {
 
   const { handleEmailPasswordLogin, user } = useAuth();
 
-  const initiateOAuthLogin = () => {
-    window.location.href = `${import.meta.env.VITE_BACKEND_URL}/oauth2/authorization/google`;
-  };
 
   const userSchema = yup.object().shape({
     email: yup
@@ -202,16 +198,6 @@ export default function Login() {
             {t('register.forgot')}
           </Link>
         </Typography>
-        <Button
-          variant="contained"
-          color="secondary"
-          fullWidth
-          onClick={initiateOAuthLogin}
-          sx={{ mt: 2 }}
-          startIcon={<GoogleIcon fontSize="small" />}
-        >
-          {t("login.google")}
-        </Button>
 
       </Box>
       <Snackbar
