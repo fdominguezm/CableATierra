@@ -36,4 +36,12 @@ public interface ProjectRepository {
     Optional<ProjectFollower> findProjectFollower(Long projectId, Long userId);
 
     PagedContent<Tag> getAllTags(int page, int pageSize);
-}
+
+    List<Payment> getProjectPaymentsData(Project project);
+
+    Optional<Payment> getPojectUserDebt(Project project, User user);
+    Optional<Payment> getPojectUserPendingPayment(Project project, User user);
+
+    Optional<String> getMercadoPagoURL(Long projectId);
+
+    }

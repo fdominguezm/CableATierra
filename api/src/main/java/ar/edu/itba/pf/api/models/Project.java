@@ -14,6 +14,7 @@ public class Project {
     private Long id;
     private String title;
     private String content;
+    private String mercadoPagoUrl;
     private String currency;
     @Column(name = "min_amount")
     private Long minAmount;

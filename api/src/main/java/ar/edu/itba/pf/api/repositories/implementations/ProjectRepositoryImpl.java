@@ -6,6 +6,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collections;
@@ -46,7 +47,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     public ProjectImage save(ProjectImage projectImage) {
         return entityManager.merge(projectImage);
     }
-
+    @Modifying
     @Override
     public Payment save(Payment payment) {
         return entityManager.merge(payment);
@@ -69,6 +70,13 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     @Override
     public Optional<Project> getProjectById(Long projectId) {
         return entityManager.createQuery("FROM Project WHERE id = :id", Project.class)
+                .setParameter("id", projectId)
+                .getResultStream().findFirst();
+    }
+
+    @Override
+    public Optional<String> getMercadoPagoURL(Long projectId) {
+         return entityManager.createQuery("SELECT mercadoPagoUrl FROM Project WHERE id = :id", String.class)
                 .setParameter("id", projectId)
                 .getResultStream().findFirst();
     }
@@ -264,7 +272,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 
     @Override
     public PagedContent<Project> getUserCollaborations(User user, int page, int pageSize) {
-        String str = "SELECT COUNT(*) FROM project_payments WHERE user_id = :userId";
+        String str = "SELECT COUNT(Distinct project_id) FROM project_payments WHERE user_id = :userId";
         Query countQuery = entityManager.createNativeQuery(str);
         countQuery.setParameter("userId", user.getId());
         int count = ((Number) countQuery.getSingleResult()).intValue();
@@ -272,7 +280,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         if (count <= 0)
             return new PagedContent<>(Collections.emptyList(), page, pageSize, count);
 
-        str = "SELECT project_id FROM project_payments WHERE user_id = :userId";
+        str = "SELECT DISTINCT project_id FROM project_payments WHERE user_id = :userId";
         Query nativeQuery = entityManager.createNativeQuery(str);
         nativeQuery.setParameter("userId", user.getId());
         nativeQuery.setMaxResults(pageSize);
@@ -366,5 +374,39 @@ public class ProjectRepositoryImpl implements ProjectRepository {
                 .setParameter("ids", idList);
 
         return new PagedContent<>(query.getResultList(), page, pageSize, count);
+    }
+
+    @Override
+    public List<Payment> getProjectPaymentsData(Project project){
+
+        String jpql = "FROM Payment WHERE project.id = :projectId";
+        TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
+        query.setParameter("projectId", project.getId());
+
+        return query.getResultList();
+    }
+
+    @Override
+    public Optional<Payment> getPojectUserDebt(Project project, User user) {
+        String jpql = "FROM Payment WHERE project.id = :projectId AND user.id = :userId AND userPaymentStatus != :statusConfirmed";
+
+        TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
+        query.setParameter("projectId", project.getId());
+        query.setParameter("userId", user.getId());
+        query.setParameter("statusConfirmed", PaymentStatus.CONFIRMED);
+
+        return query.getResultStream().findFirst();
+    }
+
+    @Override
+    public Optional<Payment> getPojectUserPendingPayment(Project project, User user) {
+        String jpql = "FROM Payment WHERE project.id = :projectId AND user.id = :userId AND userPaymentStatus = :statusConfirmed AND ownerPaymentStatus != :statusConfirmed ";
+
+        TypedQuery<Payment> query = entityManager.createQuery(jpql, Payment.class);
+        query.setParameter("projectId", project.getId());
+        query.setParameter("userId", user.getId());
+        query.setParameter("statusConfirmed", PaymentStatus.CONFIRMED);
+
+        return query.getResultStream().findFirst();
     }
 }

@@ -2,15 +2,19 @@ package ar.edu.itba.pf.api.services.implementations;
 
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.models.*;
-import ar.edu.itba.pf.api.notifications.services.NotificationService;
+import ar.edu.itba.pf.api.repositories.interfaces.TokenRepository;
+import ar.edu.itba.pf.api.services.interfaces.MailingService;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.UserRepository;
 import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -19,6 +23,50 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final MailingService mailingService;
+    private final TokenRepository tokenRepository;
+
+    @Override
+    public void createUser(User user) {
+        user = userRepository.save(user);
+
+        Token token = new Token();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiration(LocalDateTime.now().plusMinutes(10));
+        token.setType(TokenType.VERIFY_MAIL);
+        token = tokenRepository.save(token);
+
+        mailingService.sendVerificationToken(token);
+    }
+
+    @Override
+    public void resendToken(User user) {
+        tokenRepository.delete(user, TokenType.VERIFY_MAIL);
+
+        Token token = new Token();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiration(LocalDateTime.now().plusMinutes(10));
+        token.setType(TokenType.VERIFY_MAIL);
+        token = tokenRepository.save(token);
+
+        mailingService.sendVerificationToken(token);
+    }
+
+    @Override
+    public void resendPasswordToken(User user) {
+        tokenRepository.delete(user, TokenType.FORGOT_PASSWORD);
+
+        Token token = new Token();
+        token.setToken(UUID.randomUUID().toString());
+        token.setUser(user);
+        token.setExpiration(LocalDateTime.now().plusMinutes(10));
+        token.setType(TokenType.FORGOT_PASSWORD);
+        token = tokenRepository.save(token);
+
+        mailingService.sendResetPasswordToken(token);
+    }
 
     @Override
     public User save(User user) {
@@ -70,6 +118,37 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(user);
     }
 
+    @Override
+    public Optional<User> verify(String token) {
+        Optional<Token> verificationToken = tokenRepository.findByToken(token);
+        if (verificationToken.isEmpty()
+                || verificationToken.get().getExpiration().isBefore(LocalDateTime.now())) {
+            return Optional.empty();
+        }
+
+        tokenRepository.delete(token);
+
+        User user = verificationToken.get().getUser();
+        user.setVerified(true);
+        user = userRepository.save(user);
+        return Optional.of(user);
+    }
+
+    @Override
+    public boolean resetPassword(String token, String password) {
+        Optional<Token> resetToken = tokenRepository.findByToken(token);
+        if (resetToken.isEmpty()
+                || resetToken.get().getExpiration().isBefore(LocalDateTime.now())) {
+            return false;
+        }
+
+        tokenRepository.delete(token);
+
+        User user = resetToken.get().getUser();
+        user.setPassword(password);
+        userRepository.save(user);
+        return true;
+    }
 
     @Override
     public boolean emailExists(String email) {

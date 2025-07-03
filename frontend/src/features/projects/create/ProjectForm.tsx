@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next"
 import MemberModal from "src/features/projects/create/MemberModal"
 import { useNavigate } from "react-router-dom"
 import CatButton from "src/components/design/CatButton"
+import ConfirmModal from "src/components/ConfirmModal"
 
 // Currency options
 const CURRENCIES = [
@@ -48,6 +49,8 @@ export default function ProjectForm() {
   const [selectedCurrency, setSelectedCurrency] = useState(CURRENCIES[0])
   const [currencyMenuAnchor, setCurrencyMenuAnchor] = useState<null | HTMLElement>(null)
   const [additionalImagePreviews, setAdditionalImagePreviews] = useState<string[]>([])
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+
 
   const projectService = useProjectService();
   const { t } = useTranslation();
@@ -60,6 +63,7 @@ export default function ProjectForm() {
       const form: ProjectCreateForm = {
         title: formik.values.projectName,
         content: formik.values.description,
+        mercadoPagoUrl: formik.values.mercadoPagoUrl,
         currency: selectedCurrency.code,
         minAmount: Number(formik.values.minAmount),
         maxAmount: Number(formik.values.maxAmount),
@@ -79,7 +83,7 @@ export default function ProjectForm() {
       })
 
       queryClient.invalidateQueries({ queryKey: ["projects", 1] });
-      navigate("/project/"+response.id)
+      navigate("/project/" + response.id)
     },
   })
 
@@ -88,6 +92,7 @@ export default function ProjectForm() {
       mainImage: null as File | null,
       projectName: "",
       description: "",
+      mercadoPagoUrl: "",
       minAmount: "",
       maxAmount: "",
       members: [] as User[],
@@ -96,7 +101,7 @@ export default function ProjectForm() {
     validationSchema: projectSchema,
     onSubmit: (values) => {
       if (!values.mainImage) return
-      uploadMutation.mutate()
+      setIsConfirmModalOpen(true);
     },
   })
 
@@ -299,6 +304,20 @@ export default function ProjectForm() {
             onBlur={formik.handleBlur}
             error={formik.touched.description && Boolean(formik.errors.description)}
             helperText={formik.touched.description && formik.errors.description}
+            sx={{ mb: 3 }}
+          />
+          <TextField
+            fullWidth
+            id="mercadoPagoUrl"
+            name="mercadoPagoUrl"
+            label={t('project.create.mercadoPagoUrl')}
+            variant="outlined"
+            rows={2}
+            value={formik.values.mercadoPagoUrl}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            error={formik.touched.mercadoPagoUrl && Boolean(formik.errors.mercadoPagoUrl)}
+            helperText={formik.touched.mercadoPagoUrl && formik.errors.mercadoPagoUrl}
             sx={{ mb: 3 }}
           />
 
@@ -531,6 +550,17 @@ export default function ProjectForm() {
           </CatButton>
         </Box>
       </form>
+
+      <ConfirmModal
+        open={isConfirmModalOpen}
+        message={t("common.confirmationMessage")}
+        onConfirm={() => {
+          setIsConfirmModalOpen(false);
+          uploadMutation.mutate();
+        }}
+        onCancel={() => setIsConfirmModalOpen(false)}
+      />
+
 
       <MemberModal
         sx={{

@@ -3,10 +3,16 @@ package ar.edu.itba.pf.api.controllers;
 import ar.edu.itba.pf.api.dtos.UserDTO;
 import ar.edu.itba.pf.api.exceptions.BadRequest;
 import ar.edu.itba.pf.api.exceptions.ForbiddenException;
+import ar.edu.itba.pf.api.exceptions.NotFoundException;
 import ar.edu.itba.pf.api.exceptions.specifics.ProjectNotFoundException;
+import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.*;
 import ar.edu.itba.pf.api.models.*;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
+import ar.edu.itba.pf.api.services.interfaces.UserService;
+import com.mercadopago.exceptions.MPApiException;
+import com.mercadopago.exceptions.MPException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +23,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/projects")
@@ -25,6 +33,10 @@ import java.util.List;
 public class ProjectController {
 
     private final ProjectService projectService;
+    private final NotificationService notificationService;
+    private final UserService userService;
+
+
 
     @PostMapping
     public ResponseEntity<?> createProject(@RequestBody @Valid ProjectForm projectForm) {
@@ -135,12 +147,102 @@ public class ProjectController {
         Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
         User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         projectService.addPayment(project, user, paymentForm.getAmount());
+
+        if (projectService.getProjectPayments(project) >= project.getMinAmount()){
+            List<Payment> projectPayments = projectService.getProjectPaymentsData(project);
+            List<User> usersAlreadySent = new ArrayList<>();
+            for (Payment p:
+                 projectPayments) {
+                if (!usersAlreadySent.contains(p.getUser())){
+                    notificationService.paymentDueNotification(p);
+                    usersAlreadySent.add(p.getUser());
+                }
+
+            }
+        }
+
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{projectId}/payment/userconfirmed")
+    public ResponseEntity<?> userConfirmedProjectPayment(@PathVariable @Min(1) Long projectId,
+                                               @RequestBody @Valid PaymentForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        projectService.setUserPaymentConfirmedStatus(project, user, paymentForm.getAmount());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/payment/ownerconfirmed")
+    public ResponseEntity<?> ownerConfirmedProjectPayment(@PathVariable @Min(1) Long projectId,
+                                                         @RequestBody @Valid PaymentConfirmationForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+
+        Optional<User> userThatPaid = userService.getUserById(paymentForm.getUserId());
+
+        if (userThatPaid.isEmpty()){
+            throw new UserNotFoundException("User not found");
+        }
+
+        projectService.setOwnerPaymentConfirmedStatus(project, userThatPaid.get(), paymentForm.getAmount());
+
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{projectId}/payment/ownerrejected")
+    public ResponseEntity<?> ownerRejectedProjectPayment(@PathVariable @Min(1) Long projectId,
+                                                         @RequestBody @Valid PaymentConfirmationForm paymentForm) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Optional<User> userThatPaid = userService.getUserById(paymentForm.getUserId());
+
+        if (userThatPaid.isEmpty()){
+            throw new UserNotFoundException("User not found");
+        }
+
+        projectService.setOwnerPaymentRejectedStatus(project, userThatPaid.get(), paymentForm.getAmount());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{project_id}/debt")
+    public ResponseEntity<?> getUserProjectDebt(@PathVariable("project_id") @Min(1) Long projectId) {
+        Project project = projectService.getProjectById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId.toString()));
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Optional<Payment> pending = projectService.getPojectUserPendingPayment(project, user);
+        UserDebt userDebt = new UserDebt();
+
+
+        if (pending.isEmpty()){
+            Optional<Payment> payment = projectService.getPojectUserDebt(project, user);
+
+            if (payment.isEmpty()){
+                userDebt.setDebt(0L);
+            }else{
+                userDebt.setDebt(payment.get().getAmount());
+            }
+
+            userDebt.setPaymentPendingConfirmationFromOwner(false);
+        }else{
+            userDebt.setDebt(0L);
+            userDebt.setPaymentPendingConfirmationFromOwner(true);
+        }
 
 
 
+
+
+
+
+
+        return ResponseEntity.ok(userDebt);
+    }
 
     @GetMapping
     public ResponseEntity<?> getProjects(@Valid @ModelAttribute PageForm pageForm) {
@@ -250,9 +352,6 @@ public class ProjectController {
     @GetMapping("/search")
     public ResponseEntity<?> searchUsersByName(@RequestParam(name = "query") String query,
                                                @Valid @ModelAttribute PageForm pageForm) {
-//        PagedContent<Project> projects = ;
-//        List<Project> postDTOs = posts.getContent().stream().map(PostDTO::fromPost).toList();
-//        PagedContent<PostDTO> toReturn = new PagedContent<>(postDTOs, posts.getCurrentPage(), posts.getPageSize(), posts.getTotalCount());
         return ResponseEntity.ok(projectService.searchProjects(query, pageForm.getPageOrDefault(), pageForm.getSizeOrDefault()));
     }
 

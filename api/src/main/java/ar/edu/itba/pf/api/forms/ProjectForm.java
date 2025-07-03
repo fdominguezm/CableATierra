@@ -21,6 +21,9 @@ public class ProjectForm {
     private String content;
 
     @NotBlank
+    private String mercadoPagoUrl;
+
+    @NotBlank
     @Size(max = 3)
     private String currency;
 

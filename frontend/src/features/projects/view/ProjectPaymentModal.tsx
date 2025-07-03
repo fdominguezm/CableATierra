@@ -1,6 +1,7 @@
-import { Stack, Typography } from '@mui/material'
+import { InputAdornment, Stack, TextField, Typography } from '@mui/material'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Dispatch, SetStateAction, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import CatButton from 'src/components/design/CatButton'
 import CatModal from 'src/components/design/CatModal'
 import Project from 'src/models/Project'
@@ -10,19 +11,29 @@ interface ProjectPaymentModalProps {
     project: Project
     open: boolean
     onClose: () => void
+    openSnackbar: Dispatch<SetStateAction<boolean>>
 }
 
-export default function ProjectPaymentModal({ project, open, onClose }: ProjectPaymentModalProps) {
+export default function ProjectPaymentModal({ project, open, onClose, openSnackbar }: ProjectPaymentModalProps) {
 
     const queryClient = useQueryClient();
     const projectService = useProjectService();
 
     const [action, setAction] = useState<null | 'confirm'>(null);
+    const [amount, setAmount] = useState<string>("");
+    const [amountHasError, setAmountHasError] = useState<boolean>(false);
+
+
+    const { t } = useTranslation();
+
+
+
 
     const paymentMutation = useMutation({
-        mutationFn: async () => projectService.addPayment(project!.id, 60),
+        mutationFn: async () => projectService.addPayment(project!.id, Number(amount)),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["project", "payment", project?.id] });
+            openSnackbar(true);
         }
     })
 
@@ -39,6 +50,15 @@ export default function ProjectPaymentModal({ project, open, onClose }: ProjectP
     const handleClose = () => {
         setAction(null);
         onClose();
+    };
+
+    const validate = () => {
+        if (amount === "" || isNaN(Number(amount)) || Number(amount) <= 0) {
+            setAmountHasError(true);
+            return;
+        }
+        setAmountHasError(false);
+        setAction('confirm');
     };
 
     return (
@@ -61,7 +81,7 @@ export default function ProjectPaymentModal({ project, open, onClose }: ProjectP
             {!action ? (
                 <>
                     <Typography variant="h6" textAlign="center" gutterBottom>
-                        You are about to collaborate with:
+                        {t('payment.description')}
                     </Typography>
                     <Typography
                         variant="h5"
@@ -71,18 +91,42 @@ export default function ProjectPaymentModal({ project, open, onClose }: ProjectP
                     >
                         {project.title}
                     </Typography>
+
+                    <TextField
+                        id="minAmount"
+                        name="minAmount"
+                        placeholder={t('payment.amount')}
+                        variant="outlined"
+                        onChange={(e) => {
+                            // Only allow integers
+                            if (e.target.value === "" || /^[0-9]+$/.test(e.target.value)) {
+                                setAmount(e.target.value);
+                            }
+                        }}
+                        value={amount}
+                        error={amountHasError}
+                        // helperText={}
+                        sx={{ width: "45%" }}
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">{project.currency}</InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
                     <Stack direction="row" spacing={2} mt={3}>
                         <CatButton
                             variant="contained"
-                            onClick={() => setAction('confirm')}
+                            onClick={() => validate()}
                         >
-                            Pay
+                            {t('payment.pay')}
                         </CatButton>
                         <CatButton
                             variant="outlined"
                             onClick={handleClose}
                         >
-                            Cancel
+                            {t('payment.cancel')}
                         </CatButton>
                     </Stack>
                 </>
@@ -90,20 +134,20 @@ export default function ProjectPaymentModal({ project, open, onClose }: ProjectP
                 <>
 
                     <Typography variant="h6" textAlign="center" gutterBottom>
-                        Are you sure you want to collaborate with: {project.currency} {10}
+                        {t("payment.confirmation")}{project.currency} {amount}
                     </Typography>
                     <Stack direction="row" spacing={2} mt={3}>
                         <CatButton
                             variant="contained"
                             onClick={handleConfirm}
                         >
-                            Yes
+                            {t("common.yes")}
                         </CatButton>
                         <CatButton
                             variant="outlined"
                             onClick={handleCancel}
                         >
-                            No
+                            {t("common.no")}
                         </CatButton>
                     </Stack>
                 </>

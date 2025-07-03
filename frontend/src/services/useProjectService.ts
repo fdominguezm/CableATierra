@@ -4,10 +4,12 @@ import { useApi } from "./useApi";
 import getPaging from "./utils";
 import User from "../models/User";
 import Tag from "src/models/Tag";
+import UserDebt from "src/models/UserDebt";
 
 export interface ProjectCreateForm {
     title: string;
     content: string;
+    mercadoPagoUrl: string;
     currency: string;
     minAmount: number;
     maxAmount: number;
@@ -21,6 +23,7 @@ export function useProjectService() {
         const response = await api.post("/projects", {
             title: form.title,
             content: form.content,
+            mercadoPagoUrl: form.mercadoPagoUrl,
             currency: form.currency,
             minAmount: form.minAmount,
             maxAmount: form.maxAmount
@@ -84,6 +87,25 @@ export function useProjectService() {
         })
     }
 
+    const userConfirmedPayment = async (id: number, amount: number): Promise<void> => {
+        await api.post("/projects/" + id + "/payment/userconfirmed", {
+            amount: amount
+        })
+    }
+
+    const ownerConfirmedPayment = async (id: number, userId: number, amount: number): Promise<void> => {
+        await api.post("/projects/" + id + "/payment/ownerconfirmed", {
+            amount: amount,
+            userId: userId
+        })
+    }
+
+    const ownerRejectedPayment = async (id: number, userId: number, amount: number): Promise<void> => {
+        await api.post("/projects/" + id + "/payment/ownerrejected", {
+            amount: amount,
+            userId: userId
+        })
+    }
 
 
 
@@ -142,8 +164,12 @@ export function useProjectService() {
         return (await api.get("/users/" + userId + "/projects/collaborations" + getPaging(true, page, pageSize))).data
     }
 
-    const getAllTags = async ( page?: number, pageSize?: number): Promise<PagedContent<Tag>> => {
+    const getAllTags = async (page?: number, pageSize?: number): Promise<PagedContent<Tag>> => {
         return (await api.get("/projects/tags" + getPaging(true, page, pageSize))).data
+    }
+
+    const getUserDebt = async (id: number): Promise<UserDebt> => {
+        return (await api.get("/projects/" + id + "/debt")).data
     }
 
 
@@ -171,6 +197,9 @@ export function useProjectService() {
         unfollowProject,
         addPayment,
         addProjectTags,
+        userConfirmedPayment,
+        ownerConfirmedPayment,
+        ownerRejectedPayment,
 
         getProject,
         getProjects,
@@ -186,6 +215,7 @@ export function useProjectService() {
         getUserMemberProjects,
         getUserFollowingProjects,
         getUserCollaborationsProjects,
+        getUserDebt,
 
         isPendingMember,
         isProjectFollower,

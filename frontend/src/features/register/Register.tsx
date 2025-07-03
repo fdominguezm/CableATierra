@@ -13,19 +13,19 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import FileUploadIcon from '@mui/icons-material/FileUpload';
 import CloseIcon from "@mui/icons-material/Close";
 import { useFormik } from "formik";
 import { useRegisterSchema } from "src/features/register/useRegisterSchema";
 import { useMutation } from "@tanstack/react-query";
 import ImageUploadModal from "src/features/register/ImageUploadModal";
+import AddAPhotoIcon from '@mui/icons-material/AddAPhoto';
 
 export default function Register() {
 
   const { t } = useTranslation();
   const { registerSchema } = useRegisterSchema();
   const navigate = useNavigate();
-  const { handleRegister, uploadProfilePicture } = useAuth();
+  const { handleRegister } = useAuth();
 
   const [open, setOpen] = useState(false);
   const [openUnknownError, setOpenUnknownError] = useState(false);
@@ -35,14 +35,14 @@ export default function Register() {
 
   const uploadMutation = useMutation({
     mutationFn: async () => {
-      await handleRegister(
-        formik.values.email,
-        formik.values.username,
-        formik.values.password,
-        formik.values.repeatPassword
-      )
       if (formik.values.profilePicture)
-        await uploadProfilePicture(formik.values.profilePicture)
+        await handleRegister(
+          formik.values.email,
+          formik.values.username,
+          formik.values.password,
+          formik.values.repeatPassword,
+          formik.values.profilePicture
+        )
     },
     onError: (error: any) => {
       if (error.response && error.response.status === 400) {
@@ -51,7 +51,7 @@ export default function Register() {
         setOpenUnknownError(true);
       }
     },
-    onSuccess: () => navigate("/")
+    onSuccess: () => navigate("/verify")
   })
 
   const formik = useFormik({
@@ -134,7 +134,7 @@ export default function Register() {
                     style={{ width: 80, height: 80, borderRadius: "50%", objectFit: "cover" }}
                   />
                 ) : (
-                  <FileUploadIcon sx={{ fontSize: 80 }} />
+                  <AddAPhotoIcon sx={{ fontSize: 80 }} />
                 )}
               </IconButton>
             </Box>

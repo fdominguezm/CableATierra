@@ -29,6 +29,7 @@
     "email": "E-mail",
     "password": "Contraseña",
     "repeat-password": "Repita su contraseña",
+    "forgot": "¿Olvido su contraseña?",
     "profilePicture": {
       "title": "Subir Foto de Perfil",
       "select": "Seleccionar Imagen",
@@ -71,7 +72,9 @@
       "colaborate": "Colaborar",
       "invitation": "Tiene una invitacion para ser miembro",
       "invitation-btn": "Ver Invitacion",
-      "load": "Cargar Mas"
+      "load": "Cargar Mas",
+      "payDebt": "Pagar deuda",
+      "pending": "Esperando confirmacion"
     },
     "invitation": {
       "title": "Fue invitado a formar parte del proyecto:",
@@ -85,6 +88,7 @@
     "create": {
       "title": "Nombre del Proyecto",
       "description": "Descripcion del Proyecto",
+      "mercadoPagoUrl": "URL de Mercado Pago",
       "members": "Miembros",
       "tags": "Tags",
       "selectTags": "Seleccionar lso Tags que mejor describen su proyecto",
@@ -110,6 +114,10 @@
         "description": {
           "required": "Descripcion requerida",
           "length": "Descripcion muy larga"
+        },
+        "mercadoPagoUrl": {
+          "required": "URL de Mercado Pago requerida",
+          "length": "URL muy larga"
         },
         "amount": {
           "int": "Debe ser entero",
@@ -237,11 +245,18 @@
   },
   "notification": {
     "unknown": "Notificacion Desconocida",
+    "no-notifications": "Aun no tienes notificaciones",
     "user": {
       "follow": "Un nuevo usuario te siguio"
     },
     "project": {
-      "memberInvitation": "Te invitaron a formar parte de un proyecto"
+      "memberInvitation": "Te invitaron a formar parte de un proyecto",
+      "paymentDue": "Tienes un pago pendiente en el proyecto, por favor pague lo antes posible"
+    },
+    "projectPayment": {
+      "paymentConfirmationDue": "Por favor confirme que {{username}} te pago {{amount}} en colaboracion a {{projectname}}",
+      "paymentRejected": "Su pago a {{projectname}} de {{amount}} fue rechazado",
+      "paymentConfirmed": "Su pago a {{projectname}} de {{amount}} fue confirmado"
     }
   },
   "search": {
@@ -256,6 +271,72 @@
     "justNow": "Justo ahora",
     "no-users": "No hay usuarios aqui todavia",
     "no-results-search": "Esta busqueda no tiene resultados",
-    "tags-title": "Por favor seleccione los temas interesantes para usted"
+    "tags-title": "Por favor seleccione los temas interesantes para usted",
+    "yes": "Si",
+    "no": "No",
+    "confirm": "Confirmar",
+    "confirmation": "¿Estás seguro?",
+    "confirmationMessage": "Esta accion no se puede deshacer ni se puede editar posteriormente. ¿Desea continuar?"
+  },
+  "payment": {
+    "title": "Pago",
+    "description": "Estas a punto de realizar una colaboracion a",
+    "amount": "Monto",
+    "project": "Proyectp",
+    "pay": "Pagar",
+    "cancel": "Cancelar",
+    "success": "Pago Realizado",
+    "failure": "Pago Fallido",
+    "confirmation": "Esta seguro que quiere colaborar con ",
+    "notifySystem": "Esta accion notificara al propietario del proyecto sobre su pago",
+    "sure": "¿Esta seguro?",
+    "paidCorrectly": "¿Has pagado correctamente?",
+    "paymentAmountAndProject": "Estas a punto de pagar <1>{{currency}}</1><3>{{amount}}</3> al proyecto <5>{{projectTitle}}</5>",
+    "confirmPaymentMessage": "¿Confirmas el pago de <1>{{currency}}</1><3>{{amount}}</3> al proyecto <5>{{projectTitle}}</5>?",
+    "error": {
+      "payment-failed": "El pago fallo, por favor intente mas tarde.",
+      "invalid-amount": "Monto invalido, por favor ingrese un numero valido."
+    }
+  },
+  "verify": {
+    "token": {
+      "title": "Su cuenta no esta verificada",
+      "subtitle": "Un token fue enviado a su mail",
+      "label": "Token",
+      "button": "Verificar"
+    },
+    "resend": {
+      "success": "Token Enviado",
+      "title": "Reenviar Token",
+      "subtitle": "Si no recibio un token, reenvie el mail",
+      "label": "Email",
+      "button": "Reenviar"
+    },
+    "errors": {
+      "token": "Token Invalido",
+      "required": "Token Requerido",
+      "email": "Email Invalido",
+      "verified": "User ya verificado"
+    }
+  },
+    "password": {
+    "reset": {
+      "success": "Contraseña cambiada",
+      "error": "Token invalido",
+      "title": "Cambia tu contraseña",
+      "token": "Token",
+      "required": "Token Requerido",
+      "password": "Contraseña",
+      "repeatPassword": "Repetir Contraseña",
+      "button": "Cambiar Contraseña"
+    },
+    "forgot": {
+      "success": "Token Enviado",
+      "error": "Email Invalido",
+      "title": "Email",
+      "subtitle": "Envie un token para cambiar su contraseña",
+      "label": "Email",
+      "button": "Enviar"
+    }
   }
 }

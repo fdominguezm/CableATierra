@@ -12,9 +12,6 @@ import java.time.LocalDateTime;
 @Setter
 public class MessageForm {
     @Min(value = 1)
-    private Long senderId;
-
-    @Min(value = 1)
     private Long receiverId;
 
     @NotEmpty(message = "Message can't be empty")

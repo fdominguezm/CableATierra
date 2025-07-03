@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Verify your account</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+<div style="max-width: 600px; background-color: #ffffff; margin: auto; padding: 30px; border-radius: 8px;">
+  <h2>Welcome to Cable A Tierra!</h2>
+  <hr>
+  <p>Thank you for registering. To verify your email click the following button:</p>
+  <div style="text-align: center; margin: 30px 0;">
+    <a th:href="${verificationLink}"
+       style="background-color: #FFA07A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px;">
+      Verify Email
+    </a>
+  </div>
+  <p th:text="'Token will expire in 10 minutes: ' + ${token}"></p>
+<!--  <hr>-->
+<!--  <p style="font-size: 12px; color: #999;">© 2025 Tu Empresa. Todos los derechos reservados.</p>-->
+</div>
+</body>
+</html>

@@ -7,7 +7,7 @@ import {
   Container,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import * as yup from "yup";
@@ -40,11 +40,11 @@ export default function Login() {
   const navigate = useNavigate();
   const { state: locationState } = useLocation();
 
-  const { handleEmailPasswordLogin } = useAuth();
+  const { handleEmailPasswordLogin, user } = useAuth();
 
   const initiateOAuthLogin = () => {
     window.location.href = `${import.meta.env.VITE_BACKEND_URL}/oauth2/authorization/google`;
-    };  
+  };
 
   const userSchema = yup.object().shape({
     email: yup
@@ -96,6 +96,8 @@ export default function Login() {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
           setOpen(true);
+        } else if (err.response?.status === 403) {
+          navigate("/verify");
         } else {
           setOpenUnkownError(true);
         }
@@ -128,6 +130,10 @@ export default function Login() {
       </IconButton>
     </React.Fragment>
   );
+
+  if (user) {
+    return <Navigate to={"/"} />
+  }
 
   return (
     <Container maxWidth="xs" sx={{ mt: 10 }}>
@@ -188,6 +194,14 @@ export default function Login() {
         >
           {t("register.title")}
         </Button>
+        <Typography variant="body2" align="right">
+          <Link
+            to="/password"
+            color="inherit"
+          >
+            {t('register.forgot')}
+          </Link>
+        </Typography>
         <Button
           variant="contained"
           color="secondary"
@@ -205,7 +219,7 @@ export default function Login() {
         autoHideDuration={6000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={t("register.errors.unknown")}
+        message={t("login.invalid-credentials")}
         action={action}
         sx={{
           position: "relative",
@@ -222,7 +236,7 @@ export default function Login() {
         autoHideDuration={6000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        message={t("login.invalid-credentials")}
+        message={t("register.errors.unknown")}
         action={action}
         sx={{
           position: "relative",

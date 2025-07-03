@@ -8,12 +8,17 @@ import java.util.Optional;
 public interface UserService {
 
     // Modifiers
+    void createUser(User user);
+    void resendToken(User user);
+    void resendPasswordToken(User user);
     User save(User user);
     void saveUserTags(User user, List<Long> projectTagsIds);
     void followUser(Long userId, Long followerId);
     void unfollowUser(Long userId, Long followerId);
     User saveProfilePicture(User user, byte[] image);
-    User editUser(User user, String name, String password) ;
+    User editUser(User user, String name, String password);
+    Optional<User> verify(String token);
+    boolean resetPassword(String token, String password);
 
     // Getters
     boolean emailExists(String email);

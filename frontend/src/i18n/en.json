@@ -29,6 +29,7 @@
     "email": "E-mail",
     "password": "Password",
     "repeat-password": "Repeat your password",
+    "forgot": "Forgot your password?",
     "profilePicture": {
       "title": "Upload Profile Picture",
       "select": "Select Image",
@@ -71,7 +72,9 @@
       "colaborate": "Colaborate",
       "invitation": "You have an invitation to be a member",
       "invitation-btn": "View Invitation",
-      "load": "Load More"
+      "load": "Load More",
+      "payDebt": "Pay Debt",
+      "pending": "Pending confirmation"
     },
     "invitation": {
       "title": "You have been invited to the project:",
@@ -85,6 +88,7 @@
     "create": {
       "title": "Project Name",
       "description": "Project Description",
+      "mercadoPagoUrl": "Mercado Pago URL",
       "members": "Members",
       "tags": "Tags",
       "selectTags": "Select the tags that best describe your project",
@@ -110,6 +114,10 @@
         "description": {
           "required": "Project Description is required",
           "length": "Description length is too long"
+        },
+        "mercadoPagoUrl": {
+          "required": "Mercado Pago URL is required",
+          "length": "URL length is too long"
         },
         "amount": {
           "int": "Must be an integer",
@@ -237,12 +245,21 @@
   },
   "notification": {
     "unknown": "Unknown Notification",
+    "no-notifications": "No notifications yet",
     "user": {
       "follow": "New user followed you"
     },
     "project": {
-      "memberInvitation": "You have been invited to a project"
-    }
+      "memberInvitation": "You have been invited to a project",
+      "paymentDue": "Payment due for a project you are collaborating on, please pay as soon as possible."
+    },
+    "projectPayment": {
+      "paymentConfirmationDue": "Please confirm that {{username}} paid you {{amount}} in collaboration for {{projectname}}",
+      "paymentRejected": "Your payment of {{amount}} for {{projectname}} was rejected",
+      "paymentConfirmed": "Your payment of {{amount}} for {{projectname}} was confirmed"
+    },
+    "reject": "Reject",
+    "confirm": "Confirm"
   },
   "search": {
     "empty": "No Results",
@@ -256,6 +273,72 @@
     "justNow": "Just now",
     "no-users": "No users here yet",
     "no-results-search": "No results for this search",
-    "tags-title": "Please select the topics you are interested in"
+    "tags-title": "Please select the topics you are interested in",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm",
+    "confirmation": "Are you sure?",
+    "confirmationMessage": "This action cannot be undone or edited. Do you want to proceed?"
+  },
+  "payment": {
+    "title": "Payment",
+    "description": "You are about to make a collaboration to",
+    "amount": "Amount",
+    "project": "Project",
+    "pay": "Pay",
+    "cancel": "Cancel",
+    "success": "Payment Successful",
+    "failure": "Payment Failed",
+    "confirmation": "Are you sure you want to collaborate with ",
+    "notifySystem": "This action will notify the project owner about your payment",
+    "sure": "Are you sure?",
+    "paidCorrectly": "Did you pay correctly?",
+    "paymentAmountAndProject":"You are about to pay <1>{{currency}}</1><3>{{amount}}</3> to the project <5>{{projectTitle}}</5>",
+    "confirmPaymentMessage": "Do you confirm the payment of <1>{{currency}}</1><3>{{amount}}</3> to the project <5>{{projectTitle}}</5>?",
+    "error": {
+      "payment-failed": "Payment failed, please try again later.",
+      "invalid-amount": "Invalid amount, please enter a valid number."
+    }
+  },
+  "verify": {
+    "token": {
+      "title": "Your email is not verified",
+      "subtitle": "Check your email for a token",
+      "label": "Token",
+      "button": "Verify"
+    },
+    "resend": {
+      "success": "Token Sent",
+      "title": "Resend Token",
+      "subtitle": "If you have not received a token resend it",
+      "label": "Email",
+      "button": "Resend"
+    },
+    "errors": {
+      "token": "Invalid Token",
+      "required": "Token Required",
+      "email": "Invalid Email",
+      "verified": "User already verified"
+    }
+  },
+  "password": {
+    "reset": {
+      "success": "Password set succesfully",
+      "error": "Invalid Token",
+      "title": "Set your new password",
+      "token": "Token",
+      "required": "Token Required",
+      "password": "Password",
+      "repeatPassword": "Repeat Password",
+      "button": "Reset Password"
+    },
+    "forgot": {
+      "success": "Token Sent",
+      "error": "Invalid Email",
+      "title": "Forgot password",
+      "subtitle": "Send a token to iniciate your new password",
+      "label": "Email",
+      "button": "Send"
+    }
   }
 }

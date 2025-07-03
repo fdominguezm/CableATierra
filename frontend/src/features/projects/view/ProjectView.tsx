@@ -5,7 +5,9 @@ import {
   Chip,
   Collapse,
   Fab,
+  IconButton,
   Paper,
+  Snackbar,
   Typography,
   useTheme,
 } from "@mui/material"
@@ -27,7 +29,12 @@ import ProjectPaymentModal from "src/features/projects/view/ProjectPaymentModal"
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import CatButton from "src/components/design/CatButton"
 import UserTagSelector from "src/features/tags/UserTagSelector"
-
+import CloseIcon from "@mui/icons-material/Close";
+import { useAuth } from "src/contexts/AuthContext"
+import PaymentIcon from '@mui/icons-material/Payment';
+import PaymentConfirmationModal from "./PaymentConfirmationModal"
+import UserDebt from "src/models/UserDebt"
+import PendingActionsIcon from '@mui/icons-material/PendingActions';
 
 
 export default function ProjectView() {
@@ -58,10 +65,21 @@ export default function ProjectView() {
   const handleOpenPaymentModal = () => setOpenPayment(true);
   const handleClosePaymentModal = () => setOpenPayment(false);
 
-  const [isTagModalOpen, setIsTagModalOpen] = useState(false)
+  const [isTagModalOpen, setIsTagModalOpen] = useState(false);
+
+  const [openPaymentSnackbar, setOpenPaymentSnackbar] = useState(false);
+  const [openPaymentErrorSnackbar, setOpenPaymentErrorSnackbar] = useState(false);
+  const [openPaymentConfirmationModal, setOpenPaymentConfirmationModal] = useState(false);
+  const [userDebt, setUserDebt] = useState<UserDebt | null>(null);
+
+
+  const { user } = useAuth();
+
+
 
   const { data: projectData, isLoading, isError } = useQuery({
     queryFn: async () => {
+
       return await projectService.getProject(Number(projectId))
     },
     queryKey: ["project", projectId]
@@ -140,7 +158,12 @@ export default function ProjectView() {
   })
 
   const { data: projectPayment } = useQuery({
-    queryFn: async () => projectService.getProjectPayments(projectData!.id),
+    queryFn: async () => {
+      const response = await projectService.getUserDebt(Number(projectId))
+      setUserDebt(response);
+
+      return projectService.getProjectPayments(projectData!.id)
+    },
     queryKey: ["project", "payment", projectData?.id],
     enabled: !!projectData
   })
@@ -186,13 +209,14 @@ export default function ProjectView() {
   const { isLoading: isTagsLoading, isError: isTagsError } = useQuery({
     queryFn: async () => {
       const response = await projectService.getProjectTags(Number(projectId))
-      if (response?.length == 0) {
+
+      if (user?.id == projectData?.creatorId && response?.length == 0) {
         setIsTagModalOpen(true);
       }
       return response;
     },
-    queryKey: ["projectTags", Number(projectId)],
-    enabled: !!projectId,
+    queryKey: ["projectTags", Number(projectId), user?.id],
+    enabled: !!projectId && !!projectData,
   });
 
 
@@ -203,7 +227,6 @@ export default function ProjectView() {
   if (isError || isTagsError) {
     return <ErrorComponent />
   }
-
 
 
   return (
@@ -311,16 +334,47 @@ export default function ProjectView() {
               />
             }
           </Box>
-          <CatButton
-            size="small"
-            sx={{
-              ml: 2,
-            }}
-            onClick={handleOpenPaymentModal}
-          >
-            <VolunteerActivismIcon />
-            {t('project.view.colaborate')}
-          </CatButton>
+          {user?.id != projectData?.creatorId && !!userDebt && (
+            !userDebt?.paymentPendingConfirmationFromOwner ?
+              userDebt?.debt == 0 ? (
+                <CatButton
+                  size="small"
+                  sx={{
+                    ml: 2,
+                  }}
+                  onClick={handleOpenPaymentModal}
+                >
+                  <VolunteerActivismIcon />
+                  {t('project.view.colaborate')}
+                </CatButton>
+              ) : (
+                <CatButton
+                  size="small"
+                  sx={{
+                    backgroundColor: 'lightblue',
+                    ml: 2,
+                  }}
+                  onClick={() => setOpenPaymentConfirmationModal(true)}
+                >
+                  <PaymentIcon />
+                  {t('project.view.payDebt')}
+                </CatButton>
+              )
+              :
+              <CatButton
+                size="small"
+                sx={{
+                  ml: 2,
+                }}
+                onClick={handleOpenPaymentModal}
+                disabled
+              >
+                <PendingActionsIcon />
+                {t('project.view.pending')}
+              </CatButton>
+
+
+          )}
         </Box>
 
         {isPendingMember &&
@@ -446,7 +500,7 @@ export default function ProjectView() {
       </Box >
       <ProjectModal images={imagePreviews} open={open} onClose={handleCloseModal} />
       {projectData && <ProjectInvitationModal project={projectData} open={openInvitation} onClose={handleCloseInvitationModal} />}
-      {projectData && <ProjectPaymentModal project={projectData} open={openPayment} onClose={handleClosePaymentModal} />}
+      {projectData && <ProjectPaymentModal project={projectData} open={openPayment} onClose={handleClosePaymentModal} openSnackbar={setOpenPaymentSnackbar} />}
 
       <UserTagSelector
         open={isTagModalOpen}
@@ -457,6 +511,78 @@ export default function ProjectView() {
         tagLimit={5}
         text="projectTags"
       />
+      <Snackbar
+        open={openPaymentSnackbar}
+        autoHideDuration={6000}
+        onClose={() => setOpenPaymentSnackbar(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        message={t("payment.success")}
+        action={
+          <IconButton
+            size="small"
+            aria-label="close"
+            color="inherit"
+            onClick={() => setOpenPaymentSnackbar(false)}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        }
+        sx={{
+          position: "relative",
+          bottom: -40, // Move it below the box
+          "& .MuiSnackbarContent-root": {
+            backgroundColor: "green",
+            color: "white",
+            justifyContent: "center",
+          },
+        }}
+      />
+      <Snackbar
+        open={openPaymentErrorSnackbar}
+        autoHideDuration={6000}
+        onClose={() => setOpenPaymentErrorSnackbar(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        message={t("payment.failure")}
+        action={
+          <IconButton
+            size="small"
+            aria-label="close"
+            color="inherit"
+            onClick={() => setOpenPaymentErrorSnackbar(false)}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        }
+        sx={{
+          position: "relative",
+          bottom: -40, // Move it below the box
+          "& .MuiSnackbarContent-root": {
+            backgroundColor: "red",
+            color: "white",
+            justifyContent: "center",
+          },
+        }}
+      />
+      {projectData?.mercadoPagoUrl && !!userDebt &&
+        <PaymentConfirmationModal
+          open={openPaymentConfirmationModal}
+          onClose={() => setOpenPaymentConfirmationModal(false)}
+          onConfirm={() => {
+            projectService.userConfirmedPayment(projectData!.id, userDebt!.debt)
+            setOpenPaymentSnackbar(true);
+            setUserDebt({ debt: 0, paymentPendingConfirmationFromOwner: true });
+            
+          }}
+          onFailed={() => {
+            setOpenPaymentErrorSnackbar(true);
+          }}
+          amount={userDebt!.debt}
+          projectTitle={projectData!.title}
+          currency={projectData!.currency}
+          paymentUrl={projectData!.mercadoPagoUrl}
+        />
+      }
+
     </>
 
   )

@@ -3,7 +3,7 @@ package ar.edu.itba.pf.api.services.implementations;
 import ar.edu.itba.pf.api.exceptions.specifics.UserNotFoundException;
 import ar.edu.itba.pf.api.forms.ProjectForm;
 import ar.edu.itba.pf.api.models.*;
-import ar.edu.itba.pf.api.notifications.services.NotificationService;
+import ar.edu.itba.pf.api.services.interfaces.NotificationService;
 import ar.edu.itba.pf.api.repositories.interfaces.ProjectRepository;
 import ar.edu.itba.pf.api.services.interfaces.ImageService;
 import ar.edu.itba.pf.api.services.interfaces.ProjectService;
@@ -11,6 +11,7 @@ import ar.edu.itba.pf.api.services.interfaces.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +31,7 @@ public class ProjectServiceImpl implements ProjectService {
         project.setTitle(projectForm.getTitle());
         project.setContent(projectForm.getContent());
         project.setCurrency(projectForm.getCurrency());
+        project.setMercadoPagoUrl(projectForm.getMercadoPagoUrl());
         project.setMinAmount(projectForm.getMinAmount());
         project.setMaxAmount(projectForm.getMaxAmount());
         project.setCreatorId(creator.getId());
@@ -122,7 +124,8 @@ public class ProjectServiceImpl implements ProjectService {
         payment.setProject(project);
         payment.setUser(user);
         payment.setAmount(amount);
-        payment.setState(PaymentStatus.PENDING);
+        payment.setUserPaymentStatus(PaymentStatus.PENDING);
+        payment.setOwnerPaymentStatus(PaymentStatus.PENDING);
         projectRepository.save(payment);
     }
 
@@ -134,6 +137,44 @@ public class ProjectServiceImpl implements ProjectService {
             projectTag.setTagId(id);
             projectTag.setProject(project);
             projectRepository.save(projectTag);
+        }
+
+    }
+
+    @Override
+    public void setUserPaymentConfirmedStatus(Project project, User user, Long amount) {
+        Optional<Payment> payment = projectRepository.getPojectUserDebt(project, user);
+
+        if (payment.isPresent() && payment.get().getUserPaymentStatus() != PaymentStatus.CONFIRMED){
+            payment.get().setUserPaymentStatus(PaymentStatus.CONFIRMED);
+            projectRepository.save(payment.get());
+            notificationService.userConfirmedPayment(project.getCreatorId(),user,project,amount);
+        }
+
+    }
+
+    @Override
+    public void setOwnerPaymentConfirmedStatus(Project project, User user, Long amount) {
+        Optional<Payment> payment = projectRepository.getPojectUserPendingPayment(project, user);
+
+        if (payment.isPresent() && payment.get().getUserPaymentStatus() == PaymentStatus.CONFIRMED && payment.get().getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
+            payment.get().setOwnerPaymentStatus(PaymentStatus.CONFIRMED);
+            projectRepository.save(payment.get());
+            notificationService.ownerConfirmedPayment(user,project,amount);
+        }
+
+
+    }
+
+    @Override
+    public void setOwnerPaymentRejectedStatus(Project project, User user, Long amount) {
+        Optional<Payment> payment = projectRepository.getPojectUserPendingPayment(project, user);
+
+        if (payment.isPresent() && payment.get().getUserPaymentStatus() == PaymentStatus.CONFIRMED && payment.get().getOwnerPaymentStatus() != PaymentStatus.CONFIRMED){
+            payment.get().setUserPaymentStatus(PaymentStatus.REJECTED);
+            payment.get().setOwnerPaymentStatus(PaymentStatus.REJECTED);
+            projectRepository.save(payment.get());
+            notificationService.ownerRejectedPayment(user, project, amount);
         }
 
     }
@@ -231,6 +272,26 @@ public class ProjectServiceImpl implements ProjectService {
     public boolean isProjectPendingMember(Long projectId, Long userId) {
         Optional<ProjectMember> projectMember = projectRepository.getProjectMember(projectId, userId);
         return projectMember.isPresent() && projectMember.get().getRole().equals(ProjectMemberRole.PENDING);
+    }
+
+    @Override
+    public List<Payment> getProjectPaymentsData(Project project) {
+        return projectRepository.getProjectPaymentsData(project);
+    }
+
+    @Override
+    public Optional<Payment> getPojectUserDebt(Project project, User user) {
+        return projectRepository.getPojectUserDebt(project, user);
+    }
+
+    @Override
+    public Optional<Payment> getPojectUserPendingPayment(Project project, User user) {
+        return projectRepository.getPojectUserPendingPayment(project, user);
+    }
+
+    @Override
+    public Optional<String> getMercadoPagoURL(Long projectId) {
+        return projectRepository.getMercadoPagoURL(projectId);
     }
 }
 

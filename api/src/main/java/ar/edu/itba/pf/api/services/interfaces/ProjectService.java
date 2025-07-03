@@ -20,6 +20,9 @@ public interface ProjectService {
     void addPayment(Project project, User user, Long amount);
     void saveProjectTags( Project project,List<Long> projectTagsIds);
 
+    void setUserPaymentConfirmedStatus(Project project, User user, Long amount);
+    void setOwnerPaymentConfirmedStatus(Project project, User user, Long amount) ;
+    void setOwnerPaymentRejectedStatus(Project project, User user, Long amount);
 
     boolean isProjectMember(Project project, User user);
 
@@ -49,5 +52,13 @@ public interface ProjectService {
     // Checkers
     boolean isProjectFollower(Long projectId, Long userId);
     boolean isProjectPendingMember(Long projectId, Long userId);
+
+    List<Payment> getProjectPaymentsData(Project project);
+
+    Optional<Payment> getPojectUserDebt(Project project, User user);
+
+    Optional<Payment> getPojectUserPendingPayment(Project project, User user);
+
+    Optional<String> getMercadoPagoURL(Long projectId);
 }
 
