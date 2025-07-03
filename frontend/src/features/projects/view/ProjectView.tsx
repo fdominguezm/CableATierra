@@ -12,7 +12,7 @@ import {
   useTheme,
 } from "@mui/material"
 import ProgressBar from "src/features/projects/view/ProjectProgressBar"
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useProjectService } from "src/services/useProjectService"
 import LoadingComponent from "src/components/LoadingComponent"
@@ -74,6 +74,7 @@ export default function ProjectView() {
 
 
   const { user } = useAuth();
+  const navigate = useNavigate();
 
 
 
@@ -426,6 +427,9 @@ export default function ProjectView() {
                   sx={{ borderRadius: 4, color: 'black' }}
                   color="primary"
                   variant="outlined"
+                  onClick={() => {
+                    navigate(`/profile/${member.id}`)
+                  }}
                 />
               </Box>
             ))}
